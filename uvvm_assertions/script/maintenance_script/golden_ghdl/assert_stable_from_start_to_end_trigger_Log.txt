@@ -550,7 +550,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #57  ***
 UVVM:          7120 ns   TB seq.(uvvm)
-UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1111) was not stable after : ns(1-cycles). pipe: (58).
+UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1111) was not stable after 10 ns(1-cycles). pipe: (58).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -558,7 +558,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #58  ***
 UVVM:          7140 ns   TB seq.(uvvm)
-UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1111) was not stable after : ns(1-cycles). pipe: (59).
+UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1111) was not stable after 10 ns(1-cycles). pipe: (59).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -572,7 +572,7 @@ UVVM: ID_UVVM_ASSERTION               7320.0 ns  TB seq.(uvvm)                  
 UVVM:                                                                           50 ns.
 UVVM: ID_SEQUENCER                    7370.0 ns  TB seq.                        Hold "1111" from 0-cycle to 10-cycles
 UVVM: ID_UVVM_ASSERTION               7470.0 ns  TB seq.(uvvm)                  assert_stable_from_start_to_end_trigger() => OK. tracked_value was stable in window. OK after
-UVVM:                                                                           :0 ns. pipe: (1).
+UVVM:                                                                           100 ns. pipe: (1).
 UVVM: ID_SEQUENCER                    7520.0 ns  TB seq.                        Hold "1111" from 0-cycle to 15-cycles
 UVVM: ID_UVVM_ASSERTION               7670.0 ns  TB seq.(uvvm)                  assert_stable_from_start_to_end_trigger() => OK. tracked_value was stable in window. OK after
 UVVM:                                                                           150 ns. pipe: (2).
@@ -1121,7 +1121,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #115  ***
 UVVM:         15030 ns   TB seq.(uvvm)
-UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1) was not stable after : ns(1-cycles). pipe: (58).
+UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1) was not stable after 10 ns(1-cycles). pipe: (58).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -1129,7 +1129,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #116  ***
 UVVM:         15050 ns   TB seq.(uvvm)
-UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1) was not stable after : ns(1-cycles). pipe: (59).
+UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1) was not stable after 10 ns(1-cycles). pipe: (59).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -1143,7 +1143,7 @@ UVVM: ID_UVVM_ASSERTION              15230.0 ns  TB seq.(uvvm)                  
 UVVM:                                                                           50 ns.
 UVVM: ID_SEQUENCER                   15280.0 ns  TB seq.                        Hold '1' from 0-cycle to 10-cycles
 UVVM: ID_UVVM_ASSERTION              15380.0 ns  TB seq.(uvvm)                  assert_stable_from_start_to_end_trigger() => OK. tracked_value was stable in window. OK after
-UVVM:                                                                           :0 ns. pipe: (1).
+UVVM:                                                                           100 ns. pipe: (1).
 UVVM: ID_SEQUENCER                   15430.0 ns  TB seq.                        Hold '1' from 0-cycle to 15-cycles
 UVVM: ID_UVVM_ASSERTION              15580.0 ns  TB seq.(uvvm)                  assert_stable_from_start_to_end_trigger() => OK. tracked_value was stable in window. OK after
 UVVM:                                                                           150 ns. pipe: (2).

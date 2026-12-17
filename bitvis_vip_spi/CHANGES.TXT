@@ -1,6 +1,15 @@
 Bitvis VIP SPI - Overview on Versions and Changes
 ==============================================================
 
+v6.0.1
+----------
+Released: 2026-12-17
+- Changed the BFM log and alert messages to have a consistent format, the same as the other BFMs.
+- Fixed bug where multi-word slave transfers with START_TRANSFER_ON_NEXT_SS failed when the master held ss_n low between
+  words. when_to_start_transfer now only applies to the first word, the remaining words start immediately.
+- Added a workaround for Vivado Simulator (Xsim) 2026.2 in the slave BFM, which crashed during elaboration. ss_n'last_active
+  is replaced by ss_n'last_event when checking if a transfer has already started.
+
 v6.0.0
 ----------
 Released: 2026-10-27

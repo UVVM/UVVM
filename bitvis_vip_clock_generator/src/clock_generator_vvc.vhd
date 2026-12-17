@@ -50,6 +50,7 @@ entity clock_generator_vvc is
   port(
     clk : out std_logic
   );
+  constant C_INSTANCE_IDX_OK : boolean := check_vvc_instance_idx(GC_INSTANCE_IDX, C_VVC_MAX_INSTANCE_NUM, C_VVC_NAME);
 begin
   assert (GC_CLOCK_NAME'length <= C_MAX_VVC_NAME_LENGTH) report "Clock name is too long (max " & to_string(C_MAX_VVC_NAME_LENGTH) & " characters)" severity ERROR;
 end entity clock_generator_vvc;
@@ -251,21 +252,21 @@ begin
           if clock_ena then
             wait until clk = '1';
           end if;
-          log(ID_CLOCK_GEN, "Clock '" & clock_name & "' period set to " & to_string(clock_period), C_SCOPE);
+          log(ID_CLOCK_GEN, "Clock '" & clock_name & "' period set to " & to_string(clock_period, ns), C_SCOPE);
 
         when SET_CLOCK_HIGH_TIME =>
           clock_high_time := v_cmd.clock_high_time;
           if clock_ena then
             wait until clk = '1';
           end if;
-          log(ID_CLOCK_GEN, "Clock '" & clock_name & "' high time set to " & to_string(clock_high_time), C_SCOPE);
+          log(ID_CLOCK_GEN, "Clock '" & clock_name & "' high time set to " & to_string(clock_high_time, ns), C_SCOPE);
 
         when SET_CLOCK_MAX_JITTER =>
           clock_max_jitter := v_cmd.clock_max_jitter;
           if clock_ena then
             wait until clk = '1';
           end if;
-          log(ID_CLOCK_GEN, "Clock '" & clock_name & "' max jitter set to " & to_string(clock_max_jitter), C_SCOPE);
+          log(ID_CLOCK_GEN, "Clock '" & clock_name & "' max jitter set to " & to_string(clock_max_jitter, ns), C_SCOPE);
 
         -- UVVM common operations
         --===================================
@@ -336,7 +337,7 @@ begin
       v_clock_max_jitter := clock_max_jitter;
 
       if v_clock_high_time >= v_clock_period then
-        tb_error(clock_name & ": clock period must be larger than clock high time; clock period: " & to_string(v_clock_period) & ", clock high time: " & to_string(clock_high_time), C_SCOPE);
+        tb_error(clock_name & ": clock period must be larger than clock high time; clock period: " & to_string(v_clock_period, ns) & ", clock high time: " & to_string(clock_high_time, ns), C_SCOPE);
         v_clock_low_time := 0 ns; -- Avoid failure from waiting a negative time
       end if;
 

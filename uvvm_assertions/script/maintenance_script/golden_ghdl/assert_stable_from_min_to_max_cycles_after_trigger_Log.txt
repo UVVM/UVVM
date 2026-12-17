@@ -37,7 +37,7 @@ UVVM:                                                                           
 UVVM: ID_SEQUENCER                    2320.0 ns  TB seq.                        Setting min_cycles = 0, max_cycles = 0
 UVVM: ID_SEQUENCER                    2370.0 ns  TB seq.                        Hold "HHHH" from 0-cycles to 0-cycles
 UVVM: ID_UVVM_ASSERTION               2370.0 ns  TB seq.(uvvm)                  assert_stable_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value was stable in
-UVVM:                                                                           window. OK after -0 ns.
+UVVM:                                                                           window. OK after 0 ns.
 UVVM: ID_SEQUENCER                    2420.0 ns  TB seq.                        Hold "LLLL" from 0-cycles to 0-cycles
 UVVM: ID_SEQUENCER                    2470.0 ns  TB seq.                        Hold "WWWW" from 0-cycles to 0-cycles
 UVVM: ID_SEQUENCER                    2520.0 ns  TB seq.                        Hold "ZZZZ" from 0-cycles to 0-cycles
@@ -563,7 +563,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #57  ***
 UVVM:         10880 ns   TB seq.(uvvm)
-UVVM:                    assert_stable_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (1111) was not stable after : ns(1-cycles).
+UVVM:                    assert_stable_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (1111) was not stable after 10 ns(1-cycles).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -571,7 +571,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #58  ***
 UVVM:         10900 ns   TB seq.(uvvm)
-UVVM:                    assert_stable_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (1111) was not stable after : ns(1-cycles). pipe: (1).
+UVVM:                    assert_stable_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (1111) was not stable after 10 ns(1-cycles). pipe: (1).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -617,7 +617,7 @@ UVVM:                                                                           
 UVVM: ID_SEQUENCER                   14650.0 ns  TB seq.                        Setting min_cycles = 0, max_cycles = 0
 UVVM: ID_SEQUENCER                   14700.0 ns  TB seq.                        Hold 'U' from 0-cycles to 0-cycles
 UVVM: ID_UVVM_ASSERTION              14700.0 ns  TB seq.(uvvm)                  assert_stable_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value was stable in
-UVVM:                                                                           window. OK after -0 ns.
+UVVM:                                                                           window. OK after 0 ns.
 UVVM: ID_SEQUENCER                   14750.0 ns  TB seq.                        Hold 'X' from 0-cycles to 0-cycles
 UVVM: ID_SEQUENCER                   14800.0 ns  TB seq.                        Hold '1' from 0-cycles to 0-cycles
 UVVM: ID_SEQUENCER                   14850.0 ns  TB seq.                        Hold '0' from 0-cycles to 0-cycles
@@ -1143,7 +1143,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #115  ***
 UVVM:         23210 ns   TB seq.(uvvm)
-UVVM:                    assert_stable_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (1) was not stable after : ns (1-cycles).
+UVVM:                    assert_stable_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (1) was not stable after 10 ns (1-cycles).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -1151,7 +1151,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #116  ***
 UVVM:         23230 ns   TB seq.(uvvm)
-UVVM:                    assert_stable_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (1) was not stable after : ns (1-cycles). pipe: (1).
+UVVM:                    assert_stable_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (1) was not stable after 10 ns (1-cycles). pipe: (1).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 

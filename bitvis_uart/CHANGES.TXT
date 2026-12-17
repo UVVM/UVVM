@@ -1,6 +1,11 @@
 Bitvis UART - Overview on Versions and Changes
 ==============================================================
 
+v1.2.1
+----------
+Released:2026-12-17
+- Moved assignment of p2c.rw_num_data_bits to clocked process.
+
 v1.2.0
 ----------
 Released: 2026-10-27

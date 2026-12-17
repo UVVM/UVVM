@@ -185,29 +185,32 @@ package body rgmii_bfm_pkg is
     constant C_PROC_NAME : string  := "rgmii_write";
     constant C_PROC_CALL : string  := C_PROC_NAME & "(" & to_string(data_array'length) & " bytes)";
     variable v_timeout   : boolean := false;
+    variable v_byte      : std_logic_vector(7 downto 0); -- Xsim workaround: an element of an aggregate actual can keep the literal's 'to' range
 
   begin
     check_value(data_array'ascending, TB_FAILURE, "Sanity check: Check that data_array is ascending (defined with 'to'), for byte order clarity.", scope, ID_NEVER, msg_id_panel, C_PROC_CALL);
     check_value(config.clock_period /= C_UNDEFINED_TIME, TB_FAILURE, "Sanity check: Check that clock_period is set.", scope, ID_NEVER, msg_id_panel, C_PROC_CALL);
 
     rgmii_tx_if.txc <= 'Z';
-    log(config.id_for_bfm, C_PROC_CALL & "=>" & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> Transmit packet." & add_msg_delimiter(msg), scope, msg_id_panel);
     -- Wait for the first rising edge to enable the control line
     wait until rising_edge(rgmii_tx_if.txc) for config.clock_period * config.max_wait_cycles;
     if rgmii_tx_if.txc = '1' then
       rgmii_tx_if.tx_ctl <= '1';
       -- Send 4 data bits on each clock edge
       for i in data_array'range loop
-        rgmii_tx_if.txd <= data_array(i)(3 downto 0);
+        v_byte := data_array(i);
+        log(ID_PACKET_DATA, C_PROC_CALL & "=> Tx " & to_string(v_byte, HEX, KEEP_LEADING_0, INCL_RADIX) & " (byte# " & to_string(i - data_array'low) & ")." & add_msg_delimiter(msg), scope, msg_id_panel);
+        rgmii_tx_if.txd <= v_byte(3 downto 0);
         wait until falling_edge(rgmii_tx_if.txc);
 
         if config.data_valid_on_both_clock_edges then
           -- 1 Gbps
-          rgmii_tx_if.txd <= data_array(i)(7 downto 4);
+          rgmii_tx_if.txd <= v_byte(7 downto 4);
         else -- not config.data_valid_on_both_clock_edges
           -- 10/100 Mbps
           wait until rising_edge(rgmii_tx_if.txc);
-          rgmii_tx_if.txd <= data_array(i)(7 downto 4);
+          rgmii_tx_if.txd <= v_byte(7 downto 4);
           wait until falling_edge(rgmii_tx_if.txc);
         end if; -- config.data_valid_on_both_clock_edges
 
@@ -229,9 +232,9 @@ package body rgmii_bfm_pkg is
     end if;
 
     if v_timeout then
-      alert(config.max_wait_cycles_severity, C_PROC_CALL & "=> Failed. Timeout while waiting for txc during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
+      alert(config.max_wait_cycles_severity, C_PROC_CALL & "=> Failed. Timeout waiting for txc during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
     else
-      log(config.id_for_bfm, C_PROC_CALL & " DONE." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_CALL & "=> Tx DONE." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure;
 
@@ -272,7 +275,7 @@ package body rgmii_bfm_pkg is
     check_value(config.rx_clock_skew /= C_UNDEFINED_TIME, TB_FAILURE, "Sanity check: Check that rx_clock_skew is set.", scope, ID_NEVER, msg_id_panel, v_proc_call.all);
 
     rgmii_rx_if <= init_rgmii_if_signals;
-    log(config.id_for_bfm, v_proc_call.all & "=>" & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, v_proc_call.all & "=> Receive packet." & add_msg_delimiter(msg), scope, msg_id_panel);
 
     -- Wait for the first rising edge
     if rgmii_rx_if.rxc /= '1' then
@@ -310,6 +313,7 @@ package body rgmii_bfm_pkg is
             v_normalized_data(v_byte_cnt)(7 downto 4) := rgmii_rx_if.rxd;
             wait until falling_edge(rgmii_rx_if.rxc);
           end if; -- config.data_valid_on_both_clock_edges
+          log(ID_PACKET_DATA, v_proc_call.all & "=> Rx " & to_string(v_normalized_data(v_byte_cnt), HEX, KEEP_LEADING_0, INCL_RADIX) & " (byte# " & to_string(v_byte_cnt) & ")." & add_msg_delimiter(msg), scope, msg_id_panel);
 
           if v_byte_cnt = v_normalized_data'length - 1 then
             v_done := true;
@@ -333,10 +337,10 @@ package body rgmii_bfm_pkg is
     wait until rising_edge(rgmii_rx_if.rxc); -- Wait until rising edge so that the procedure exits after the interface is idle
 
     if v_timeout then
-      alert(config.max_wait_cycles_severity, v_proc_call.all & "=> Failed. Timeout while waiting for rxc or rx_ctl during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
+      alert(config.max_wait_cycles_severity, v_proc_call.all & "=> Failed. Timeout waiting for rxc or rx_ctl during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
     else
       if ext_proc_call = "" then
-        log(config.id_for_bfm, v_proc_call.all & " DONE." & add_msg_delimiter(msg), scope, msg_id_panel);
+        log(config.id_for_bfm, v_proc_call.all & "=> Rx DONE." & add_msg_delimiter(msg), scope, msg_id_panel);
       else
       -- Log will be handled by calling procedure (e.g. rgmii_expect)
       end if;
@@ -401,12 +405,12 @@ package body rgmii_bfm_pkg is
       v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_rx_data_array(v_first_wrong_byte), v_normalized_data(v_first_wrong_byte), MATCH_STD,
         NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
       if C_ERROR_REPORT_EXTENT = EXTENDED then
-        alert(alert_level, C_PROC_CALL & "=> Failed in " & to_string(v_data_error_cnt) & " data bits. First mismatch in byte# " & to_string(v_first_wrong_byte+1) & ". Was " &
+        alert(alert_level, C_PROC_CALL & "=> Failed in " & to_string(v_data_error_cnt) & " data bits. First mismatch in byte# " & to_string(v_first_wrong_byte) & ". Was " &
           to_string(v_rx_data_array(v_first_wrong_byte), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data(v_first_wrong_byte),
-          v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & LF & "Was:" & LF & to_string(v_rx_data_array, v_alert_radix, KEEP_LEADING_0) & LF &"Expected:" & LF &
-          to_string(v_normalized_data, v_alert_radix, KEEP_LEADING_0) & add_msg_delimiter(msg), scope);
+          v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & LF & "Was:" & LF & to_string(v_rx_data_array, v_alert_radix, KEEP_LEADING_0) & LF & "Expected:" & LF &
+          to_string(v_normalized_data, v_alert_radix, KEEP_LEADING_0) & "." & add_msg_delimiter(msg), scope);
       elsif C_ERROR_REPORT_EXTENT = BRIEF then
-        alert(alert_level, C_PROC_CALL & "=> Failed in " & to_string(v_data_error_cnt) & " data bits. First mismatch in byte# " & to_string(v_first_wrong_byte+1) & ". Was " &
+        alert(alert_level, C_PROC_CALL & "=> Failed in " & to_string(v_data_error_cnt) & " data bits. First mismatch in byte# " & to_string(v_first_wrong_byte) & ". Was " &
           to_string(v_rx_data_array(v_first_wrong_byte), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data(v_first_wrong_byte),
           v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
       end if;

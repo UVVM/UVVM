@@ -259,11 +259,37 @@ package avalon_st_bfm_pkg is
     constant config       : in t_avalon_st_bfm_config := C_AVALON_ST_BFM_CONFIG_DEFAULT
   );
 
+  -- Returns the number of words and their width, plus the total in symbols when a word holds more than one,
+  -- e.g. "5 words[32b] = 20 symbols". num_units defaults to num_words * (word_width / unit_width).
+  function words_to_string(
+    constant num_words  : natural;
+    constant word_width : natural;
+    constant unit_width : natural;
+    constant num_units  : integer := -1
+  ) return string;
+
 end package avalon_st_bfm_pkg;
 
 --================================================================================================================================
 --================================================================================================================================
 package body avalon_st_bfm_pkg is
+
+  -- Returns the number of words and their width, plus the total in symbols when a word holds more than one symbol,
+  -- e.g. "5 words[32b] = 20 symbols". num_units defaults to num_words * (word_width / unit_width).
+  function words_to_string(
+    constant num_words  : natural;
+    constant word_width : natural;
+    constant unit_width : natural;
+    constant num_units  : integer := -1
+  ) return string is
+    variable v_num_units : natural;
+  begin
+    if unit_width = 0 or word_width <= unit_width then
+      return to_string(num_words) & " words[" & to_string(word_width) & "b]";
+    end if;
+    v_num_units := num_units when num_units >= 0 else num_words * (word_width / unit_width);
+    return to_string(num_words) & " words[" & to_string(word_width) & "b] = " & to_string(v_num_units) & " symbols";
+  end function;
 
   function init_avalon_st_if_signals(
     is_master        : boolean;         -- When true, this BFM drives data signals
@@ -324,7 +350,7 @@ package body avalon_st_bfm_pkg is
     constant C_SYM_WIDTH             : natural                                                                := config.symbol_width;
     constant C_SYMBOLS_PER_BEAT      : natural                                                                := avalon_st_if.data'length / config.symbol_width; -- Number of symbols transferred per cycle
     constant C_PROC_NAME             : string                                                                 := "avalon_st_transmit";
-    constant C_PROC_CALL             : string                                                                 := C_PROC_NAME & "(" & to_string(data_array'length) & " words/" & to_string(data_array'length * C_SYMBOLS_PER_BEAT) & " sym, ch:" & to_string(channel_value, DEC, KEEP_LEADING_0) & ")";
+    constant C_PROC_CALL             : string                                                                 := C_PROC_NAME & "(" & words_to_string(data_array'length, C_DATA_WORD_SIZE, config.symbol_width) & ", ch:" & to_string(channel_value, DEC, KEEP_LEADING_0) & ")";
     -- Normalize to the DUT channel/data widths
     variable v_normalized_chan       : std_logic_vector(avalon_st_if.channel'length - 1 downto 0)             := normalize_and_check(channel_value, avalon_st_if.channel, ALLOW_NARROWER, "channel", "avalon_st_if.channel", msg);
     variable v_normalized_data       : t_slv_array(0 to data_array'length - 1)(C_DATA_WORD_SIZE - 1 downto 0) := data_array;
@@ -386,7 +412,7 @@ package body avalon_st_bfm_pkg is
     -- Wait according to config.bfm_sync setup
     wait_on_bfm_sync_start(clk, config.bfm_sync, config.setup_time, config.clock_period, v_time_of_falling_edge, v_time_of_rising_edge);
 
-    log(ID_PACKET_INITIATE, C_PROC_CALL & "=>" & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(ID_PACKET_INITIATE, C_PROC_CALL & "=> Transmit packet." & add_msg_delimiter(msg), scope, msg_id_panel);
 
     ------------------------------------------------------------
     -- Send all the symbols in the symbol array
@@ -399,7 +425,7 @@ package body avalon_st_bfm_pkg is
       end if;
       avalon_st_if.channel                                                    <= v_normalized_chan;
       avalon_st_if.data(v_data_offset + C_SYM_WIDTH - 1 downto v_data_offset) <= v_symbol_array(symbol);
-      log(ID_PACKET_DATA, C_PROC_CALL & "=> " & to_string(v_symbol_array(symbol), HEX, KEEP_LEADING_0, INCL_RADIX) & " (symbol# " & to_string(symbol) & ")." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(ID_PACKET_DATA, C_PROC_CALL & "=> Tx " & to_string(v_symbol_array(symbol), HEX, KEEP_LEADING_0, INCL_RADIX) & " (symbol# " & to_string(symbol) & ")." & add_msg_delimiter(msg), scope, msg_id_panel);
 
       -------------------------------------------------------------------
       -- Set valid low (once per transmission or multiple random times)
@@ -522,9 +548,9 @@ package body avalon_st_bfm_pkg is
 
     -- Done. Check if there was a timeout or it was successful
     if v_timeout then
-      alert(config.max_wait_cycles_severity, C_PROC_CALL & "=> Failed. Timeout while waiting for ready during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
+      alert(config.max_wait_cycles_severity, C_PROC_CALL & "=> Failed. Timeout waiting for ready during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
     else
-      log(ID_PACKET_COMPLETE, C_PROC_CALL & " DONE." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(ID_PACKET_COMPLETE, C_PROC_CALL & "=> Tx DONE." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
     deallocate(v_symbol_array);
   end procedure;
@@ -579,7 +605,7 @@ package body avalon_st_bfm_pkg is
     constant C_SYM_WIDTH             : natural                                             := config.symbol_width;
     constant C_SYMBOLS_PER_BEAT      : natural                                             := avalon_st_if.data'length / config.symbol_width; -- Number of symbols transferred per cycle
     constant C_LOCAL_PROC_NAME       : string                                              := "avalon_st_receive"; -- Internal proc_name; Used if called from sequencer or VVC
-    constant C_LOCAL_PROC_CALL       : string                                              := C_LOCAL_PROC_NAME & "(" & to_string(data_array'length) & " words/" & to_string(data_array'length * C_SYMBOLS_PER_BEAT) & " sym)";
+    constant C_LOCAL_PROC_CALL       : string                                              := C_LOCAL_PROC_NAME & "(" & words_to_string(data_array'length, C_DATA_WORD_SIZE, config.symbol_width) & ")";
     -- Normalize to the DUT channel/data widths
     variable v_normalized_chan       : std_logic_vector(channel_value'length - 1 downto 0) := (others => '0');
     variable v_normalized_data       : t_slv_array(0 to data_array'length - 1)(C_DATA_WORD_SIZE - 1 downto 0);
@@ -601,6 +627,7 @@ package body avalon_st_bfm_pkg is
     variable v_sample_data_now       : boolean                                             := false;
     variable v_seeds                 : t_positive_vector(0 to 1);
     variable v_rand                  : real;
+    variable v_empty                 : std_logic_vector(avalon_st_if.empty'range); -- Used for Xsim workaround
   begin
 
     if ext_proc_call = "" then
@@ -640,7 +667,7 @@ package body avalon_st_bfm_pkg is
     -- Wait according to config.bfm_sync setup
     wait_on_bfm_sync_start(clk, config.bfm_sync, config.setup_time, config.clock_period, v_time_of_falling_edge, v_time_of_rising_edge);
 
-    log(ID_PACKET_INITIATE, v_proc_call.all & "=>" & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(ID_PACKET_INITIATE, v_proc_call.all & "=> Receive packet." & add_msg_delimiter(msg), scope, msg_id_panel);
 
     while not (v_done) loop
       --------------------------------------------------------------------------------------
@@ -756,7 +783,7 @@ package body avalon_st_bfm_pkg is
         end if;
         v_normalized_chan         := avalon_st_if.channel;
         v_symbol_array(v_sym_cnt) := avalon_st_if.data(v_data_offset + C_SYM_WIDTH - 1 downto v_data_offset);
-        log(ID_PACKET_DATA, v_proc_call.all & "=> " & to_string(v_symbol_array(v_sym_cnt), HEX, KEEP_LEADING_0, INCL_RADIX) & " (symbol# " & to_string(v_sym_cnt) & ")." & add_msg_delimiter(msg), scope, msg_id_panel);
+        log(ID_PACKET_DATA, v_proc_call.all & "=> Rx " & to_string(v_symbol_array(v_sym_cnt), HEX, KEEP_LEADING_0, INCL_RADIX) & " (symbol# " & to_string(v_sym_cnt) & ")." & add_msg_delimiter(msg), scope, msg_id_panel);
 
         -- Sample the packet transfer signals
         if config.use_packet_transfer then
@@ -764,11 +791,12 @@ package body avalon_st_bfm_pkg is
           if v_sym_cnt = 0 and avalon_st_if.start_of_packet = '0' then
             alert(error, v_proc_call.all & "=> Failed. Start of packet not set at first valid transfer." & add_msg_delimiter(msg), scope);
           elsif v_sym_cnt / C_SYMBOLS_PER_BEAT > 0 and v_sym_in_beat = 0 and avalon_st_if.start_of_packet = '1' then
-            alert(error, v_proc_call.all & "=> Failed. Start of packet set at symbol #" & to_string(v_sym_cnt) & "." & add_msg_delimiter(msg), scope);
+            alert(error, v_proc_call.all & "=> Failed. Start of packet set at symbol# " & to_string(v_sym_cnt) & "." & add_msg_delimiter(msg), scope);
           end if;
           -- Check the number of empty symbols on the last data transfer
           if C_SYMBOLS_PER_BEAT > 1 then
-            v_empty_symbols := to_integer(unsigned(avalon_st_if.empty));
+            v_empty := avalon_st_if.empty; -- Workaround for Xsim 2026.02
+            v_empty_symbols := to_integer(unsigned(v_empty));
           end if;
 
           -- Array length = MAX + 1 signifies packet transfer of unknown packet size. Thus, skip end-of-packet checks with array length.
@@ -778,7 +806,7 @@ package body avalon_st_bfm_pkg is
               alert(error, v_proc_call.all & "=> Failed. End of packet not set at last valid transfer." & add_msg_delimiter(msg), scope);
               v_done := true;
             elsif v_sym_cnt / C_SYMBOLS_PER_BEAT < v_symbol_array'length / C_SYMBOLS_PER_BEAT - 1 and v_sym_in_beat = 0 and avalon_st_if.end_of_packet = '1' then
-              alert(error, v_proc_call.all & "=> Failed. End of packet set at symbol #" & to_string(v_sym_cnt) & "." & add_msg_delimiter(msg), scope);
+              alert(error, v_proc_call.all & "=> Failed. End of packet set at symbol# " & to_string(v_sym_cnt) & "." & add_msg_delimiter(msg), scope);
               v_done := true;
             end if;
           elsif avalon_st_if.end_of_packet = '1' then
@@ -841,7 +869,10 @@ package body avalon_st_bfm_pkg is
 
     -- Send the data with the matching interface width
     if C_DATA_WORD_SIZE = C_SYM_WIDTH then
-      v_normalized_data := v_symbol_array.all;
+      --v_normalized_data := v_symbol_array.all; -- NOTE: fails in Xsim 2026.2. Workaround below
+      for i in v_normalized_data'range loop
+        v_normalized_data(i) := v_symbol_array(i);
+      end loop;
     else
       for i in 0 to v_normalized_data'length - 1 loop
         for j in 0 to C_SYMBOLS_PER_BEAT - 1 loop
@@ -868,10 +899,10 @@ package body avalon_st_bfm_pkg is
 
     -- Done. Check if there was a timeout or it was successful
     if v_timeout then
-      alert(config.max_wait_cycles_severity, v_proc_call.all & "=> Failed. Timeout while waiting for valid data during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
+      alert(config.max_wait_cycles_severity, v_proc_call.all & "=> Failed. Timeout waiting for valid data during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
     else
       if ext_proc_call = "" then
-        log(ID_PACKET_COMPLETE, v_proc_call.all & " DONE." & add_msg_delimiter(msg), scope, msg_id_panel);
+        log(ID_PACKET_COMPLETE, v_proc_call.all & "=> Rx DONE." & add_msg_delimiter(msg), scope, msg_id_panel);
       else
       -- Log will be handled by calling procedure (e.g. avalon_st_expect)
       end if;
@@ -929,10 +960,10 @@ package body avalon_st_bfm_pkg is
   begin
     -- Check if BFM is configured for packet transfer, this overload will not work for stream transfers (requires end-of-packet)
     if config.use_packet_transfer = false then
-      alert(TB_ERROR, "Overload of avalon_st_receive() with 'num_words' output-parameter is only allowed for packet transfer");
+      alert(TB_ERROR, "avalon_st_receive()=> Failed. The overload with the num_words output parameter is only allowed for packet transfer." & add_msg_delimiter(msg), scope);
     -- This overload requires length of data array = MAX + 1 to signify unknown package size
     elsif data_array'length > C_MAX_WORDS + 1 then
-      alert(TB_ERROR, "Length of data_array must be less than C_AVALON_ST_BFM_MAX_DATA_WORDS + 1 (=" & to_string(C_AVALON_ST_BFM_MAX_DATA_WORDS +1) & ") for this overload with unknown packet size.");
+      alert(TB_ERROR, "avalon_st_receive()=> Failed. Length of data_array must be less than C_AVALON_ST_BFM_MAX_DATA_WORDS + 1 (=" & to_string(C_AVALON_ST_BFM_MAX_DATA_WORDS + 1) & ") for this overload with unknown packet size." & add_msg_delimiter(msg), scope);
     else
       -- Call overloaded procedure
       avalon_st_receive(v_channel, v_data_array_with_max_size, num_words, msg, clk, avalon_st_if, avalon_st_if.ready, 0, scope, msg_id_panel, config, ext_proc_call);
@@ -961,9 +992,8 @@ package body avalon_st_bfm_pkg is
     constant config        : in t_avalon_st_bfm_config := C_AVALON_ST_BFM_CONFIG_DEFAULT
   ) is
     constant C_DATA_WORD_SIZE     : natural                                                              := data_exp(data_exp'low)'length;
-    constant C_SYMBOLS_PER_BEAT   : natural                                                              := avalon_st_if.data'length / config.symbol_width; -- Number of symbols transferred per cycle
     constant C_PROC_NAME          : string                                                               := "avalon_st_expect";
-    constant C_PROC_CALL          : string                                                               := C_PROC_NAME & "(" & to_string(data_exp'length) & " words/" & to_string(data_exp'length * C_SYMBOLS_PER_BEAT) & " sym, ch:" & to_string(channel_exp, DEC, KEEP_LEADING_0) & ")";
+    constant C_PROC_CALL          : string                                                               := C_PROC_NAME & "(" & words_to_string(data_exp'length, C_DATA_WORD_SIZE, config.symbol_width) & ", ch:" & to_string(channel_exp, DEC, KEEP_LEADING_0) & ")";
     -- Helper variables
     variable v_normalized_chan    : std_logic_vector(avalon_st_if.channel'length - 1 downto 0)           := normalize_and_check(channel_exp, avalon_st_if.channel, ALLOW_NARROWER, "channel", "avalon_st_if.channel", msg);
     variable v_normalized_data    : t_slv_array(0 to data_exp'length - 1)(C_DATA_WORD_SIZE - 1 downto 0) := data_exp;
@@ -971,7 +1001,7 @@ package body avalon_st_bfm_pkg is
     variable v_rx_data_array      : t_slv_array(0 to data_exp'length - 1)(C_DATA_WORD_SIZE - 1 downto 0);
     variable v_channel_error      : boolean                                                              := false;
     variable v_data_error_cnt     : natural                                                              := 0;
-    variable v_first_wrong_symbol : natural;
+    variable v_first_wrong_word   : natural;
     variable v_alert_radix        : t_radix;
     variable v_num_words          : natural;  -- Needed for parameter list, value unused.
   begin
@@ -987,16 +1017,16 @@ package body avalon_st_bfm_pkg is
     end if;
 
     -- Check if each received bit matches the expected.
-    -- Report the first wrong symbol (iterate from the last to the first)
-    for symbol in v_rx_data_array'high downto 0 loop
-      for i in v_rx_data_array(symbol)'range loop
+    -- Report the first wrong word (iterate from the last to the first)
+    for word in v_rx_data_array'high downto 0 loop
+      for i in v_rx_data_array(word)'range loop
         -- Allow don't care in expected value and use match strictness from config for comparison
-        if v_normalized_data(symbol)(i) = '-' or check_value(v_rx_data_array(symbol)(i), v_normalized_data(symbol)(i), config.match_strictness, NO_ALERT, msg, scope, ID_NEVER) then
+        if v_normalized_data(word)(i) = '-' or check_value(v_rx_data_array(word)(i), v_normalized_data(word)(i), config.match_strictness, NO_ALERT, msg, scope, ID_NEVER) then
         -- Check is OK
         else
-          -- Received symbol doesn't match
+          -- Received word doesn't match
           v_data_error_cnt     := v_data_error_cnt + 1;
-          v_first_wrong_symbol := symbol;
+          v_first_wrong_word   := word;
         end if;
       end loop;
     end loop;
@@ -1004,23 +1034,23 @@ package body avalon_st_bfm_pkg is
     -- Done. Report result
     if v_data_error_cnt /= 0 then
       -- Use binary representation when mismatch is due to weak signals
-      v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_rx_data_array(v_first_wrong_symbol), v_normalized_data(v_first_wrong_symbol), MATCH_STD,
+      v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_rx_data_array(v_first_wrong_word), v_normalized_data(v_first_wrong_word), MATCH_STD,
         NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
       if C_ERROR_REPORT_EXTENT = EXTENDED then
-        alert(alert_level, C_PROC_CALL & "=> Failed in " & to_string(v_data_error_cnt) & " data bits. First mismatch in symbol# " & to_string(v_first_wrong_symbol+1) & ". Was " &
-          to_string(v_rx_data_array(v_first_wrong_symbol), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data(v_first_wrong_symbol), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) &
+        alert(alert_level, C_PROC_CALL & "=> Failed in " & to_string(v_data_error_cnt) & " data bits. First mismatch in word# " & to_string(v_first_wrong_word) & ". Was " &
+          to_string(v_rx_data_array(v_first_wrong_word), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data(v_first_wrong_word), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) &
           "." & LF & "Was:" & LF & to_string(v_rx_data_array, v_alert_radix, KEEP_LEADING_0) & LF & "Expected:" & LF & to_string(v_normalized_data, v_alert_radix, KEEP_LEADING_0) & "." &
           add_msg_delimiter(msg), scope);
       elsif C_ERROR_REPORT_EXTENT = BRIEF then
-        alert(alert_level, C_PROC_CALL & "=> Failed in " & to_string(v_data_error_cnt) & " data bits. First mismatch in symbol# " & to_string(v_first_wrong_symbol+1) & ". Was " &
-          to_string(v_rx_data_array(v_first_wrong_symbol), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data(v_first_wrong_symbol), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) &
+        alert(alert_level, C_PROC_CALL & "=> Failed in " & to_string(v_data_error_cnt) & " data bits. First mismatch in word# " & to_string(v_first_wrong_word) & ". Was " &
+          to_string(v_rx_data_array(v_first_wrong_word), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data(v_first_wrong_word), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) &
           "." & add_msg_delimiter(msg), scope);
       end if;
     elsif v_channel_error then
       alert(alert_level, C_PROC_CALL & "=> Failed. Wrong channel. Was " & to_string(v_rx_channel, HEX, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_chan, HEX, KEEP_LEADING_0, INCL_RADIX) &
-      ". " & msg, scope);
+      "." & add_msg_delimiter(msg), scope);
     else
-      log(config.id_for_bfm, C_PROC_CALL & "=> OK, received " & to_string(v_rx_data_array'length) & " symbols." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(ID_PACKET_COMPLETE, C_PROC_CALL & "=> OK, received " & to_string(v_rx_data_array'length) & " words[" & to_string(C_DATA_WORD_SIZE) & "b]." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure;
 

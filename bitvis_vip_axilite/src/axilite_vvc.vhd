@@ -56,6 +56,7 @@ entity axilite_vvc is
     clk                   : in    std_logic;
     axilite_vvc_master_if : inout t_axilite_if := init_axilite_if_signals(GC_ADDR_WIDTH, GC_DATA_WIDTH)
   );
+  constant C_INSTANCE_IDX_OK : boolean := check_vvc_instance_idx(GC_INSTANCE_IDX, C_VVC_MAX_INSTANCE_NUM, C_VVC_NAME);
 begin
   -- Check the interface widths to assure that the interface was correctly set up
   assert (axilite_vvc_master_if.write_address_channel.awaddr'length = GC_ADDR_WIDTH) report "axilite_vvc_master_if.write_address_channel.awaddr'length =/ GC_ADDR_WIDTH" severity failure;

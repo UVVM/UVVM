@@ -1,6 +1,66 @@
 UVVM Utility Library - Overview on Versions and Changes
 ==============================================================
 
+v2.22.1
+----------
+Released: 2026-12-17
+- Fixed insert() with ENTRY_NUM in generic_queue_pkg when inserting after the last element. The next add() replaced the
+  inserted element, so it was lost while still counted, and a later fetch() could fail with a null access.
+- Fixed elaboration in GHDL with --time-resolution=ps or ns.
+- Fixed to_string() with DEC radix printing hex for vectors wider than 31 bits; any width is now printed as decimal.
+  Metavalues however, are printed as hex with an explanation instead of 0.
+- Fixed BFMs using SYNC_WITH_SETUP_AND_HOLD giving a false clock period margin alert when called exactly setup_time before the
+  rising edge.
+- Removed constants C_APB_VVC_CMD_BYTE_ENABLE_MAX_LENGTH and C_AVALON_MM_VVC_CMD_BYTE_ENABLE_MAX_LENGTH. Byte enable max length
+  is now calculated based on data max length instead.
+- Hierarchical alerts: fixed shared_uvvm_status, including simulation_status, missing mismatches below a scope that is
+  not a first child. It could report a passing simulation when report_alert_counters(FINAL) reported a failing one.
+- Hierarchical alerts: the expected alerts of a scope are now added up in its parent scopes, as the counted alerts
+  are. Previously a parent scope got the largest expected count of its children. Testbenches that added extra expected
+  alerts to parent scopes to work around this must remove them.
+- Hierarchical alerts: the alerts counted and expected in a scope are now moved with it when it gets a new parent.
+  Previously the counted alerts stayed with the old parent scopes.
+- Hierarchical alerts: get_alert_counter() now returns the counters of the top-level scope instead of 0.
+  increment_alert_counter() is still not supported with hierarchical alerts and only updates the non-hierarchical
+  counters.
+- Hierarchical alerts: C_USE_STD_STOP_ON_ALERT_STOP_LIMIT is now used when a stop limit is reached. Previously the
+  simulation was always stopped with a failure assertion.
+- Hierarchical alerts: a stop limit set for a scope no longer changes the stop limits of its parent scopes. It applies
+  to the alerts of that scope and its descendants only. A testbench that relied on the limit of one scope also
+  stopping on alerts from other scopes must set the limit on a common parent scope, or on the top-level scope with
+  set_alert_stop_limit().
+- Hierarchical alerts: an alert is now counted in all parent scopes when a stop limit is reached, the stop message
+  names the scope whose limit was reached, and an alert with attention IGNORE no longer stops the simulation.
+- Hierarchical alerts: the top-level scope now uses C_DEFAULT_STOP_LIMIT instead of 0, so ERROR and FAILURE stop the
+  simulation as without hierarchical alerts. increment_expected_alerts_and_stop_limit() now changes the ERROR stop
+  limit from 1 to 2 instead of from 0 (never stop) to 1. Testbenches using hierarchical alerts may need to be updated.
+- Hierarchical alerts: increment_expected_alerts() without the scope hierarchy parameter now adds the expected alerts
+  to its scope parameter (default C_TB_SCOPE_DEFAULT) instead of C_BASE_HIERARCHY_LEVEL, and logs ID_UTIL_SETUP.
+  Testbenches that relied on the old scope may need to be updated.
+- Hierarchical alerts: increment_expected_alerts() and set_expected_alerts() now add a scope that is not in the
+  hierarchy yet, as alert() does. Previously the expected alerts were lost with a "Scope not found!" warning.
+- Hierarchical alerts: scopes longer than C_HIERARCHY_NODE_NAME_LENGTH are now truncated, as in log(), instead of
+  causing a fatal error.
+- Hierarchical alerts: add_to_alert_hierarchy() with a scope as its own parent is now ignored with a warning.
+  Previously the scope was removed from the hierarchy and its alert counts were lost.
+- Fixed an infinite recursion in t_hierarchy_linked_list when an alert was given in an unknown scope and the top-level
+  scope was not C_BASE_HIERARCHY_LEVEL.
+- Hierarchical alerts: fixed the scope tree in the alert summary, which was drawn wrong from the third level when a
+  scope above the printed one had a sibling after it.
+- Hierarchical alerts: set_stop_limit() and increment_stop_limit() now add a scope that is not in the hierarchy yet,
+  as alert() does. Previously the stop limit was lost with a "Scope not found!" warning.
+- Hierarchical alerts: add_to_alert_hierarchy() now sets the stop limits of a scope that is already in the hierarchy
+  when stop_limit is not the default (others => 0). Previously stop_limit was only used for a new scope.
+- Fixed enable_alert_level(), disable_alert_level(), enable_all_alert_levels() and disable_all_alert_levels() in
+  t_hierarchy_linked_list also changing the sibling scopes after the given scope, and the scopes below those.
+- Hierarchical alerts: increment_expected_alerts(), set_expected_alerts(), increment_stop_limit() and set_stop_limit()
+  with a scope parameter now give a TB_WARNING for alert level NO_ALERT, instead of a fatal index error.
+- Hierarchical alerts: add_to_alert_hierarchy() with a parent scope that is below the scope itself is now ignored
+  with a warning. Previously it was an assert failure, and the hierarchy was corrupted if the simulation continued.
+- Hierarchical alerts: increment_alert_counter() now increments the alert counters of the top-level scope. Previously
+  it updated the non-hierarchical counters only, so the increment was not seen by get_alert_counter(),
+  report_alert_counters() or shared_uvvm_status, and it could clear alert mismatches in shared_uvvm_status.
+
 v2.22.0
 ----------
 Released: 2026-10-27

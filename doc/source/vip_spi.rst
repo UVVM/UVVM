@@ -442,6 +442,7 @@ When called, the procedure will wait for next ss_n, or start transfer and receiv
 when_to_start_transfer and if ss_n is already set. If terminate_access is '1' when this happens, the transfer and receive will be 
 terminated instead. 
 
+* Note that for t_slv_array multi-word transfers, when_to_start_transfer only applies to the first word. The remaining words are part of the same transfer and start immediately.
 * An error is reported if ss_n is not kept low during the entire transmission. 
 
 .. code-block::
@@ -510,6 +511,7 @@ Transmits the data in 'tx_data' and receives data from the DUT, using the transm
 * If the received data did not match the expected data, an alert with severity 'alert_level' will be reported.
 * The procedure will report alerts for the same conditions and use similar default values as the 
   :ref:`spi_slave_transmit_and_receive_bfm` procedure.
+* Note that for t_slv_array multi-word transfers, when_to_start_transfer only applies to the first word. The remaining words are part of the same transfer and start immediately.
 
 .. code-block::
 
@@ -572,6 +574,7 @@ Transmits the data in 'tx_data' using the transmit and receive procedure as desc
 * The received data from the DUT is ignored.
 * The procedure will report alerts for the same conditions and use similar default values as the 
   :ref:`spi_slave_transmit_and_receive_bfm` procedure.
+* Note that for t_slv_array multi-word transfers, when_to_start_transfer only applies to the first word. The remaining words are part of the same transfer and start immediately.
 
 .. code-block::
 
@@ -631,6 +634,7 @@ Receives data from the DUT using the transmit and receive procedure as described
 * The procedure will transmit dummy data (0x0) to the DUT.
 * The procedure will report alerts for the same conditions and use similar default values as the 
   :ref:`spi_slave_transmit_and_receive_bfm` procedure.
+* Note that for t_slv_array multi-word transfers, when_to_start_transfer only applies to the first word. The remaining words are part of the same transfer and start immediately.
 
 .. code-block::
 
@@ -693,6 +697,7 @@ After receiving data, the data is compared with the expected data.
 * The procedure will transmit dummy data (0x0) to the DUT.
 * The procedure will report alerts for the same conditions and use similar default values as the 
   :ref:`spi_slave_transmit_and_receive_bfm` procedure.
+* Note that for t_slv_array multi-word transfers, when_to_start_transfer only applies to the first word. The remaining words are part of the same transfer and start immediately.
 
 .. code-block::
 
@@ -1654,8 +1659,8 @@ Transaction Info
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
 More information can be found in :ref:`Essential Mechanisms - Distribution of Transaction Info <vvc_framework_transaction_info>`.

@@ -811,40 +811,6 @@ begin
       set_multi_word_inter_bfm_delay;
 
       ----------------------------------------------------------------------------------------------------------------------------
-      log(ID_LOG_HDR, "Multi-word transfer", C_SCOPE);
-      ----------------------------------------------------------------------------------------------------------------------------
-      for iteration in 0 to 5 loop
-        -- Generate word array
-        for idx in 0 to GC_DATA_ARRAY_WIDTH - 1 loop
-          master_word_array(idx) := random(GC_DATA_WIDTH);
-          slave_word_array(idx)  := random(GC_DATA_WIDTH);
-        end loop;
-        -- transmit and check
-        spi_master_transmit_and_check(master_word_array, slave_word_array, C_VVC_IDX_MASTER_1, RELEASE_LINE_AFTER_TRANSFER, RELEASE_LINE_BETWEEN_WORDS);
-        spi_slave_transmit_and_check(slave_word_array, master_word_array, C_VVC_IDX_SLAVE_1, START_TRANSFER_IMMEDIATE);
-      end loop;
-
-      ----------------------------------------------------------------------------------------------------------------------------
-      log(ID_LOG_HDR, "Multi-word transfer with different number of words", C_SCOPE);
-      ----------------------------------------------------------------------------------------------------------------------------
-      for iteration in 0 to 5 loop
-        v_num_words := random(1, GC_DATA_ARRAY_WIDTH);
-        -- Generate word array
-        for idx in 0 to v_num_words - 1 loop
-          master_word_array(idx) := random(GC_DATA_WIDTH);
-          slave_word_array(idx)  := random(GC_DATA_WIDTH);
-        end loop;
-        -- transmit and check
-        spi_master_transmit_and_check(master_word_array(v_num_words - 1 downto 0), slave_word_array(v_num_words - 1 downto 0), C_VVC_IDX_MASTER_1, RELEASE_LINE_AFTER_TRANSFER, RELEASE_LINE_BETWEEN_WORDS);
-        spi_slave_transmit_and_check(slave_word_array(v_num_words - 1 downto 0), master_word_array(v_num_words - 1 downto 0), C_VVC_IDX_SLAVE_1, START_TRANSFER_IMMEDIATE);
-      end loop;
-
-      await_master_tx_completion(50 ms);
-      await_slave_rx_completion(50 ms);
-      await_slave_tx_completion(50 ms);
-      await_master_rx_completion(50 ms);
-
-      ----------------------------------------------------------------------------------------------------------------------------
       log(ID_LOG_HDR, "Transfer array of words with SS_N deasserted between each word", C_SCOPE);
       ----------------------------------------------------------------------------------------------------------------------------
       shared_spi_vvc_config(C_VVC_IDX_MASTER_1).bfm_config.inter_word_delay := 250 ns;
@@ -1053,6 +1019,84 @@ begin
         await_master_tx_completion(50 ms);
         await_slave_rx_completion(50 ms);
       end loop;
+
+      ----------------------------------------------------------------------------------------------------------------------------
+      log(ID_LOG_HDR, "Multi-word transfer, all combinations of when_to_start_transfer and action_between_words", C_SCOPE);
+      ----------------------------------------------------------------------------------------------------------------------------
+      for when_to_start in t_when_to_start_transfer loop
+        for between_words in t_action_between_words loop
+          log(ID_SEQUENCER, "Slave: " & t_when_to_start_transfer'image(when_to_start) & ", master: " & t_action_between_words'image(between_words), C_SCOPE);
+          for iteration in 0 to 3 loop
+            v_num_words := random(1, GC_DATA_ARRAY_WIDTH);
+            for idx in 0 to v_num_words - 1 loop
+              master_word_array(idx) := random(GC_DATA_WIDTH);
+              slave_word_array(idx)  := random(GC_DATA_WIDTH);
+            end loop;
+            spi_slave_transmit_and_check(slave_word_array(v_num_words - 1 downto 0), master_word_array(v_num_words - 1 downto 0), C_VVC_IDX_SLAVE_1, when_to_start);
+            spi_master_transmit_and_check(master_word_array(v_num_words - 1 downto 0), slave_word_array(v_num_words - 1 downto 0), C_VVC_IDX_MASTER_1, RELEASE_LINE_AFTER_TRANSFER, between_words);
+          end loop;
+          await_master_tx_completion(50 ms);
+          await_slave_tx_completion(50 ms);
+        end loop;
+      end loop;
+
+      ----------------------------------------------------------------------------------------------------------------------------
+      log(ID_LOG_HDR, "Multi-word transfer with default settings: slave check_only, receive_only and transmit_only", C_SCOPE);
+      ----------------------------------------------------------------------------------------------------------------------------
+      for iteration in 2 to GC_DATA_ARRAY_WIDTH loop
+        for i in 0 to iteration - 1 loop
+          master_word_array(i) := random(GC_DATA_WIDTH);
+        end loop;
+
+        -- master to slave, check_only
+        spi_slave_check_only(master_word_array(iteration - 1 downto 0), C_VVC_IDX_SLAVE_1);
+        spi_master_transmit_only(master_word_array(iteration - 1 downto 0), C_VVC_IDX_MASTER_1);
+        await_slave_rx_completion(50 ms);
+        await_master_tx_completion(50 ms);
+
+        -- master to slave, receive_only
+        spi_slave_receive_only(iteration, C_VVC_IDX_SLAVE_1);
+        v_cmd_idx := get_last_received_cmd_idx(SPI_VVCT, C_VVC_IDX_SLAVE_1);
+        spi_master_transmit_only(master_word_array(iteration - 1 downto 0), C_VVC_IDX_MASTER_1);
+        await_slave_rx_completion(50 ms);
+        await_master_tx_completion(50 ms);
+        for i in 1 to iteration loop
+          fetch_result(SPI_VVCT, C_VVC_IDX_SLAVE_1, v_cmd_idx, result);
+          check_value(master_word_array(i - 1), result(GC_DATA_WIDTH - 1 downto 0), ERROR, "check received data");
+        end loop;
+
+        -- slave to master, transmit_only
+        spi_slave_transmit_only(master_word_array(iteration - 1 downto 0), C_VVC_IDX_SLAVE_1);
+        spi_master_receive_only(iteration, C_VVC_IDX_MASTER_1);
+        v_cmd_idx := get_last_received_cmd_idx(SPI_VVCT, C_VVC_IDX_MASTER_1);
+        await_slave_tx_completion(50 ms);
+        await_master_rx_completion(50 ms);
+        for i in 1 to iteration loop
+          fetch_result(SPI_VVCT, C_VVC_IDX_MASTER_1, v_cmd_idx, result);
+          check_value(master_word_array(i - 1), result(GC_DATA_WIDTH - 1 downto 0), ERROR, "check received data");
+        end loop;
+      end loop;
+
+      ---------------------------------------------------------------------------------------------------------------------------
+      log(ID_LOG_HDR, "Multi-word: slave started during an ongoing transfer waits for the next transfer", C_SCOPE);
+      ----------------------------------------------------------------------------------------------------------------------------
+      shared_spi_vvc_config(C_VVC_IDX_SLAVE_1).unwanted_transaction_checking_enabled := false; -- The slave VVC is idle when the missed transfer starts
+      for iteration in 1 to 3 loop
+        for idx in 0 to GC_DATA_ARRAY_WIDTH - 1 loop
+          master_word_array(idx) := random(GC_DATA_WIDTH);
+          slave_word_array(idx)  := random(GC_DATA_WIDTH); -- data in the transfer that the slave should miss
+        end loop;
+        spi_master_transmit_only(slave_word_array, C_VVC_IDX_MASTER_1);  -- missed by the slave (HOLD between words)
+        -- Start the slave somewhere inside the missed transfer (the master may be delayed by inter_bfm_delay, so wait for ss_n)
+        await_value(spi_vvc_if_1.ss_n, '0', 0 ns, 1 ms, ERROR, "await start of the missed transfer");
+        wait for random(1, GC_DATA_ARRAY_WIDTH * GC_DATA_WIDTH - 2) * shared_spi_vvc_config(C_VVC_IDX_MASTER_1).bfm_config.spi_bit_time;
+        increment_expected_alerts(WARNING, 1); -- The slave access lasts longer than its start-to-start inter_bfm_delay
+        spi_slave_check_only(master_word_array, C_VVC_IDX_SLAVE_1, START_TRANSFER_ON_NEXT_SS);
+        spi_master_transmit_only(master_word_array, C_VVC_IDX_MASTER_1); -- the slave should receive this one
+        await_master_tx_completion(50 ms);
+        await_slave_rx_completion(50 ms);
+      end loop;
+      shared_spi_vvc_config(C_VVC_IDX_SLAVE_1).unwanted_transaction_checking_enabled := C_SPI_VVC_CONFIG_DEFAULT.unwanted_transaction_checking_enabled;
 
     elsif GC_TESTCASE = "spi_master_dut_to_slave_VVC" then
       ----------------------------------------------------------------------------------------------------------------------------

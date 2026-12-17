@@ -1002,6 +1002,10 @@ UVVM:
 UVVM: 
 UVVM: ID_UTIL_SETUP                      0.0 ns  TB seq.                        incremented expected TB_ERRORs by 1.
 UVVM: ID_SEQUENCER                       0.0 ns  TB seq.                        Flushing and resetting the queue
+UVVM: 
+UVVM: 
+UVVM: ID_LOG_HDR                         0.0 ns  test_bench                     Test of inserting after the last element
+UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM:      
 UVVM:      ====================================================================================================================================================================
 UVVM:      *** FINAL SUMMARY OF ALL ALERTS ***

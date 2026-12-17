@@ -714,7 +714,7 @@ begin
       check_value(to_string(v_sig32, DEC), "-2147286527", error, "to_string x""80030201"", DEC", C_SCOPE);
 
       v_sig33 := 33x"1FEDCBA98";
-      check_value(to_string(v_sig33, DEC), "1FEDCBA98 (too wide to be converted to integer)", error, "to_string x""1FEDCBA98"", DEC", C_SCOPE);
+      check_value(to_string(v_sig33, DEC), "-19088744", error, "to_string x""1FEDCBA98"", DEC", C_SCOPE);
 
       log("Integer as DEC");
       v_int := 150;
@@ -822,11 +822,11 @@ begin
       check_value(to_string(v_slv_array_32, HEX_BIN_IF_INVALID), "(XX (b""UUUUUUUU""), 1E, 1D, 1C, 1B, 1A, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 0F, 0E, 0D, 0C, 0B, 0A, 09, 08, 07, 06, 05, 04, 03, 02, 01, XX (b""UUUUUUUU""))", error, "to_string() for t_slv_array(31 downto 0)(7 downto 0) as HEX_BIN_IF_INVALID");
 
       log("\nCheck 32 bit wide t_slv_array");
-      -- 32 bit wide in order to trigger the message "(too wide to be converted to integer)
+      -- 32 bit wide in order to test DEC for values too wide to be converted to integer
       v_slv32_array(1) := x"01234567";
       v_slv32_array(2) := x"FEDCBA98";
       check_value(to_string(v_slv32_array, HEX), "(01234567, FEDCBA98)", error, "to_string for t_slv_array(1 to 2)(31 downto 0) as HEX");
-      check_value(to_string(v_slv32_array, DEC, KEEP_LEADING_0, INCL_RADIX), "(x""01234567 (too wide to be converted to integer)"", x""FEDCBA98 (too wide to be converted to integer)"")", error, "to_string for t_slv_array(1 to 2)(31 downto 0) as DEC");
+      check_value(to_string(v_slv32_array, DEC, KEEP_LEADING_0, INCL_RADIX), "(d""19088743"", d""4275878552"")", error, "to_string for t_slv_array(1 to 2)(31 downto 0) as DEC");
       check_value(to_string(v_slv32_array, BIN), "(00000001001000110100010101100111, 11111110110111001011101010011000)", error, "to_string for t_slv_array(1 to 2)(31 downto 0) as BIN");
       v_slv32_array(2) := (others => 'U');
       check_value(to_string(v_slv32_array, HEX_BIN_IF_INVALID), "(01234567, XXXXXXXX (b""UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU""))", error, "to_string for t_slv_array(1 to 2)(31 downto 0) as HEX_BIN_IF_INVALID");
@@ -835,7 +835,7 @@ begin
       v_slv256_array(1) := x"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF";
       v_slv256_array(0) := x"FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210";
       check_value(to_string(v_slv256_array, HEX, KEEP_LEADING_0, INCL_RADIX), "(x""0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"", x""FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210"")", error, "to_string for t_slv_array(1 downto 0)(255 downto 0) as HEX");
-      check_value(to_string(v_slv256_array, DEC, KEEP_LEADING_0, INCL_RADIX), "(x""0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF (too wide to be converted to integer)"", x""FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210 (too wide to be converted to integer)"")", error, "to_string for t_slv_array(1 downto 0)(255 downto 0) as DEC");
+      check_value(to_string(v_slv256_array, DEC, KEEP_LEADING_0, INCL_RADIX), "(d""514631507721405306298073637848375664226723355710112857507800679889911926255"", d""115277457729594790117272911370839532189043261309930451181949783328023217713680"")", error, "to_string for t_slv_array(1 downto 0)(255 downto 0) as DEC");
       check_value(to_string(v_slv256_array, BIN, KEEP_LEADING_0, INCL_RADIX), "(b""0000000100100011010001010110011110001001101010111100110111101111000000010010001101000101011001111000100110101011110011011110111100000001001000110100010101100111100010011010101111001101111011110000000100100011010001010110011110001001101010111100110111101111"", b""1111111011011100101110101001100001110110010101000011001000010000111111101101110010111010100110000111011001010100001100100001000011111110110111001011101010011000011101100101010000110010000100001111111011011100101110101001100001110110010101000011001000010000"")", error, "to_string for t_slv_array(1 downto 0)(255 downto 0) as BIN");
       v_slv256_array(1) := (others => 'U');
       v_slv256_array(0) := (others => 'U');
@@ -852,11 +852,11 @@ begin
       check_value(to_string(v_signed_array, HEX_BIN_IF_INVALID), "(9, X (b""UUUU""), D)", error, "to_string() for t_signed_array(2 downto 0)(3 downto 0) as HEX_BIN_IF_INVALID");
 
       log("\nCheck 33 bit wide t_signed_array");
-      -- 33 bit wide in order to trigger the message "(too wide to be converted to integer)
+      -- 33 bit wide in order to test DEC for values too wide to be converted to integer
       v_signed33_array(1) := 33x"001234567";
       v_signed33_array(2) := 33x"1FEDCBA98";
       check_value(to_string(v_signed33_array, HEX), "(001234567, 1FEDCBA98)", error, "to_string for t_signed_array(1 to 2)(32 downto 0) as HEX");
-      check_value(to_string(v_signed33_array, DEC, KEEP_LEADING_0, INCL_RADIX), "(x""001234567"" (too wide to be converted to integer), x""1FEDCBA98"" (too wide to be converted to integer))", error, "to_string for t_signed_array(1 to 2)(32 downto 0) as DEC");
+      check_value(to_string(v_signed33_array, DEC, KEEP_LEADING_0, INCL_RADIX), "(d""19088743"", d""-19088744"")", error, "to_string for t_signed_array(1 to 2)(32 downto 0) as DEC");
       check_value(to_string(v_signed33_array, BIN), "(000000001001000110100010101100111, 111111110110111001011101010011000)", error, "to_string for t_signed_array(1 to 2)(32 downto 0) as BIN");
       v_signed33_array(2) := (others => 'U');
       check_value(to_string(v_signed33_array, HEX_BIN_IF_INVALID), "(001234567, XXXXXXXXX (b""UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU""))", error, "to_string for t_signed_array(1 to 2)(32 downto 0) as HEX_BIN_IF_INVALID");
@@ -865,7 +865,7 @@ begin
       v_signed256_array(1) := x"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF";
       v_signed256_array(0) := x"FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210";
       check_value(to_string(v_signed256_array, HEX, KEEP_LEADING_0, INCL_RADIX), "(x""0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"", x""FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210"")", error, "to_string for t_signed_array(1 downto 0)(255 downto 0) as HEX");
-      check_value(to_string(v_signed256_array, DEC, KEEP_LEADING_0, INCL_RADIX), "(x""0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"" (too wide to be converted to integer), x""FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210"" (too wide to be converted to integer))", error, "to_string for t_signed_array(1 downto 0)(255 downto 0) as DEC");
+      check_value(to_string(v_signed256_array, DEC, KEEP_LEADING_0, INCL_RADIX), "(d""514631507721405306298073637848375664226723355710112857507800679889911926255"", d""-514631507721405306298073637848375664226723355710112857507800679889911926256"")", error, "to_string for t_signed_array(1 downto 0)(255 downto 0) as DEC");
       check_value(to_string(v_signed256_array, BIN, KEEP_LEADING_0, INCL_RADIX), "(b""0000000100100011010001010110011110001001101010111100110111101111000000010010001101000101011001111000100110101011110011011110111100000001001000110100010101100111100010011010101111001101111011110000000100100011010001010110011110001001101010111100110111101111"", b""1111111011011100101110101001100001110110010101000011001000010000111111101101110010111010100110000111011001010100001100100001000011111110110111001011101010011000011101100101010000110010000100001111111011011100101110101001100001110110010101000011001000010000"")", error, "to_string for t_signed_array(1 downto 0)(255 downto 0) as BIN");
       v_signed256_array(1) := (others => 'U');
       v_signed256_array(0) := (others => 'U');
@@ -882,11 +882,11 @@ begin
       check_value(to_string(v_unsigned_array, HEX_BIN_IF_INVALID), "(9, X (b""UUUU""), D)", error, "to_string() for t_unsigned_array(2 downto 0)(3 downto 0) as HEX_BIN_IF_INVALID");
 
       log("\nCheck 32 bit wide t_unsigned_array");
-      -- 32 bit wide in order to trigger the message "(too wide to be converted to integer)
+      -- 32 bit wide in order to test DEC for values too wide to be converted to integer
       v_unsigned32_array(1) := x"01234567";
       v_unsigned32_array(2) := x"FEDCBA98";
       check_value(to_string(v_unsigned32_array, HEX), "(01234567, FEDCBA98)", error, "to_string for t_unsigned_array(1 to 2)(31 downto 0) as HEX");
-      check_value(to_string(v_unsigned32_array, DEC, KEEP_LEADING_0, INCL_RADIX), "(x""01234567 (too wide to be converted to integer)"", x""FEDCBA98 (too wide to be converted to integer)"")", error, "to_string for t_unsigned_array(1 to 2)(31 downto 0) as DEC");
+      check_value(to_string(v_unsigned32_array, DEC, KEEP_LEADING_0, INCL_RADIX), "(d""19088743"", d""4275878552"")", error, "to_string for t_unsigned_array(1 to 2)(31 downto 0) as DEC");
       check_value(to_string(v_unsigned32_array, BIN), "(00000001001000110100010101100111, 11111110110111001011101010011000)", error, "to_string for t_unsigned_array(1 to 2)(31 downto 0) as BIN");
       v_unsigned32_array(2) := (others => 'U');
       check_value(to_string(v_unsigned32_array, HEX_BIN_IF_INVALID), "(01234567, XXXXXXXX (b""UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU""))", error, "to_string for t_unsigned_array(1 to 2)(31 downto 0) as HEX_BIN_IF_INVALID");
@@ -895,7 +895,7 @@ begin
       v_unsigned256_array(1) := x"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF";
       v_unsigned256_array(0) := x"FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210";
       check_value(to_string(v_unsigned256_array, HEX, KEEP_LEADING_0, INCL_RADIX), "(x""0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"", x""FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210"")", error, "to_string for t_unsigned_array(1 downto 0)(255 downto 0) as HEX");
-      check_value(to_string(v_unsigned256_array, DEC, KEEP_LEADING_0, INCL_RADIX), "(x""0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF (too wide to be converted to integer)"", x""FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210 (too wide to be converted to integer)"")", error, "to_string for t_unsigned_array(1 downto 0)(255 downto 0) as DEC");
+      check_value(to_string(v_unsigned256_array, DEC, KEEP_LEADING_0, INCL_RADIX), "(d""514631507721405306298073637848375664226723355710112857507800679889911926255"", d""115277457729594790117272911370839532189043261309930451181949783328023217713680"")", error, "to_string for t_unsigned_array(1 downto 0)(255 downto 0) as DEC");
       check_value(to_string(v_unsigned256_array, BIN, KEEP_LEADING_0, INCL_RADIX), "(b""0000000100100011010001010110011110001001101010111100110111101111000000010010001101000101011001111000100110101011110011011110111100000001001000110100010101100111100010011010101111001101111011110000000100100011010001010110011110001001101010111100110111101111"", b""1111111011011100101110101001100001110110010101000011001000010000111111101101110010111010100110000111011001010100001100100001000011111110110111001011101010011000011101100101010000110010000100001111111011011100101110101001100001110110010101000011001000010000"")", error, "to_string for t_unsigned_array(1 downto 0)(255 downto 0) as BIN");
       v_unsigned256_array(1) := (others => 'U');
       v_unsigned256_array(0) := (others => 'U');
@@ -916,6 +916,29 @@ begin
       check_value(get_basename("/home/user/path/to/test/file_name.txt"), "file_name.txt", TB_ERROR, "Verifying get_basename() with a posix path.");
       check_value(get_basename("C:\Users\user\path\to\test\file_name.txt"), "file_name.txt", TB_ERROR, "Verifying get_basename() with a windows path.");
       check_value(get_basename("file_name.txt"), "file_name.txt", TB_ERROR, "Verifying get_basename() with no path.");
+
+      log("\rVerifying to_string() DEC for vectors too wide to be converted to integer");
+      check_value(to_string(std_logic_vector'(x"7FFFFFFF"), DEC), "2147483647", error, "to_string slv x""7FFFFFFF"", DEC");
+      check_value(to_string(std_logic_vector'(x"FFFFFFFF"), DEC), "4294967295", error, "to_string slv x""FFFFFFFF"", DEC");
+      check_value(to_string(std_logic_vector'(x"000000000000FFFF"), DEC), "65535", error, "to_string slv x""000000000000FFFF"", DEC");
+      check_value(to_string(std_logic_vector'(x"0000000000000000"), DEC), "0", error, "to_string slv x""0000000000000000"", DEC");
+      check_value(to_string(std_logic_vector'(x"FFFFFFFFFFFFFFFF"), DEC, SKIP_LEADING_0, INCL_RADIX), "d""18446744073709551615""", error, "to_string slv x""FFFFFFFFFFFFFFFF"", DEC, INCL_RADIX");
+      check_value(to_string(std_logic_vector'(x"0000000000000003B9ACA00"), DEC), "1000000000", error, "to_string slv 10**9, DEC");
+      check_value(to_string(std_logic_vector'(x"00000000DE0B6B3A7640000"), DEC), "1000000000000000000", error, "to_string slv 10**18, DEC");
+      check_value(to_string(std_logic_vector'("HL" & x"00000000"), DEC), "8589934592", error, "to_string slv ""HL"" & x""00000000"", DEC");
+      check_value(to_string(unsigned'(x"0000000100000000"), DEC), "4294967296", error, "to_string unsigned x""0000000100000000"", DEC");
+      check_value(to_string(signed'(x"FFFFFFFFFFFFFFFF"), DEC), "-1", error, "to_string signed x""FFFFFFFFFFFFFFFF"", DEC");
+      check_value(to_string(signed'(x"8000000000000000"), DEC, KEEP_LEADING_0, INCL_RADIX), "d""-9223372036854775808""", error, "to_string signed x""8000000000000000"", DEC, INCL_RADIX");
+      check_value(to_string(signed'(x"7FFFFFFFFFFFFFFF"), DEC), "9223372036854775807", error, "to_string signed x""7FFFFFFFFFFFFFFF"", DEC");
+      v_slv32_array(1) := (0 => 'X', others => '0');
+      check_value(to_string(v_slv32_array(1), DEC, KEEP_LEADING_0, INCL_RADIX), "x""0000000X"" (metavalue, can't be converted to decimal)", error, "to_string slv with metavalue, DEC");
+      v_sig33 := (0 => 'U', others => '1');
+      check_value(to_string(v_sig33, DEC), "1FFFFFFFX (metavalue, can't be converted to decimal)", error, "to_string signed with metavalue, DEC");
+      v_slv8 := (0 => 'X', others => '0');
+      check_value(to_string(v_slv8, DEC), "0X (metavalue, can't be converted to decimal)", error, "to_string 8-bit slv with metavalue, DEC");
+      check_value(to_string(v_slv8, DEC, SKIP_LEADING_0, INCL_RADIX), "x""X"" (metavalue, can't be converted to decimal)", error, "to_string 8-bit slv with metavalue, DEC, SKIP_LEADING_0, INCL_RADIX");
+      v_sig8 := (others => 'U');
+      check_value(to_string(v_sig8, DEC), "XX (metavalue, can't be converted to decimal)", error, "to_string 8-bit signed with metavalue, DEC");
 
     ------------------------------------------------------------------------------------------------------------------------------
     elsif GC_TESTCASE = "byte_and_slv_arrays" then

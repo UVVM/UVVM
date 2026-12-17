@@ -43,8 +43,8 @@ package i2c_bfm_pkg is
   -- Configuration record to be assigned in the test harness.
   type t_i2c_bfm_config is record
     enable_10_bits_addressing       : boolean;              -- true: 10-bit addressing enabled, false : 7-bit addressing enabled
-    master_sda_to_scl               : time;                 -- Used in master mode, start condition. From sda active to scl active.
-    master_scl_to_sda               : time;                 -- Used in master mode, stop condition. From scl inactive to sda inactive.
+    master_sda_to_scl               : time;                 -- Start condition hold time (tHD;STA), from SDA active to SCL active. Slave mode: minimum time accepted from the master.
+    master_scl_to_sda               : time;                 -- Stop condition setup time (tSU;STO), from SCL inactive to SDA inactive. Slave mode: minimum time accepted from the master.
     master_stop_condition_hold_time : time;                 -- Used in master methods for holding the stop condition. Ensures that the master holds the stop condition for a certain amount of time before the next operation is started.
     max_wait_scl_change             : time;                 -- Used as timeout when checking the SCL active period.
     max_wait_scl_change_severity    : t_alert_level;        -- The above timeout will have this severity.
@@ -461,11 +461,11 @@ package body i2c_bfm_pkg is
     --   timing). Preserves identical waveforms for testbenches written before
     --   the data_hold_time field existed.
     if config.i2c_bit_time = C_UNDEFINED_TIME then
-      alert(failure, "get_data_hold_time: i2c_bit_time is undefined", scope);
+      alert(failure, "get_data_hold_time()=> Failed. i2c_bit_time is undefined.", scope);
       return 0 ns;
     end if;
     if config.data_hold_time = C_UNDEFINED_TIME then
-      alert(TB_NOTE, "data_hold_time not set in config => using default i2c_bit_time/4.", scope);
+      alert(TB_NOTE, "get_data_hold_time()=> data_hold_time is not set in config, using default i2c_bit_time/4.", scope);
       return config.i2c_bit_time / 4;
     end if;
     return config.data_hold_time;
@@ -485,10 +485,10 @@ package body i2c_bfm_pkg is
     constant alert_level : t_alert_level;
     constant scope       : in string := C_TB_SCOPE_DEFAULT
   ) is
-    constant C_SCOPE   : string := scope & ": i2c_check_slave_addr()";
-    constant C_HEAD    : string := "This address is reserved for ";
-    constant C_TAIL    : string := ". Only use this address if you are certain " & "that the address is never going to be used " & "for its intended purpose. See I2C-bus specification Rev. 6 " & "for more information.";
-    alias a_addr_value : unsigned(6 downto 0) is addr_value(6 downto 0);
+    constant C_PROC_CALL : string := "i2c_check_slave_addr(A:" & to_string(addr_value, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+    constant C_HEAD      : string := C_PROC_CALL & "=> This address is reserved for ";
+    constant C_TAIL      : string := ". Only use this address if you are certain " & "that the address is never going to be used " & "for its intended purpose. See I2C-bus specification Rev. 6 " & "for more information.";
+    alias a_addr_value   : unsigned(6 downto 0) is addr_value(6 downto 0);
   begin
     if addr_value'length = 7 then
       if a_addr_value(6 downto 2) = "00000" then
@@ -496,35 +496,35 @@ package body i2c_bfm_pkg is
           when "00" =>
             -- general call (rw = 0)
             -- START byte (rw = 1)
-            alert(alert_level, C_HEAD & "general call and START byte" & C_TAIL, C_SCOPE);
+            alert(alert_level, C_HEAD & "general call and START byte" & C_TAIL, scope);
           when "01" =>
             -- cbus addr
-            alert(alert_level, C_HEAD & "CBUS address" & C_TAIL, C_SCOPE);
+            alert(alert_level, C_HEAD & "CBUS address" & C_TAIL, scope);
           when "10" =>
             -- reserved for different bus format
-            alert(alert_level, C_HEAD & "different bus format" & C_TAIL, C_SCOPE);
+            alert(alert_level, C_HEAD & "different bus format" & C_TAIL, scope);
           when "11" =>
             -- reserved for future purposes
-            alert(alert_level, C_HEAD & "future purposes" & C_TAIL, C_SCOPE);
+            alert(alert_level, C_HEAD & "future purposes" & C_TAIL, scope);
           when others =>
             null;
         end case;
       elsif a_addr_value(6 downto 2) = "00001" then
         -- Hs-mode master code
-        alert(alert_level, C_HEAD & "High-speed mode (Hs-mode) master code" & C_TAIL, C_SCOPE);
+        alert(alert_level, C_HEAD & "High-speed mode (Hs-mode) master code" & C_TAIL, scope);
       elsif a_addr_value(6 downto 2) = "11111" then
         -- device ID
-        alert(alert_level, C_HEAD & "device ID" & C_TAIL, C_SCOPE);
+        alert(alert_level, C_HEAD & "device ID" & C_TAIL, scope);
       elsif a_addr_value(6 downto 2) = "11110" then
         -- 10-bit-addressing
-        alert(alert_level, C_HEAD & "10-bit-addressing" & C_TAIL, C_SCOPE);
+        alert(alert_level, C_HEAD & "10-bit-addressing" & C_TAIL, scope);
       else
       -- do nothing
       end if;
     elsif addr_value'length = 10 then
     -- do nothing
     else
-      alert(error, "Invalid address length!", C_SCOPE);
+      alert(error, C_PROC_CALL & "=> Failed. Invalid address length, must be 7 or 10 bits.", scope);
     end if;
   end procedure;
 
@@ -915,10 +915,10 @@ package body i2c_bfm_pkg is
         wait for config.master_stop_condition_hold_time;
       end if;
     else
-      alert(error, C_PROC_CALL & " sda and scl not inactive (high) when wishing to start " & add_msg_delimiter(msg), scope);
+      alert(error, C_PROC_CALL & "=> Failed. sda and scl not inactive (high) when wishing to start." & add_msg_delimiter(msg), scope);
     end if;
 
-    log(config.id_for_bfm, C_PROC_CALL & "=> " & to_string(data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
 
   end procedure;
 
@@ -1032,7 +1032,7 @@ package body i2c_bfm_pkg is
     if to_X01(sda) = '1' and to_X01(scl) = '1' then
       -- await the start condition
       await_value(sda, '0', 0 ns, config.max_wait_sda_change + config.max_wait_sda_change / 100, config.max_wait_sda_change_severity, "Waiting for SDA falling edge (start condition)." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
-      await_value(scl, '0', 0 ns, config.max_wait_scl_change + config.max_wait_scl_change / 100, config.max_wait_scl_change_severity, "Waiting for SCL falling edge (start condition)." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
+      await_value(scl, '0', config.master_sda_to_scl, config.max_wait_scl_change + config.max_wait_scl_change / 100, config.max_wait_scl_change_severity, "Waiting for SCL falling edge (start condition). SCL must stay high for at least master_sda_to_scl." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
 
       if sda = '0' then
         if not config.enable_10_bits_addressing then
@@ -1050,7 +1050,7 @@ package body i2c_bfm_pkg is
             i2c_slave_set_ack('0');
           else
             -- NACK
-            alert(config.slave_mode_address_severity, C_PROC_CALL & " wrong slave address!" & " Expected: " & to_string(config.slave_mode_address, BIN, KEEP_LEADING_0) & ", Got: " & to_string(v_received_addr, BIN, KEEP_LEADING_0) & add_msg_delimiter(msg), scope);
+            alert(config.slave_mode_address_severity, C_PROC_CALL & "=> Failed. Wrong slave address. Was " & to_string(v_received_addr, BIN, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(config.slave_mode_address, BIN, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
             return;
           end if;
         else                            -- 10 bit addressing
@@ -1068,7 +1068,7 @@ package body i2c_bfm_pkg is
             i2c_slave_set_ack('0');
           else
             -- NACK
-            alert(config.slave_mode_address_severity, C_PROC_CALL & " first byte was other than expected!" & add_msg_delimiter(msg), scope);
+            alert(config.slave_mode_address_severity, C_PROC_CALL & "=> Failed. First byte was not a 10-bit address header." & add_msg_delimiter(msg), scope);
             return;
           end if;
 
@@ -1084,7 +1084,7 @@ package body i2c_bfm_pkg is
             i2c_slave_set_ack('0');
           else
             -- NACK
-            alert(config.slave_mode_address_severity, C_PROC_CALL & " wrong slave address!" & " Expected: " & to_string(config.slave_mode_address, BIN, KEEP_LEADING_0) & ", Got: " & to_string(v_received_addr, BIN, KEEP_LEADING_0) & add_msg_delimiter(msg), scope);
+            alert(config.slave_mode_address_severity, C_PROC_CALL & "=> Failed. Wrong slave address. Was " & to_string(v_received_addr, BIN, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(config.slave_mode_address, BIN, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
             return;
           end if;
 
@@ -1092,12 +1092,14 @@ package body i2c_bfm_pkg is
           sda <= 'Z';                   -- other side should drive now
 
           await_value(scl, '1', MATCH_STD, 0 ns, config.max_wait_scl_change + config.max_wait_scl_change / 100, config.max_wait_scl_change_severity, "Waiting for SCL idle bus." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
-          await_value(sda, '1', MATCH_STD, 0 ns, config.master_scl_to_sda + config.master_scl_to_sda / 100, config.max_wait_sda_change_severity, "Waiting for SDA idle bus." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
+          if to_X01(sda) = '0' then
+            await_value(sda, '1', MATCH_STD, config.master_scl_to_sda, config.max_wait_sda_change + config.max_wait_sda_change / 100, config.max_wait_sda_change_severity, "Waiting for SDA idle bus. SDA must stay low for at least master_scl_to_sda." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
+          end if;
 
           if to_X01(sda) = '1' and to_X01(scl) = '1' then
             -- await the start condition
             await_value(sda, '0', 0 ns, config.max_wait_sda_change + config.max_wait_sda_change / 100, config.max_wait_sda_change_severity, "Waiting for SDA falling edge (start condition)." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
-            await_value(scl, '0', 0 ns, config.max_wait_scl_change + config.max_wait_scl_change / 100, config.max_wait_scl_change_severity, "Waiting for SCL falling edge (start condition)." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
+            await_value(scl, '0', config.master_sda_to_scl, config.max_wait_scl_change + config.max_wait_scl_change / 100, config.max_wait_scl_change_severity, "Waiting for SCL falling edge (start condition). SCL must stay high for at least master_sda_to_scl." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
 
             if sda = '0' then
               -- receive the first 2 address bits again+ read bit, consisting of "11110<bit 9><bit 8><read>"
@@ -1113,11 +1115,11 @@ package body i2c_bfm_pkg is
                 i2c_slave_set_ack('0');
               else
                 -- NACK
-                alert(config.slave_mode_address_severity, C_PROC_CALL & " first byte was other than expected!" & add_msg_delimiter(msg), scope);
+                alert(config.slave_mode_address_severity, C_PROC_CALL & "=> Failed. First byte was not a 10-bit address header." & add_msg_delimiter(msg), scope);
                 return;
               end if;
             else
-              alert(error, C_PROC_CALL & " sda and scl not inactive (high) when wishing to start after repeated start condition for 10 bit address" & add_msg_delimiter(msg), scope);
+              alert(error, C_PROC_CALL & "=> Failed. sda and scl not inactive (high) when wishing to start after repeated start condition for 10-bit address." & add_msg_delimiter(msg), scope);
             end if;
           end if;
         end if;
@@ -1140,14 +1142,19 @@ package body i2c_bfm_pkg is
         -- repeated start condition.
         sda <= 'Z';                     -- other side should drive now
         await_value(scl, '1', MATCH_STD, 0 ns, config.max_wait_scl_change + config.max_wait_scl_change / 100, config.max_wait_scl_change_severity, "Waiting for SCL rising edge (stop condition)." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
-        await_value(sda, '1', MATCH_STD, 0 ns, config.master_scl_to_sda + config.master_scl_to_sda / 100, config.max_wait_sda_change_severity, "Waiting for SDA rising edge (stop condition)." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
+        if to_X01(sda) = '0' then
+          await_value(sda, '1', MATCH_STD, config.master_scl_to_sda, config.max_wait_sda_change + config.max_wait_sda_change / 100, config.max_wait_sda_change_severity, "Waiting for SDA rising edge (stop condition). SDA must stay low for at least master_scl_to_sda." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
+          if to_X01(scl) /= '1' then
+            alert(config.max_wait_sda_change_severity, C_PROC_CALL & "=> Failed. SDA went high while SCL was low. Expected a stop condition." & add_msg_delimiter(msg), scope);
+          end if;
+        end if;
 
       end if;
     else
-      alert(error, C_PROC_CALL & " sda and scl not inactive (high) when wishing to start." & add_msg_delimiter(msg), scope);
+      alert(error, C_PROC_CALL & "=> Failed. sda and scl not inactive (high) when wishing to start." & add_msg_delimiter(msg), scope);
     end if;
 
-    log(config.id_for_bfm, C_PROC_CALL & "=> " & to_string(data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
 
   end procedure;
 
@@ -1321,7 +1328,7 @@ package body i2c_bfm_pkg is
             -- A valid ack is detected when sda is '0'.
             i2c_master_check_ack('0');
           else
-            alert(error, v_proc_call.all & " sda not '0' when expected after repeated start condition for 10-bit addressing!" & add_msg_delimiter(msg), scope);
+            alert(error, v_proc_call.all & "=> Failed. sda not '0' when expected after repeated start condition for 10-bit addressing." & add_msg_delimiter(msg), scope);
           end if;
         end if;
 
@@ -1365,11 +1372,11 @@ package body i2c_bfm_pkg is
         wait for config.master_stop_condition_hold_time;
       end if;
     else
-      alert(error, v_proc_call.all & " sda and scl not inactive (high) when wishing to start." & add_msg_delimiter(msg), scope);
+      alert(error, v_proc_call.all & "=> Failed. sda and scl not inactive (high) when wishing to start." & add_msg_delimiter(msg), scope);
     end if;
 
     if ext_proc_call = "" then
-      log(config.id_for_bfm, v_proc_call.all & "=> " & to_string(data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, v_proc_call.all & "=> completed, received data = " & to_string(data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
     -- Log will be handled by calling procedure (e.g. i2c_master_check)
     end if;
@@ -1486,7 +1493,7 @@ package body i2c_bfm_pkg is
     if to_X01(sda) = '1' and to_X01(scl) = '1' then
       -- await the start condition
       await_value(sda, '0', 0 ns, config.max_wait_sda_change + config.max_wait_sda_change / 100, config.max_wait_sda_change_severity, "Waiting for SDA falling edge (start condition)." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
-      await_value(scl, '0', 0 ns, config.master_sda_to_scl + config.master_sda_to_scl / 100, config.max_wait_scl_change_severity, "Waiting for SCL falling edge (start condition)." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
+      await_value(scl, '0', config.master_sda_to_scl, config.max_wait_scl_change + config.max_wait_scl_change / 100, config.max_wait_scl_change_severity, "Waiting for SCL falling edge (start condition). SCL must stay high for at least master_sda_to_scl." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
 
       if sda = '0' then
         if not config.enable_10_bits_addressing then
@@ -1503,7 +1510,7 @@ package body i2c_bfm_pkg is
             i2c_slave_set_ack('0');
           else
             -- NACK
-            alert(config.slave_mode_address_severity, v_proc_call.all & " wrong slave address!" & " Expected: " & to_string(config.slave_mode_address, BIN, KEEP_LEADING_0) & ", Got: " & to_string(unsigned(v_bfm_rx_data(7 downto 1)), BIN, KEEP_LEADING_0) & add_msg_delimiter(msg), scope);
+            alert(config.slave_mode_address_severity, v_proc_call.all & "=> Failed. Wrong slave address. Was " & to_string(unsigned(v_bfm_rx_data(7 downto 1)), BIN, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(config.slave_mode_address, BIN, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
             deallocate(v_proc_call);
             return;
           end if;
@@ -1522,7 +1529,7 @@ package body i2c_bfm_pkg is
             i2c_slave_set_ack('0');
           else
             -- NACK
-            alert(config.slave_mode_address_severity, v_proc_call.all & " first byte was other than expected!" & add_msg_delimiter(msg), scope);
+            alert(config.slave_mode_address_severity, v_proc_call.all & "=> Failed. First byte was not a 10-bit address header." & add_msg_delimiter(msg), scope);
             deallocate(v_proc_call);
             return;
           end if;
@@ -1538,7 +1545,7 @@ package body i2c_bfm_pkg is
             i2c_slave_set_ack('0');
           else
             -- NACK
-            alert(config.slave_mode_address_severity, v_proc_call.all & " wrong slave address!" & " Expected: " & to_string(config.slave_mode_address, BIN, KEEP_LEADING_0) & ", Got: " & to_string(v_received_addr, BIN, KEEP_LEADING_0) & add_msg_delimiter(msg), scope);
+            alert(config.slave_mode_address_severity, v_proc_call.all & "=> Failed. Wrong slave address. Was " & to_string(v_received_addr, BIN, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(config.slave_mode_address, BIN, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
             deallocate(v_proc_call);
             return;
           end if;
@@ -1558,15 +1565,20 @@ package body i2c_bfm_pkg is
         -- Wait for either the stop condition or preparation for
         -- repeated start condition.
         await_value(scl, '1', MATCH_STD, 0 ns, config.max_wait_scl_change + config.max_wait_scl_change / 100, config.max_wait_scl_change_severity, "Waiting for SCL rising edge (stop condition)." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
-        await_value(sda, '1', MATCH_STD, 0 ns, config.master_scl_to_sda + config.master_scl_to_sda / 100, config.max_wait_sda_change_severity, "Waiting for SDA rising edge (stop condition)." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
+        if to_X01(sda) = '0' then
+          await_value(sda, '1', MATCH_STD, config.master_scl_to_sda, config.max_wait_sda_change + config.max_wait_sda_change / 100, config.max_wait_sda_change_severity, "Waiting for SDA rising edge (stop condition). SDA must stay low for at least master_scl_to_sda." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
+          if to_X01(scl) /= '1' then
+            alert(config.max_wait_sda_change_severity, v_proc_call.all & "=> Failed. SDA went high while SCL was low. Expected a stop condition." & add_msg_delimiter(msg), scope);
+          end if;
+        end if;
 
       end if;
     else
-      alert(error, v_proc_call.all & " sda and scl not inactive (high) when wishing to start." & add_msg_delimiter(msg), scope);
+      alert(error, v_proc_call.all & "=> Failed. sda and scl not inactive (high) when wishing to start." & add_msg_delimiter(msg), scope);
     end if;
 
     if ext_proc_call = "" then
-      log(config.id_for_bfm, v_proc_call.all & "=> " & to_string(data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, v_proc_call.all & "=> completed, received data = " & to_string(data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
     -- Log will be handled by calling procedure (e.g. i2c_slave_check)
     end if;
@@ -1649,13 +1661,13 @@ package body i2c_bfm_pkg is
       if not v_byte_ok then
         -- Use binary representation when mismatch is due to weak signals
         v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_data_array(byte), data_exp(byte), MATCH_STD, NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
-        alert(alert_level, C_PROC_CALL & "=> Failed. Was " & to_string(v_data_array(byte), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(data_exp(byte), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & LF & add_msg_delimiter(msg), scope);
+        alert(alert_level, C_PROC_CALL & "=> Failed. Was " & to_string(v_data_array(byte), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(data_exp(byte), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
         v_check_ok    := false;
       end if;
     end loop;
 
     if v_check_ok then
-      log(config.id_for_bfm, C_PROC_CALL & "=> OK, read data = " & to_string(v_data_array, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_CALL & "=> OK, received data = " & to_string(v_data_array, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure;
 
@@ -1740,13 +1752,13 @@ package body i2c_bfm_pkg is
       if not v_byte_ok then
         -- Use binary representation when mismatch is due to weak signals
         v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_data_array(byte), data_exp(byte), MATCH_STD, NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
-        alert(alert_level, C_PROC_CALL & "=> Failed. Was " & to_string(v_data_array(byte), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(data_exp(byte), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & LF & add_msg_delimiter(msg), scope);
+        alert(alert_level, C_PROC_CALL & "=> Failed. Was " & to_string(v_data_array(byte), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(data_exp(byte), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
         v_check_ok    := false;
       end if;
     end loop;
 
     if v_check_ok then
-      log(config.id_for_bfm, C_PROC_CALL & "=> OK, read data = " & to_string(v_data_array, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_CALL & "=> OK, received data = " & to_string(v_data_array, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure;
 
@@ -1805,7 +1817,7 @@ package body i2c_bfm_pkg is
     constant config                       : in t_i2c_bfm_config               := C_I2C_BFM_CONFIG_DEFAULT
   ) is
 
-    constant C_PROC_CALL : string := "i2c_master_quick_command (A:" & to_string(addr_value, HEX, KEEP_LEADING_0, INCL_RADIX) & ", rw_bit: " & to_string(rw_bit) & ")";
+    constant C_PROC_CALL : string := "i2c_master_quick_command(A:" & to_string(addr_value, HEX, KEEP_LEADING_0, INCL_RADIX) & ", rw_bit:" & to_string(rw_bit) & ")";
 
     constant C_10_BIT_ADDRESS_PATTERN : std_logic_vector(4 downto 0) := "11110";
 
@@ -1914,14 +1926,14 @@ package body i2c_bfm_pkg is
             i2c_master_check_ack(v_ack_received, '0');
             log(config.id_for_bfm, C_PROC_CALL & "=> ACK was " & to_string(v_ack_received) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
           else
-            alert(error, "i2c_master_quick_command sda not '0' when expected after repeated start condition for 10-bit addressing!" & add_msg_delimiter(msg), scope);
+            alert(error, C_PROC_CALL & "=> Failed. sda not '0' when expected after repeated start condition for 10-bit addressing." & add_msg_delimiter(msg), scope);
           end if;
         end if;
 
         -- Do the stop condition if action_when_transfer_is_done is set to RELEASE_LINE_AFTER_TRANSFER
         if action_when_transfer_is_done = RELEASE_LINE_AFTER_TRANSFER then
           -- do the stop condition
-          log(config.id_for_bfm, C_PROC_CALL & "=> Setting stop condition.", scope, msg_id_panel);
+          log(config.id_for_bfm, C_PROC_CALL & "=> Setting stop condition." & add_msg_delimiter(msg), scope, msg_id_panel);
           i2c_if.sda <= '0';
           wait for config.i2c_bit_time / 4;
           i2c_if.scl <= 'Z';
@@ -1942,7 +1954,7 @@ package body i2c_bfm_pkg is
         wait for config.master_stop_condition_hold_time;
       end if;
     else
-      alert(error, C_PROC_CALL & " sda and scl not inactive (high) when wishing to start" & add_msg_delimiter(msg), scope);
+      alert(error, C_PROC_CALL & "=> Failed. sda and scl not inactive (high) when wishing to start." & add_msg_delimiter(msg), scope);
     end if;
 
     -- Compare values, but ignore any leading zero's if widths are different.
@@ -1957,7 +1969,7 @@ package body i2c_bfm_pkg is
     if v_check_ok then
       log(config.id_for_bfm, C_PROC_CALL & "=> OK, slave response was " & to_string(v_ack_received) & ", expected " & to_string(exp_ack) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
-      alert(alert_level, C_PROC_CALL & "=> FAILED, slave response was " & to_string(v_ack_received) & ", expected " & to_string(exp_ack) & "." & add_msg_delimiter(msg), scope);
+      alert(alert_level, C_PROC_CALL & "=> Failed. Slave response was " & to_string(v_ack_received) & ", expected " & to_string(exp_ack) & "." & add_msg_delimiter(msg), scope);
     end if;
   end procedure;
 

@@ -1,6 +1,12 @@
 Bitvis VIP Ethernet - Overview on Versions and Changes
 ==============================================================
 
+v1.0.3
+----------
+Released: 2026-12-17
+- Added a check that gives a clear error message when GC_INSTANCE_IDX is not below C_ETHERNET_VVC_MAX_INSTANCE_NUM.
+- Fixed the demo test harness crashing the GHDL compiler with the gcc and llvm backends.
+
 v1.0.2
 ----------
 Released: 2026-10-27

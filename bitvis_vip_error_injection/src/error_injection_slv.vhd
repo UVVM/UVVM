@@ -34,6 +34,7 @@ entity error_injection_slv is
     ei_in  : in  std_logic_vector;
     ei_out : out std_logic_vector
   );
+  constant C_INSTANCE_IDX_OK : boolean := check_ei_instance_idx(GC_INSTANCE_IDX, C_MAX_EI_INSTANCE_NUM, "ERROR_INJECTION");
 end entity error_injection_slv;
 
 architecture behave of error_injection_slv is

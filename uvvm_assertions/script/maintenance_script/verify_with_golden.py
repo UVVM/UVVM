@@ -76,6 +76,7 @@ def compare(modelsim=False, riviera=False, ghdl=False, nvc=False, path=None):
   test_run_file_list = get_test_file_list(path)
   num_test_run_files = len(test_run_file_list)
 
+  golden_file_list = []
   if modelsim:
     golden_file_list = get_golden_file_list(simulator='modelsim', path=path)
   if riviera:
@@ -129,6 +130,7 @@ def compare(modelsim=False, riviera=False, ghdl=False, nvc=False, path=None):
     elif match is False:
       missing_test_run_file.append(golden_file_name.replace('\\', '/'))
 
+  simulator = '[UNKNOWN]'
   if modelsim:
     simulator = '[MODELSIM]'
   if riviera:

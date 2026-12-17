@@ -40,7 +40,7 @@ UVVM: ID_SEQUENCER                    2200.0 ns  TB seq.                        
 UVVM: ID_SEQUENCER                    2250.0 ns  TB seq.                        Setting min_cycles = 0, max_cycles = 1
 UVVM: ID_SEQUENCER                    2300.0 ns  TB seq.                        Change the value from "HHHH" to "1111", window (0-cycles to 1-cycles)
 UVVM: ID_UVVM_ASSERTION               2310.0 ns  TB seq.(uvvm)                  assert_change_to_value_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value had
-UVVM:                                                                           a change to 1111 in window. OK after : ns. First change event happened in cycle-1.
+UVVM:                                                                           a change to 1111 in window. OK after 10 ns. First change event happened in cycle-1.
 UVVM: ID_SEQUENCER                    2360.0 ns  TB seq.                        Change the value from "LLLL" to "1111", window (0-cycles to 1-cycles)
 UVVM: ID_SEQUENCER                    2420.0 ns  TB seq.                        Change the value from "WWWW" to "1111", window (0-cycles to 1-cycles)
 UVVM: ID_SEQUENCER                    2480.0 ns  TB seq.                        Change the value from "ZZZZ" to "1111", window (0-cycles to 1-cycles)
@@ -642,7 +642,7 @@ UVVM: ID_SEQUENCER                   15010.0 ns  TB seq.                        
 UVVM: ID_SEQUENCER                   15060.0 ns  TB seq.                        Setting min_cycles = 0, max_cycles = 1
 UVVM: ID_SEQUENCER                   15110.0 ns  TB seq.                        Change the value from 'U' to '1', window (0-cycles to 1-cycles)
 UVVM: ID_UVVM_ASSERTION              15120.0 ns  TB seq.(uvvm)                  assert_change_to_value_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value had
-UVVM:                                                                           a change to 1 in window. OK after : ns. First change event happened in cycle-1.
+UVVM:                                                                           a change to 1 in window. OK after 10 ns. First change event happened in cycle-1.
 UVVM: ID_SEQUENCER                   15170.0 ns  TB seq.                        Change the value from 'X' to '1', window (0-cycles to 1-cycles)
 UVVM: ID_SEQUENCER                   15230.0 ns  TB seq.                        Change the value from '0' to '1', window (0-cycles to 1-cycles)
 UVVM: ID_SEQUENCER                   15290.0 ns  TB seq.                        Change the value from 'Z' to '1', window (0-cycles to 1-cycles)

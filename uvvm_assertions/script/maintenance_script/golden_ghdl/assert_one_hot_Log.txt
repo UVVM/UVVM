@@ -17,7 +17,7 @@ UVVM:
 UVVM: ID_LOG_HDR                       140.0 ns  TB seq.                        Testing Normal Operation with accept_all_zeros: ALL_ZERO_NOT_ALLOWED
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                     140.0 ns  TB seq.                        Testing the expression: 1000
-UVVM: ID_UVVM_ASSERTION                140.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK (first), tracked_value (1000) was one-hot. Condition occurred after -0
+UVVM: ID_UVVM_ASSERTION                140.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK (first), tracked_value (1000) was one-hot. Condition occurred after 0
 UVVM:                                                                           ns.
 UVVM: ID_SEQUENCER                     150.0 ns  TB seq.                        Testing the expression: 0100
 UVVM: ID_SEQUENCER                     160.0 ns  TB seq.                        Testing the expression: 0010
@@ -147,7 +147,7 @@ UVVM:
 UVVM: ID_LOG_HDR                       470.0 ns  TB seq.                        Testing Normal Operation with accept_all_zeros: ALL_ZERO_ALLOWED
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                     470.0 ns  TB seq.                        Testing the expression: 1000
-UVVM: ID_UVVM_ASSERTION                470.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK (first), tracked_value (1000) was one-hot. Condition occurred after -0
+UVVM: ID_UVVM_ASSERTION                470.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK (first), tracked_value (1000) was one-hot. Condition occurred after 0
 UVVM:                                                                           ns.
 UVVM: ID_SEQUENCER                     480.0 ns  TB seq.                        Testing the expression: 0100
 UVVM: ID_SEQUENCER                     490.0 ns  TB seq.                        Testing the expression: 0010
@@ -266,8 +266,8 @@ UVVM:
 UVVM: ID_LOG_HDR                       760.0 ns  TB seq.                        Testing pos_ack_kind: EVERY
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                     760.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
-UVVM: ID_UVVM_ASSERTION                770.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK, tracked_value (1000) was one-hot. Condition occurred after -0 ns.
-UVVM: ID_UVVM_ASSERTION                780.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK, tracked_value (1000) was one-hot. Condition occurred after : ns.
+UVVM: ID_UVVM_ASSERTION                770.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK, tracked_value (1000) was one-hot. Condition occurred after 0 ns.
+UVVM: ID_UVVM_ASSERTION                780.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK, tracked_value (1000) was one-hot. Condition occurred after 10 ns.
 UVVM: ID_UVVM_ASSERTION                790.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK, tracked_value (1000) was one-hot. Condition occurred after 20 ns.
 UVVM: ID_UVVM_ASSERTION                800.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK, tracked_value (1000) was one-hot. Condition occurred after 30 ns.
 UVVM: 
@@ -279,7 +279,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #24  ***
 UVVM:           850 ns   TB seq.(uvvm)
-UVVM:                    assert_one_hot() => Failed, tracked_value (1111) was not one-hot. Occurred after -0 ns.
+UVVM:                    assert_one_hot() => Failed, tracked_value (1111) was not one-hot. Occurred after 0 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -288,7 +288,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #25  ***
 UVVM:           910 ns   TB seq.(uvvm)
-UVVM:                    assert_one_hot() => Failed, tracked_value (1111) was not one-hot. Occurred after -0 ns.
+UVVM:                    assert_one_hot() => Failed, tracked_value (1111) was not one-hot. Occurred after 0 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -307,7 +307,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      1118.0 ns  TB seq.                        Testing Normal Operation with accept_all_zeros: ALL_ZERO_NOT_ALLOWED
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    1118.0 ns  TB seq.                        Testing the expression: 1000
-UVVM: ID_UVVM_ASSERTION               1118.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK (first), tracked_value (1000) was one-hot. Condition occurred after -0
+UVVM: ID_UVVM_ASSERTION               1118.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK (first), tracked_value (1000) was one-hot. Condition occurred after 0
 UVVM:                                                                           ns.
 UVVM: ID_SEQUENCER                    1125.0 ns  TB seq.                        Testing the expression: 0100
 UVVM: ID_SEQUENCER                    1134.0 ns  TB seq.                        Testing the expression: 0010
@@ -437,7 +437,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      1366.0 ns  TB seq.                        Testing Normal Operation with accept_all_zeros: ALL_ZERO_ALLOWED
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    1366.0 ns  TB seq.                        Testing the expression: 1000
-UVVM: ID_UVVM_ASSERTION               1366.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK (first), tracked_value (1000) was one-hot. Condition occurred after -0
+UVVM: ID_UVVM_ASSERTION               1366.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK (first), tracked_value (1000) was one-hot. Condition occurred after 0
 UVVM:                                                                           ns.
 UVVM: ID_SEQUENCER                    1375.0 ns  TB seq.                        Testing the expression: 0100
 UVVM: ID_SEQUENCER                    1381.0 ns  TB seq.                        Testing the expression: 0010
@@ -556,7 +556,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      1576.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    1576.0 ns  TB seq.                        A positive acknowledge is expected each time tracked_value changes to a one-hot signal
-UVVM: ID_UVVM_ASSERTION               1582.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK, tracked_value (0100) was one-hot. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               1582.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK, tracked_value (0100) was one-hot. Condition occurred after 0 ns.
 UVVM: ID_UVVM_ASSERTION               1589.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK, tracked_value (0010) was one-hot. Condition occurred after 7 ns.
 UVVM: ID_UVVM_ASSERTION               1596.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK, tracked_value (0001) was one-hot. Condition occurred after 14 ns.
 UVVM: ID_UVVM_ASSERTION               1602.0 ns  TB seq.(uvvm)                  assert_one_hot() => OK, tracked_value (1000) was one-hot. Condition occurred after 20 ns.
@@ -569,7 +569,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #49  ***
 UVVM:          1642 ns   TB seq.(uvvm)
-UVVM:                    assert_one_hot() => Failed, tracked_value (1111) was not one-hot. Occurred after -0 ns.
+UVVM:                    assert_one_hot() => Failed, tracked_value (1111) was not one-hot. Occurred after 0 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 

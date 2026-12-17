@@ -50,6 +50,7 @@ entity pwm_vvc is
     -- GENERATOR: driven with the idle level from time 0 and the waveform. OBSERVER: always driven 'Z', only read.
     pwm_vvc_if                  : inout std_logic := 'Z'
   );
+  constant C_INSTANCE_IDX_OK : boolean := check_vvc_instance_idx(GC_INSTANCE_IDX, C_VVC_MAX_INSTANCE_NUM, C_VVC_NAME);
 end entity pwm_vvc;
 
 --==========================================================================================
@@ -293,7 +294,7 @@ begin
       constant result : string
     ) is
     begin
-      log(vvc_config.bfm_config.id_for_bfm, to_string(v_cmd.proc_call) & " " & result & "." & format_msg(v_cmd), C_SCOPE, v_msg_id_panel);
+      log(vvc_config.bfm_config.id_for_bfm, to_string(v_cmd.proc_call) & "=> " & result & "." & format_msg(v_cmd), C_SCOPE, v_msg_id_panel);
     end procedure;
 
     -- As the BFM logs a terminated observation
@@ -451,8 +452,7 @@ begin
             v_request_idx := idle_req + 1;
             idle_req      <= v_request_idx;
             wait until idle_ack = v_request_idx;
-            log(vvc_config.bfm_config.id_for_bfm, to_string(v_cmd.proc_call) & "=> line at '" & to_string(idle_driven) & "' (" &
-                to_upper(to_string(vvc_config.bfm_config.idle_level)) & ")." & format_msg(v_cmd), C_SCOPE, v_msg_id_panel);
+            log_command("completed");
             set_transaction_info(COMPLETED);
           end if;
 
@@ -479,16 +479,16 @@ begin
           if role_is(OBSERVER) then
             set_transaction_info(IN_PROGRESS);
             pwm_expect(period         => v_cmd.period,
-                      active_time    => v_cmd.active_time,
-                      msg            => format_msg(v_cmd),
-                      pwm            => pwm_vvc_if,
-                      terminate_loop => terminate_current_cmd.is_active,
-                      num_periods    => v_cmd.num_periods,
-                      timeout        => v_cmd.timeout,
-                      alert_level    => v_cmd.alert_level,
-                      scope          => C_SCOPE,
-                      msg_id_panel   => v_msg_id_panel,
-                      config         => vvc_config.bfm_config);
+                       active_time    => v_cmd.active_time,
+                       msg            => format_msg(v_cmd),
+                       pwm            => pwm_vvc_if,
+                       terminate_loop => terminate_current_cmd.is_active,
+                       num_periods    => v_cmd.num_periods,
+                       timeout        => v_cmd.timeout,
+                       alert_level    => v_cmd.alert_level,
+                       scope          => C_SCOPE,
+                       msg_id_panel   => v_msg_id_panel,
+                       config         => vvc_config.bfm_config);
             set_transaction_info(COMPLETED);
           end if;
 
@@ -496,15 +496,15 @@ begin
           if role_is(OBSERVER) then
             set_transaction_info(IN_PROGRESS);
             pwm_expect(duty           => v_cmd.duty,
-                      msg            => format_msg(v_cmd),
-                      pwm            => pwm_vvc_if,
-                      terminate_loop => terminate_current_cmd.is_active,
-                      num_periods    => v_cmd.num_periods,
-                      timeout        => v_cmd.timeout,
-                      alert_level    => v_cmd.alert_level,
-                      scope          => C_SCOPE,
-                      msg_id_panel   => v_msg_id_panel,
-                      config         => vvc_config.bfm_config);
+                       msg            => format_msg(v_cmd),
+                       pwm            => pwm_vvc_if,
+                       terminate_loop => terminate_current_cmd.is_active,
+                       num_periods    => v_cmd.num_periods,
+                       timeout        => v_cmd.timeout,
+                       alert_level    => v_cmd.alert_level,
+                       scope          => C_SCOPE,
+                       msg_id_panel   => v_msg_id_panel,
+                       config         => vvc_config.bfm_config);
             set_transaction_info(COMPLETED);
           end if;
 

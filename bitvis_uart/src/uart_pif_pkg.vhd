@@ -40,10 +40,10 @@ package uart_pif_pkg is
 
   -- Signals from pif to core
   type t_p2c is record
-    awo_tx_data       : std_logic_vector;--(C_UART_MAX_DATA_WIDTH - 1 downto 0);
-    awo_tx_data_we    : std_logic;
-    aro_rx_data_re    : std_logic;
-    rw_num_data_bits  : positive range 5 to 9;
+    awo_tx_data         : std_logic_vector;--(C_UART_MAX_DATA_WIDTH - 1 downto 0);
+    awo_tx_data_we      : std_logic;
+    aro_rx_data_re      : std_logic;
+    rw_num_data_bits    : positive range 5 to 9;
   end record t_p2c;
 
   -- Signals from core to PIF

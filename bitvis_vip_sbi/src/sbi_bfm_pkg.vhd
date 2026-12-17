@@ -369,13 +369,14 @@ package body sbi_bfm_pkg is
 
     while (config.use_ready_signal and ready = '0') loop
       if v_clk_cycles_waited = 0 then
-        log(config.id_for_bfm_wait, C_PROC_CALL & " waiting for response (sbi ready=0)" & add_msg_delimiter(msg), scope, msg_id_panel);
+        log(config.id_for_bfm_wait, C_PROC_CALL & "=> waiting for response (sbi ready=0)" & add_msg_delimiter(msg), scope, msg_id_panel);
       end if;
       wait until rising_edge(clk);
 
       v_clk_cycles_waited := v_clk_cycles_waited + 1;
-      check_value(v_clk_cycles_waited <= config.max_wait_cycles, config.max_wait_cycles_severity, "=> Failed. Timeout while waiting for sbi ready during " &
-        to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel, C_PROC_CALL);
+      if v_clk_cycles_waited > config.max_wait_cycles then
+        alert(config.max_wait_cycles_severity, C_PROC_CALL & "=> Failed. Timeout waiting for sbi ready during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
+      end if;
     end loop;
 
     -- Wait according to config.bfm_sync setup
@@ -385,7 +386,7 @@ package body sbi_bfm_pkg is
     wena  <= '0';
     addr  <= (addr'range => '0');
     wdata <= (wdata'range => '0');
-    log(config.id_for_bfm, C_PROC_CALL & " completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure;
 
   procedure sbi_write(
@@ -476,12 +477,13 @@ package body sbi_bfm_pkg is
       -- If configured, wait for ready = '1'
       while (config.use_ready_signal and ready = '0') loop
         if v_clk_cycles_waited = 0 then
-          log(config.id_for_bfm_wait, v_proc_call.all & " waiting for response (sbi ready=0)" & add_msg_delimiter(msg), scope, msg_id_panel);
+          log(config.id_for_bfm_wait, v_proc_call.all & "=> waiting for response (sbi ready=0)" & add_msg_delimiter(msg), scope, msg_id_panel);
         end if;
         wait until rising_edge(clk);
         v_clk_cycles_waited := v_clk_cycles_waited + 1;
-        check_value(v_clk_cycles_waited <= config.max_wait_cycles, config.max_wait_cycles_severity, "=> Failed. Timeout while waiting for sbi ready during " &
-          to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel, v_proc_call.all);
+        if v_clk_cycles_waited > config.max_wait_cycles then
+          alert(config.max_wait_cycles_severity, v_proc_call.all & "=> Failed. Timeout waiting for sbi ready during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
+        end if;
       end loop;
     end if;
 
@@ -497,7 +499,7 @@ package body sbi_bfm_pkg is
     wait for 0 ns; -- Wait a delta cycle so that the rdata port can be updated before exiting the procedure
 
     if ext_proc_call = "" then
-      log(config.id_for_bfm, v_proc_call.all & "=> " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, v_proc_call.all & "=> completed, received data = " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
     -- Log will be handled by calling procedure (e.g. sbi_check)
     end if;
@@ -569,7 +571,7 @@ package body sbi_bfm_pkg is
       v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_data_value, v_normalized_data, MATCH_STD, NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
       alert(alert_level, C_PROC_CALL & "=> Failed. Was " & to_string(v_data_value, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
     else
-      log(config.id_for_bfm, C_PROC_CALL & "=> OK, read data = " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_CALL & "=> OK, received data = " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure;
 
@@ -630,7 +632,7 @@ package body sbi_bfm_pkg is
   begin
     -- Check for timeout = 0 and max_polls = 0. This combination can result in an infinite loop if the POLL_UNTILed data does not appear.
     if max_polls = 0 and timeout = 0 ns then
-      alert(TB_WARNING, C_PROC_CALL & " called with timeout=0 and max_polls=0. This can result in an infinite loop." & add_msg_delimiter(msg), scope);
+      alert(TB_WARNING, C_PROC_CALL & "=> Called with timeout=0 and max_polls=0. This can result in an infinite loop." & add_msg_delimiter(msg), scope);
     end if;
 
     -- Initial status of the checks
@@ -663,11 +665,11 @@ package body sbi_bfm_pkg is
     end loop;
 
     if v_check_ok then
-      log(config.id_for_bfm, C_PROC_CALL & "=> OK, read data = " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & " after " & to_string(v_num_of_occurrences) & " occurrences and " & to_string((now - C_START_TIME), ns) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_CALL & "=> OK, received data = " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & " after " & to_string(v_num_of_occurrences) & " occurrences and " & to_string((now - C_START_TIME), ns) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     elsif not v_timeout_ok then
-      alert(alert_level, C_PROC_CALL & "=> Failed due to timeout. Did not get POLL_UNTILed value " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & " before time " & to_string(timeout, ns) & "." & add_msg_delimiter(msg), scope);
+      alert(alert_level, C_PROC_CALL & "=> Failed. POLL_UNTILed value " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & " did not appear within " & to_string(timeout, ns) & "." & add_msg_delimiter(msg), scope);
     elsif terminate_loop = '1' then
-      log(ID_TERMINATE_CMD, C_PROC_CALL & " Terminated from outside this BFM." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(ID_TERMINATE_CMD, C_PROC_CALL & "=> terminated." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
       alert(alert_level, C_PROC_CALL & "=> Failed. POLL_UNTILed value " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & " did not appear within " & to_string(max_polls) & " occurrences." & add_msg_delimiter(msg), scope);
     end if;

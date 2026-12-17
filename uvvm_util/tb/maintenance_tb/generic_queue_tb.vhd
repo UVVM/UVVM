@@ -759,6 +759,30 @@ begin
     end procedure test_of_delete_last_element;
 
     --------------------------------------------------------------------------------------
+    -- Test of inserting after the last element
+    --------------------------------------------------------------------------------------
+    procedure test_of_insert_after_last_element(
+      constant dummy : t_void
+    ) is
+      variable v_entry_num : integer;
+    begin
+      log(ID_LOG_HDR, "Test of inserting after the last element", C_SCOPE);
+
+      log(ID_SEQUENCER_SUB, "Adding two elements to the queue", C_SCOPE);
+      queue_under_test.add(0);
+      queue_under_test.add(1);
+      log(ID_SEQUENCER_SUB, "Inserting an element after the last element", C_SCOPE);
+      v_entry_num := queue_under_test.get_entry_num(2);
+      queue_under_test.insert(ENTRY_NUM, v_entry_num, 2);
+      log(ID_SEQUENCER_SUB, "Adding another element to the queue", C_SCOPE);
+      queue_under_test.add(3);
+      check_value(queue_under_test.get_count(VOID), 4, ERROR, "Checking the number of elements", C_SCOPE);
+      for i in 0 to 3 loop
+        check_value(queue_under_test.fetch(VOID), i, ERROR, "Checking element " & to_string(i), C_SCOPE);
+      end loop;
+    end procedure test_of_insert_after_last_element;
+
+    --------------------------------------------------------------------------------------
     -- Test of memory leakage in queue.
     --    This test will run until stopped manually. Verify that RAM usage of simulator
     --    is consistent over time when running this test.
@@ -938,6 +962,7 @@ begin
     test_of_delete_last_element(VOID);
     test_of_queue_max_count_manipulation(VOID);
     test_of_queue_fill_level_and_alerts(VOID);
+    test_of_insert_after_last_element(VOID);
 
     -- test_memory_leakage(VOID); -- NB: Will run infinitely until stopped.
 

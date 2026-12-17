@@ -10,8 +10,8 @@ UVVM:
 UVVM: 
 UVVM: ID_LOG_HDR                         0.0 ns  TB seq.                        Testing integer (unconstrained)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(UNCONSTRAINED, CYCLIC)=> 2140145473
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 2140145473.
+UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(UNCONSTRAINED, CYCLIC)=> 2140145472
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 2140145472.
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(bool, true) => OK. Value was true. 'Checking value is different than previous one'
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(UNCONSTRAINED, CYCLIC)=> -645178924
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for -645178924.
@@ -209,8 +209,8 @@ UVVM: --------------------------------------------------------------------------
 UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        excl_val(-1, 0, 1)
 UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        excl_val(10)
 UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        excl_val(100)
-UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(EXCL:(-1, 0, 1, 10, 100), CYCLIC)=> 954915485
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 954915485.
+UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(EXCL:(-1, 0, 1, 10, 100), CYCLIC)=> 954915484
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 954915484.
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(bool, true) => OK. Value was true. 'Checking value is different than previous one'
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(EXCL:(-1, 0, 1, 10, 100), CYCLIC)=> -1084779968
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for -1084779968.
@@ -533,8 +533,8 @@ UVVM:
 UVVM: 
 UVVM: ID_LOG_HDR                         0.0 ns  TB seq.                        Testing integer_vector (unconstrained)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:5, CYCLIC)=> (1172378174, -395763659, -412739977, -2133664884, 566948200)
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for (1172378174, -395763659, -412739977, -2133664884, 566948200).
+UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:5, CYCLIC)=> (1172378174, -395763659, -412739977, -2133664884, 566948199)
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for (1172378174, -395763659, -412739977, -2133664884, 566948199).
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(bool, true) => OK. Value was true. 'Checking value is different than previous one'
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:5, CYCLIC)=> (-995790927, -2102877925, -836208119, -229809858, -1887547867)
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for (-995790927, -2102877925, -836208119, -229809858, -1887547867).
@@ -579,17 +579,17 @@ UVVM: --------------------------------------------------------------------------
 UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        excl_val(-1, 0, 1)
 UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        excl_val(10)
 UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        excl_val(100)
-UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:5, EXCL:(-1, 0, 1, 10, 100), CYCLIC)=> (-1065189197, 1036532183, 1422889311,
+UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:5, EXCL:(-1, 0, 1, 10, 100), CYCLIC)=> (-1065189197, 1036532182, 1422889311,
 UVVM:                                                                           -1058244239, -1672898412)
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for (-1065189197, 1036532183, 1422889311, -1058244239, -1672898412).
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for (-1065189197, 1036532182, 1422889311, -1058244239, -1672898412).
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(bool, true) => OK. Value was true. 'Checking value is different than previous one'
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:5, EXCL:(-1, 0, 1, 10, 100), CYCLIC)=> (-2057007166, 2053042122, 754505873,
-UVVM:                                                                           1491702875, 2028529514)
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for (-2057007166, 2053042122, 754505873, 1491702875, 2028529514).
+UVVM:                                                                           1491702875, 2028529513)
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for (-2057007166, 2053042122, 754505873, 1491702875, 2028529513).
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(bool, true) => OK. Value was true. 'Checking value is different than previous one'
-UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:5, EXCL:(-1, 0, 1, 10, 100), CYCLIC)=> (-191645973, 1776561679, 458218277,
-UVVM:                                                                           1076661778, -668617782)
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for (-191645973, 1776561679, 458218277, 1076661778, -668617782).
+UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:5, EXCL:(-1, 0, 1, 10, 100), CYCLIC)=> (-191645973, 1776561678, 458218277,
+UVVM:                                                                           1076661777, -668617782)
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for (-191645973, 1776561678, 458218277, 1076661777, -668617782).
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(bool, true) => OK. Value was true. 'Checking value is different than previous one'
 UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        clear_constraints()
 UVVM: 
@@ -669,13 +669,13 @@ UVVM: ID_UTIL_SETUP                      0.0 ns  TB seq.                        
 UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        add_range_real([-2.00:2.00])
 UVVM: 
 UVVM: ***  TB_WARNING #1  ***
-UVVM:            -0 ns   TB seq.
+UVVM:             0 ns   TB seq.
 UVVM:                    randm(RANGE:[-2.00:2.00])=> Cyclic mode not supported for real type. Ignoring cyclic configuration.
 UVVM: 
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(RANGE:[-2.00:2.00])=> -1.2903277382538432
 UVVM: 
 UVVM: ***  TB_WARNING #2  ***
-UVVM:            -0 ns   TB seq.
+UVVM:             0 ns   TB seq.
 UVVM:                    randm(LEN:5, RANGE:[-2.00:2.00])=> Cyclic mode not supported for real_vector type. Ignoring cyclic configuration.
 UVVM: 
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:5, RANGE:[-2.00:2.00])=> (1.2507957752225543, -5.75097453126953e-1,
@@ -690,13 +690,13 @@ UVVM: ID_UTIL_SETUP                      0.0 ns  TB seq.                        
 UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        add_range_time([1 fs:5 fs])
 UVVM: 
 UVVM: ***  TB_WARNING #3  ***
-UVVM:            -0 ns   TB seq.
+UVVM:             0 ns   TB seq.
 UVVM:                    randm(RANGE:[1 fs:5 fs])=> Cyclic mode not supported for time type. Ignoring cyclic configuration.
 UVVM: 
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(RANGE:[1 fs:5 fs])=> 4 fs
 UVVM: 
 UVVM: ***  TB_WARNING #4  ***
-UVVM:            -0 ns   TB seq.
+UVVM:             0 ns   TB seq.
 UVVM:                    randm(LEN:5, RANGE:[1 fs:5 fs])=> Cyclic mode not supported for time_vector type. Ignoring cyclic configuration.
 UVVM: 
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:5, RANGE:[1 fs:5 fs])=> (1 fs, 5 fs, 2 fs, 5 fs, 4 fs)
@@ -1242,7 +1242,7 @@ UVVM: ID_UTIL_SETUP                      0.0 ns  TB seq.                        
 UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        add_range_unsigned([x"00":x"03"])
 UVVM: 
 UVVM: ***  TB_WARNING #5  ***
-UVVM:            -0 ns   TB seq.
+UVVM:             0 ns   TB seq.
 UVVM:                    randm(LEN:4, RANGE:[x"0":x"3"])=> Cyclic mode not supported for unsigned constraints. Ignoring cyclic configuration.
 UVVM: 
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:4, RANGE:[x"0":x"3"])=> x"0"
@@ -1818,7 +1818,7 @@ UVVM: ID_UTIL_SETUP                      0.0 ns  TB seq.                        
 UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        add_range_signed([x"00":x"03"])
 UVVM: 
 UVVM: ***  TB_WARNING #6  ***
-UVVM:            -0 ns   TB seq.
+UVVM:             0 ns   TB seq.
 UVVM:                    randm(LEN:4, RANGE:[x"0":x"3"])=> Cyclic mode not supported for signed constraints. Ignoring cyclic configuration.
 UVVM: 
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:4, RANGE:[x"0":x"3"])=> x"3"
@@ -2364,7 +2364,7 @@ UVVM: ID_UTIL_SETUP                      0.0 ns  TB seq.                        
 UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        add_range_unsigned([x"00":x"03"])
 UVVM: 
 UVVM: ***  TB_WARNING #7  ***
-UVVM:            -0 ns   TB seq.
+UVVM:             0 ns   TB seq.
 UVVM:                    randm(LEN:4, RANGE:[x"0":x"3"])=> Cyclic mode not supported for slv constraints. Ignoring cyclic configuration.
 UVVM: 
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        randm(LEN:4, RANGE:[x"0":x"3"])=> x"3"
@@ -2379,7 +2379,7 @@ UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        
 UVVM: 
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #1  ***
-UVVM:            -0 ns   TB seq.
+UVVM:             0 ns   TB seq.
 UVVM:                    set_cyclic_mode(CYCLIC)=> Cyclic mode and uniqueness cannot be combined.
 UVVM: =========================================================================================================================================================================
 UVVM: 
@@ -2389,7 +2389,7 @@ UVVM: ID_RAND_CONF                       0.0 ns  TB seq.                        
 UVVM: 
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #2  ***
-UVVM:            -0 ns   TB seq.
+UVVM:             0 ns   TB seq.
 UVVM:                    set_uniqueness(UNIQUE)=> Uniqueness and cyclic mode cannot be combined.
 UVVM: =========================================================================================================================================================================
 UVVM: 

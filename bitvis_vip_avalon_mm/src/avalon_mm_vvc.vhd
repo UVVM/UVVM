@@ -54,6 +54,7 @@ entity avalon_mm_vvc is
     clk                     : in    std_logic;
     avalon_mm_vvc_master_if : inout t_avalon_mm_if := init_avalon_mm_if_signals(GC_ADDR_WIDTH, GC_DATA_WIDTH)
   );
+  constant C_INSTANCE_IDX_OK : boolean := check_vvc_instance_idx(GC_INSTANCE_IDX, C_VVC_MAX_INSTANCE_NUM, C_VVC_NAME);
 begin
   -- Check the interface widths to assure that the interface was correctly set up
   assert (avalon_mm_vvc_master_if.address'length = GC_ADDR_WIDTH) report "avalon_mm_vvc_master_if.address'length /= GC_ADDR_WIDTH" severity failure;

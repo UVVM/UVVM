@@ -53,6 +53,9 @@
 ---- from http://www.opencores.org/lgpl.shtml                     ---- 
 ----                                                              ---- 
 ----------------------------------------------------------------------
+-- Modified by UVVM for use as a test DUT in the AXI-Lite VIP maintenance testbenches.
+-- 2026-11-17: Separate read and write response states, so that a write response no longer ends on RREADY and a read
+--             response no longer sets BVALID (UVVM/UVVM#290).
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -155,7 +158,7 @@ end entity msec_ipcore_axilite;
 ------------------------------------------------------------------------------
 
 architecture IMP of msec_ipcore_axilite is
-  type axi_states is (addr_wait, read_state, write_state, response_state);
+  type axi_states is (addr_wait, read_state, write_state, read_response_state, write_response_state);
   signal state : axi_states;
 
   signal address : std_logic_vector(C_S_AXI_ADDR_WIDTH - 1 downto 0);
@@ -242,27 +245,35 @@ begin
             -- place correct data on bus and generate valid pulse
             S_AXI_ARREADY <= '0';
             S_AXI_RVALID  <= '1';
-            state         <= response_state;
+            state         <= read_response_state;
 
           when write_state =>
             -- generate a write pulse
             S_AXI_AWREADY <= '1';
             write_enable  <= '1';
             S_AXI_WREADY  <= '1';
-            state         <= response_state;
+            state         <= write_response_state;
 
-          when response_state =>
+          when read_response_state =>
+            -- wait for the master to accept the read data
+            if S_AXI_RREADY = '1' then
+              S_AXI_RVALID <= '0';
+              state        <= addr_wait;
+            else
+              state <= read_response_state;
+            end if;
+
+          when write_response_state =>
             write_enable   <= '0';
             S_AXI_AWREADY  <= '0';
             S_AXI_WREADY   <= '0';
             S_AXI_BVALID_i <= '1';
-            -- wait for response from master
-            if (S_AXI_RREADY = '1') or (S_AXI_BVALID_i = '1' and S_AXI_BREADY = '1') then
-              S_AXI_RVALID   <= '0';
+            -- wait for the master to accept the write response
+            if S_AXI_BVALID_i = '1' and S_AXI_BREADY = '1' then
               S_AXI_BVALID_i <= '0';
               state          <= addr_wait;
             else
-              state <= response_state;
+              state <= write_response_state;
             end if;
 
         end case;

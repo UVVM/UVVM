@@ -778,6 +778,9 @@ package body td_vvc_entity_support_pkg is
 
   begin
     v_local_result_queue.set_scope(to_string(vvc_labels.scope));
+    -- Use the same size as the result queue, which can be larger than the default. The threshold alert is given by the result queue.
+    v_local_result_queue.set_queue_count_max(result_queue.get_queue_count_max(VOID));
+    v_local_result_queue.set_queue_count_threshold(0);
 
     shared_vvc_response.fetch_is_accepted := false; -- default
     if not shared_vvc_activity_register.priv_is_cmd_idx_executed(entry_num_in_vvc_activity_register, wanted_idx) then
@@ -831,6 +834,9 @@ package body td_vvc_entity_support_pkg is
       "last_cmd_idx_executed parameter is no longer in use. Please call this procedure with entry_num_in_vvc_activity_register and without the last_cmd_idx_executed parameter.");
 
     v_local_result_queue.set_scope(to_string(vvc_labels.scope));
+    -- Use the same size as the result queue, which can be larger than the default. The threshold alert is given by the result queue.
+    v_local_result_queue.set_queue_count_max(result_queue.get_queue_count_max(VOID));
+    v_local_result_queue.set_queue_count_threshold(0);
 
     shared_vvc_response.fetch_is_accepted := false; -- default
     if last_cmd_idx_executed < command.gen_integer_array(0) then

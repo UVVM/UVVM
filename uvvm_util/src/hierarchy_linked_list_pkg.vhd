@@ -92,6 +92,15 @@ package hierarchy_linked_list_pkg is
     impure function get_top_level_stop_limit(
       alert_level : t_alert_level
     ) return natural;
+    impure function get_top_level_alert_counter(
+      alert_level : t_alert_level;
+      attention   : t_attention
+    ) return natural;
+    procedure increment_top_level_alert_counter(
+      alert_level : t_alert_level;
+      attention   : t_attention;
+      amount      : natural
+    );
     procedure enable_alert_level(
       scope       : string;
       alert_level : t_alert_level
@@ -136,7 +145,7 @@ package body hierarchy_linked_list_pkg is
     procedure initialize_hierarchy(
       base_scope : string := "";
       stop_limit : t_alert_counters) is
-      variable v_base_scope : string(1 to C_HIERARCHY_NODE_NAME_LENGTH)                 := justify(base_scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH);
+      variable v_base_scope : string(1 to C_HIERARCHY_NODE_NAME_LENGTH)                 := justify(base_scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE);
       variable v_base_node  : t_hierarchy_node(name(1 to C_HIERARCHY_NODE_NAME_LENGTH)) := (
         v_base_scope,
         (others => (others => 0)),
@@ -159,7 +168,7 @@ package body hierarchy_linked_list_pkg is
     ) is
       variable v_current_ptr : t_element_ptr                             := null;
       variable v_found       : boolean                                   := false;
-      variable v_scope       : string(1 to C_HIERARCHY_NODE_NAME_LENGTH) := justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH);
+      variable v_scope       : string(1 to C_HIERARCHY_NODE_NAME_LENGTH) := justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE);
     begin
       found := false;
       -- is this the correct scope?
@@ -232,30 +241,53 @@ package body hierarchy_linked_list_pkg is
     -- No candidate found
     end procedure;
 
+    -- EXPECT in a node only holds the alerts expected in that scope. The children's expected alerts are added here.
+    procedure get_subtree_expected_alerts(
+      variable node_ptr : in t_element_ptr;
+      variable result   : out t_alert_counters
+    ) is
+      variable v_child_ptr      : t_element_ptr := node_ptr.first_child;
+      variable v_child_expected : t_alert_counters;
+      variable v_result         : t_alert_counters;
+    begin
+      for alert_level in v_result'range loop
+        v_result(alert_level) := node_ptr.element_data.alert_attention_counters(alert_level)(EXPECT);
+      end loop;
+      while v_child_ptr /= null loop
+        get_subtree_expected_alerts(v_child_ptr, v_child_expected);
+        for alert_level in v_result'range loop
+          v_result(alert_level) := v_result(alert_level) + v_child_expected(alert_level);
+        end loop;
+        v_child_ptr := v_child_ptr.next_sibling;
+      end loop;
+      result := v_result;
+    end procedure;
+
     procedure update_uvvm_sim_status is
       type t_alert_array is array (1 to 6) of t_alert_level;
-      constant C_ALERT_CHECK_ARRAY     : t_alert_array := (WARNING, TB_WARNING, ERROR, TB_ERROR, FAILURE, TB_FAILURE);
-      variable v_traverse_children_ptr : t_element_ptr;
-      variable v_traverse_siblings_ptr : t_element_ptr;
+      constant C_ALERT_CHECK_ARRAY : t_alert_array := (WARNING, TB_WARNING, ERROR, TB_ERROR, FAILURE, TB_FAILURE);
       -- uvvm simulation status
       alias found_unexpected_simulation_warnings_or_worse is shared_uvvm_status.found_unexpected_simulation_warnings_or_worse;
       alias found_unexpected_simulation_errors_or_worse is shared_uvvm_status.found_unexpected_simulation_errors_or_worse;
       alias mismatch_on_expected_simulation_warnings_or_worse is shared_uvvm_status.mismatch_on_expected_simulation_warnings_or_worse;
       alias mismatch_on_expected_simulation_errors_or_worse is shared_uvvm_status.mismatch_on_expected_simulation_errors_or_worse;
-    begin
-      -- set default values for uvvm simulation status
-      found_unexpected_simulation_warnings_or_worse     := 0;
-      found_unexpected_simulation_errors_or_worse       := 0;
-      mismatch_on_expected_simulation_warnings_or_worse := 0;
-      mismatch_on_expected_simulation_errors_or_worse   := 0;
-      v_traverse_children_ptr                           := priv_top_element_ptr;
-      -- Update uvvm simulation status
-      while v_traverse_children_ptr /= null loop -- loop through children
-        v_traverse_siblings_ptr := v_traverse_children_ptr;
-        while v_traverse_siblings_ptr /= null loop -- loop through siblings
-          -- Compare expected and current allerts
+
+      -- Checks the given node, its siblings and all their descendants
+      procedure check_nodes(
+        variable first_node_ptr : in t_element_ptr
+      ) is
+        variable v_node_ptr : t_element_ptr := first_node_ptr;
+        variable v_expected : t_alert_counters;
+      begin
+        while v_node_ptr /= null loop
+          -- No need to check more nodes when all the flags are set
+          if (mismatch_on_expected_simulation_warnings_or_worse = 1) and (mismatch_on_expected_simulation_errors_or_worse = 1) and (found_unexpected_simulation_warnings_or_worse = 1) and (found_unexpected_simulation_errors_or_worse = 1) then
+            return;
+          end if;
+          get_subtree_expected_alerts(v_node_ptr, v_expected);
+          -- Compare expected and current alerts
           for i in 1 to C_ALERT_CHECK_ARRAY'high loop
-            if (v_traverse_siblings_ptr.element_data.alert_attention_counters(C_ALERT_CHECK_ARRAY(i))(REGARD) /= v_traverse_siblings_ptr.element_data.alert_attention_counters(C_ALERT_CHECK_ARRAY(i))(EXPECT)) then
+            if (v_node_ptr.element_data.alert_attention_counters(C_ALERT_CHECK_ARRAY(i))(REGARD) /= v_expected(C_ALERT_CHECK_ARRAY(i))) then
 
               -- MISMATCH
               -- warning or worse
@@ -266,7 +298,7 @@ package body hierarchy_linked_list_pkg is
               end if;
 
               -- FOUND UNEXPECTED ALERT
-              if (v_traverse_siblings_ptr.element_data.alert_attention_counters(C_ALERT_CHECK_ARRAY(i))(REGARD) > v_traverse_siblings_ptr.element_data.alert_attention_counters(C_ALERT_CHECK_ARRAY(i))(EXPECT)) then
+              if (v_node_ptr.element_data.alert_attention_counters(C_ALERT_CHECK_ARRAY(i))(REGARD) > v_expected(C_ALERT_CHECK_ARRAY(i))) then
                 -- warning and worse
                 found_unexpected_simulation_warnings_or_worse := 1;
                 -- error and worse
@@ -277,16 +309,18 @@ package body hierarchy_linked_list_pkg is
 
             end if;
           end loop;
-          if (mismatch_on_expected_simulation_warnings_or_worse = 1) and (mismatch_on_expected_simulation_errors_or_worse = 1) and (found_unexpected_simulation_warnings_or_worse = 1) and (found_unexpected_simulation_errors_or_worse = 1) then
-            exit;
-          end if;
-          v_traverse_siblings_ptr := v_traverse_siblings_ptr.next_sibling;
+          check_nodes(v_node_ptr.first_child);
+          v_node_ptr := v_node_ptr.next_sibling;
         end loop;
-        if (mismatch_on_expected_simulation_warnings_or_worse = 1) and (mismatch_on_expected_simulation_errors_or_worse = 1) and (found_unexpected_simulation_warnings_or_worse = 1) and (found_unexpected_simulation_errors_or_worse = 1) then
-          exit;
-        end if;
-        v_traverse_children_ptr := v_traverse_children_ptr.first_child;
-      end loop;
+      end procedure;
+    begin
+      -- set default values for uvvm simulation status
+      found_unexpected_simulation_warnings_or_worse     := 0;
+      found_unexpected_simulation_errors_or_worse       := 0;
+      mismatch_on_expected_simulation_warnings_or_worse := 0;
+      mismatch_on_expected_simulation_errors_or_worse   := 0;
+      -- Update uvvm simulation status
+      check_nodes(priv_top_element_ptr);
       -- Keep the simulation status up to date for alerts after report_alert_counters(FINAL)
       if shared_uvvm_status.simulation_status /= 2 then
         shared_uvvm_status.simulation_status := mismatch_on_expected_simulation_errors_or_worse;
@@ -307,43 +341,43 @@ package body hierarchy_linked_list_pkg is
       variable v_parent_ptr     : t_element_ptr;
       variable v_child_ptr      : t_element_ptr;
       variable v_found          : boolean                                   := false;
-      variable v_parent_scope   : string(1 to C_HIERARCHY_NODE_NAME_LENGTH) := justify(parent_scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH);
+      variable v_parent_scope   : string(1 to C_HIERARCHY_NODE_NAME_LENGTH) := justify(parent_scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE);
       variable v_hierarchy_node : t_hierarchy_node(name(1 to C_HIERARCHY_NODE_NAME_LENGTH));
     begin
-      v_hierarchy_node      := hierarchy_node;
-      v_hierarchy_node.name := justify(hierarchy_node.name, LEFT, C_HIERARCHY_NODE_NAME_LENGTH);
+      v_hierarchy_node.name                     := justify(hierarchy_node.name, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE);
+      v_hierarchy_node.alert_attention_counters := hierarchy_node.alert_attention_counters;
+      v_hierarchy_node.alert_stop_limit         := hierarchy_node.alert_stop_limit;
+      v_hierarchy_node.alert_level_print        := hierarchy_node.alert_level_print;
       -- Set read and write pointers when appending element to existing list
       if priv_num_elements_in_tree > 0 and priv_has_been_initialized then
 
         -- Search for the parent.
         search_for_scope(priv_top_element_ptr, v_parent_scope, v_parent_ptr, v_found);
-        if v_found then
-          -- Parent found.
-          if v_parent_ptr.first_child = null then
-            -- Parent has no children. This node shall be the first child.
-            v_parent_ptr.first_child := new t_element'(first_child => null, next_sibling => null, prev_sibling => null, parent => v_parent_ptr, element_data => v_hierarchy_node, hierarchy_level => v_parent_ptr.hierarchy_level + 1);
-          else
-            -- Parent has at least one child. This node shall be a sibling of the other child(ren).
-            v_child_ptr := v_parent_ptr.first_child;
+        if not v_found then
+          -- Parent not in tree. Register to top level.
+          v_parent_ptr := priv_top_element_ptr;
+        end if;
 
-            -- Find last current sibling
-            while v_child_ptr.next_sibling /= null loop
-              v_child_ptr := v_child_ptr.next_sibling;
-            end loop;
-
-            -- Insert this node as a new sibling
-            v_child_ptr.next_sibling := new t_element'(first_child => null, next_sibling => null, prev_sibling => v_child_ptr, parent => v_parent_ptr, element_data => v_hierarchy_node, hierarchy_level => v_parent_ptr.hierarchy_level + 1);
-
-          end if;
-
-          -- Update max hierarchy level
-          if priv_max_hierarchy_level < v_parent_ptr.hierarchy_level + 1 then
-            priv_max_hierarchy_level := v_parent_ptr.hierarchy_level + 1;
-          end if;
+        if v_parent_ptr.first_child = null then
+          -- Parent has no children. This node shall be the first child.
+          v_parent_ptr.first_child := new t_element'(first_child => null, next_sibling => null, prev_sibling => null, parent => v_parent_ptr, element_data => v_hierarchy_node, hierarchy_level => v_parent_ptr.hierarchy_level + 1);
         else
-          -- parent not in tree
-          -- Register to top level
-          insert_in_tree(v_hierarchy_node, C_BASE_HIERARCHY_LEVEL);
+          -- Parent has at least one child. This node shall be a sibling of the other child(ren).
+          v_child_ptr := v_parent_ptr.first_child;
+
+          -- Find last current sibling
+          while v_child_ptr.next_sibling /= null loop
+            v_child_ptr := v_child_ptr.next_sibling;
+          end loop;
+
+          -- Insert this node as a new sibling
+          v_child_ptr.next_sibling := new t_element'(first_child => null, next_sibling => null, prev_sibling => v_child_ptr, parent => v_parent_ptr, element_data => v_hierarchy_node, hierarchy_level => v_parent_ptr.hierarchy_level + 1);
+
+        end if;
+
+        -- Update max hierarchy level
+        if priv_max_hierarchy_level < v_parent_ptr.hierarchy_level + 1 then
+          priv_max_hierarchy_level := v_parent_ptr.hierarchy_level + 1;
         end if;
 
       else
@@ -428,11 +462,16 @@ package body hierarchy_linked_list_pkg is
     ) is
       variable v_candidate_ptr : t_element_ptr := null;
       variable v_found         : boolean       := false;
+      variable v_expected      : t_alert_counters;
     begin
       search_for_scope(priv_top_element_ptr, scope, v_candidate_ptr, v_found);
       result := v_found;
       if v_found then
         hierarchy_node := v_candidate_ptr.element_data;
+        get_subtree_expected_alerts(v_candidate_ptr, v_expected);
+        for alert_level in v_expected'range loop
+          hierarchy_node.alert_attention_counters(alert_level)(EXPECT) := v_expected(alert_level);
+        end loop;
       end if;
     end procedure;
 
@@ -444,6 +483,7 @@ package body hierarchy_linked_list_pkg is
     ) is
       variable v_starting_node_ptr : t_element_ptr;
       variable v_current_ptr       : t_element_ptr;
+      variable v_stop_node_ptr     : t_element_ptr := null; -- Lowest scope on the path that has reached its stop limit
       variable v_found             : boolean := false;
       variable v_msg               : line; -- msg after pot. replacement of \n
       variable v_info              : line;
@@ -458,7 +498,7 @@ package body hierarchy_linked_list_pkg is
           -- If the scope was not found, register automatically
           -- with the default base level scope as parent.
           -- Stop limit set to default.
-          insert_in_tree((scope, (others => (others => 0)), (others => 0), (others => true)), justify(C_BASE_HIERARCHY_LEVEL, LEFT, C_HIERARCHY_NODE_NAME_LENGTH));
+          insert_in_tree((scope, (others => (others => 0)), (others => 0), (others => true)), justify(C_BASE_HIERARCHY_LEVEL, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE));
           -- Search again to get ptr
           search_for_scope(priv_top_element_ptr, scope, v_starting_node_ptr, v_found);
         end if;
@@ -504,10 +544,8 @@ package body hierarchy_linked_list_pkg is
               write(v_hierarchy, string'(" -> "));
             end if;
 
-            -- Exit loop if stop-limit is reached for number of this alert
-            if (v_current_ptr.element_data.alert_stop_limit(alert_level) /= 0) and (v_current_ptr.element_data.alert_attention_counters(alert_level)(REGARD) >= v_current_ptr.element_data.alert_stop_limit(alert_level)) then
-
-              exit;
+            if (v_stop_node_ptr = null) and (v_current_ptr.element_data.alert_stop_limit(alert_level) /= 0) and (v_current_ptr.element_data.alert_attention_counters(alert_level)(REGARD) >= v_current_ptr.element_data.alert_stop_limit(alert_level)) then
+              v_stop_node_ptr := v_current_ptr;
             end if;
 
           end if;
@@ -515,7 +553,9 @@ package body hierarchy_linked_list_pkg is
           v_current_ptr := v_current_ptr.parent;
         end loop;
 
-        if v_current_ptr = null then    -- Nothing went wrong in the previous loop
+        if v_stop_node_ptr /= null then
+          v_current_ptr := v_stop_node_ptr;
+        else
           v_current_ptr := v_starting_node_ptr;
         end if;
 
@@ -535,11 +575,11 @@ package body hierarchy_linked_list_pkg is
         deallocate(v_hierarchy);
 
         -- Write stop message if stop-limit is reached for number of this alert
-        if (v_current_ptr.element_data.alert_stop_limit(alert_level) /= 0) and (v_current_ptr.element_data.alert_attention_counters(alert_level)(REGARD) >= v_current_ptr.element_data.alert_stop_limit(alert_level)) then
+        if v_stop_node_ptr /= null then
 
           v_do_print := true;           -- If the alert limit has been reached, print alert message anyway.
 
-          write(v_info, LF & LF & "Simulator has been paused as requested after " & to_string(v_current_ptr.element_data.alert_attention_counters(alert_level)(REGARD)) & " " & to_upper(to_string(alert_level)) & LF);
+          write(v_info, LF & LF & "Simulator has been paused as requested after " & to_string(v_current_ptr.element_data.alert_attention_counters(alert_level)(REGARD)) & " " & to_upper(to_string(alert_level)) & " in " & v_current_ptr.element_data.name(1 to pos_of_rightmost_non_whitespace(v_current_ptr.element_data.name)) & LF);
           if (alert_level = MANUAL_CHECK) then
             write(v_info, "Carry out above check." & LF & "Then continue simulation from within simulator." & LF);
           else
@@ -576,13 +616,13 @@ package body hierarchy_linked_list_pkg is
         end if;
 
         -- Stop simulation if stop-limit is reached for number of this alert
-        if v_current_ptr /= null then
-          if (v_current_ptr.element_data.alert_stop_limit(alert_level) /= 0) then
-            if (v_current_ptr.element_data.alert_attention_counters(alert_level)(REGARD) >= v_current_ptr.element_data.alert_stop_limit(alert_level)) then
-              assert false
-              report "This single Failure line has been provoked to stop the simulation. See alert-message above"
-              severity failure;
-            end if;
+        if v_stop_node_ptr /= null then
+          if C_USE_STD_STOP_ON_ALERT_STOP_LIMIT then
+            std.env.stop(1);
+          else
+            assert false
+            report "This single Failure line has been provoked to stop the simulation. See alert-message above"
+            severity failure;
           end if;
         end if;
 
@@ -596,7 +636,6 @@ package body hierarchy_linked_list_pkg is
       amount      : natural := 1
     ) is
       variable v_current_ptr         : t_element_ptr;
-      variable v_new_expected_alerts : natural;
       variable v_found               : boolean := false;
     begin
       if priv_num_elements_in_tree > 0 and priv_has_been_initialized then
@@ -604,21 +643,8 @@ package body hierarchy_linked_list_pkg is
         search_for_scope(priv_top_element_ptr, scope, v_current_ptr, v_found);
         assert v_found report "Scope not found!" severity warning;
 
-        if v_found then
-          -- Increment expected alerts for this node.
-          v_new_expected_alerts                                                    := v_current_ptr.element_data.alert_attention_counters(alert_level)(EXPECT) + amount;
-          v_current_ptr.element_data.alert_attention_counters(alert_level)(EXPECT) := v_new_expected_alerts;
-
-          -- Change pointer to parent element
-          v_current_ptr := v_current_ptr.parent;
-
-          -- Propagate expected alerts
-          while v_current_ptr /= null loop
-            if v_current_ptr.element_data.alert_attention_counters(alert_level)(EXPECT) < v_new_expected_alerts then
-              v_current_ptr.element_data.alert_attention_counters(alert_level)(EXPECT) := v_new_expected_alerts;
-            end if;
-            v_current_ptr := v_current_ptr.parent;
-          end loop;
+        if v_found and alert_level /= NO_ALERT then
+          v_current_ptr.element_data.alert_attention_counters(alert_level)(EXPECT) := v_current_ptr.element_data.alert_attention_counters(alert_level)(EXPECT) + amount;
         end if;
 
         if (alert_level /= NO_ALERT) and (alert_level /= NOTE) and (alert_level /= TB_NOTE) and (alert_level /= MANUAL_CHECK) then
@@ -636,7 +662,7 @@ package body hierarchy_linked_list_pkg is
     ) is
       variable v_current_ptr : t_element_ptr;
       variable v_found       : boolean                                   := false;
-      variable v_scope       : string(1 to C_HIERARCHY_NODE_NAME_LENGTH) := justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH);
+      variable v_scope       : string(1 to C_HIERARCHY_NODE_NAME_LENGTH) := justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE);
     begin
       if priv_num_elements_in_tree > 0 and priv_has_been_initialized then
         -- search for tree node that contains scope
@@ -644,20 +670,8 @@ package body hierarchy_linked_list_pkg is
 
         assert v_found report "Scope not found!" severity warning;
 
-        if v_found then
-          -- Set stop limit for this node
+        if v_found and alert_level /= NO_ALERT then
           v_current_ptr.element_data.alert_attention_counters(alert_level)(EXPECT) := expected_alerts;
-
-          -- Change pointer to parent element
-          v_current_ptr := v_current_ptr.parent;
-
-          -- Propagate stop limit
-          while v_current_ptr /= null loop
-            if v_current_ptr.element_data.alert_attention_counters(alert_level)(EXPECT) < expected_alerts then
-              v_current_ptr.element_data.alert_attention_counters(alert_level)(EXPECT) := expected_alerts;
-            end if;
-            v_current_ptr := v_current_ptr.parent;
-          end loop;
         end if;
 
         if (alert_level /= NO_ALERT) and (alert_level /= NOTE) and (alert_level /= TB_NOTE) and (alert_level /= MANUAL_CHECK) then
@@ -674,12 +688,14 @@ package body hierarchy_linked_list_pkg is
     ) return natural is
       variable v_current_ptr : t_element_ptr;
       variable v_found       : boolean                                   := false;
-      variable v_scope       : string(1 to C_HIERARCHY_NODE_NAME_LENGTH) := justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH);
+      variable v_scope       : string(1 to C_HIERARCHY_NODE_NAME_LENGTH) := justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE);
+      variable v_expected    : t_alert_counters;
     begin
       search_for_scope(priv_top_element_ptr, v_scope, v_current_ptr, v_found);
 
-      if v_found then
-        return v_current_ptr.element_data.alert_attention_counters(alert_level)(EXPECT);
+      if v_found and alert_level /= NO_ALERT then
+        get_subtree_expected_alerts(v_current_ptr, v_expected);
+        return v_expected(alert_level);
       else
         return 0;
       end if;
@@ -691,7 +707,6 @@ package body hierarchy_linked_list_pkg is
       amount      : natural := 1
     ) is
       variable v_current_ptr    : t_element_ptr;
-      variable v_new_stop_limit : natural;
       variable v_found          : boolean := false;
     begin
       if priv_num_elements_in_tree > 0 and priv_has_been_initialized then
@@ -700,21 +715,8 @@ package body hierarchy_linked_list_pkg is
 
         assert v_found report "Scope not found!" severity warning;
 
-        if v_found then
-          -- Increment stop limit for this node.
-          v_new_stop_limit                                         := v_current_ptr.element_data.alert_stop_limit(alert_level) + amount;
-          v_current_ptr.element_data.alert_stop_limit(alert_level) := v_new_stop_limit;
-
-          -- Change pointer to parent element
-          v_current_ptr := v_current_ptr.parent;
-
-          -- Propagate stop limit
-          while v_current_ptr /= null loop
-            if v_current_ptr.element_data.alert_stop_limit(alert_level) < v_new_stop_limit then
-              v_current_ptr.element_data.alert_stop_limit(alert_level) := v_new_stop_limit;
-            end if;
-            v_current_ptr := v_current_ptr.parent;
-          end loop;
+        if v_found and alert_level /= NO_ALERT then
+          v_current_ptr.element_data.alert_stop_limit(alert_level) := v_current_ptr.element_data.alert_stop_limit(alert_level) + amount;
         end if;
       end if;
 
@@ -734,18 +736,8 @@ package body hierarchy_linked_list_pkg is
 
         assert v_found report "Scope not found!" severity warning;
 
-        if v_found then
-          -- Set stop limit for this node
+        if v_found and alert_level /= NO_ALERT then
           v_current_ptr.element_data.alert_stop_limit(alert_level) := stop_limit;
-          v_current_ptr                                            := v_current_ptr.parent;
-
-          -- Propagate stop limit
-          while v_current_ptr /= null loop
-            if v_current_ptr.element_data.alert_stop_limit(alert_level) < stop_limit then
-              v_current_ptr.element_data.alert_stop_limit(alert_level) := stop_limit;
-            end if;
-            v_current_ptr := v_current_ptr.parent;
-          end loop;
         end if;
       end if;
 
@@ -760,58 +752,28 @@ package body hierarchy_linked_list_pkg is
     begin
       search_for_scope(priv_top_element_ptr, scope, v_current_ptr, v_found);
 
-      if v_found then
+      if v_found and alert_level /= NO_ALERT then
         return v_current_ptr.element_data.alert_stop_limit(alert_level);
       else
         return 0;
       end if;
     end function;
 
+    -- Writes one column for the given scope and each scope above it, except the top-level scope:
+    -- a tree line when the scope has a sibling after it, else spaces.
     procedure generate_hierarchy_prefix(
-      variable starting_node_ptr : in t_element_ptr;
-      variable calling_node_ptr  : in t_element_ptr;
-      variable origin_node_ptr   : in t_element_ptr;
-      variable v_line            : inout line
+      variable node_ptr : in t_element_ptr;
+      variable v_line   : inout line
     ) is
-      variable v_indent_correction_amount : natural := 0;
     begin
-
-      if starting_node_ptr.parent = null then
-        -- This is the top level
-        -- Write a '|' as first character if the calling node (child)
-        -- has another sibling, else nothing.
-        if origin_node_ptr.parent /= starting_node_ptr and calling_node_ptr.next_sibling /= null then
-          write(v_line, string'("|"));
-        end if;
-      else
-        -- This starting_node is not the top node
-
-        -- Create prefix for parent first.
-        generate_hierarchy_prefix(starting_node_ptr.parent, starting_node_ptr, origin_node_ptr, v_line);
-
-        -- All that have received a '|' as the first character in the buffer
-        -- has one space too many afterwards. Special case for the first character.
-        if starting_node_ptr.parent.parent = null then
-          if starting_node_ptr.next_sibling /= null then
-            v_indent_correction_amount := 1;
-          end if;
-        end if;
-
-        if starting_node_ptr.next_sibling /= null then
-          -- Has another sibling
-          if calling_node_ptr.next_sibling /= null then
-            write(v_line, fill_string(' ', 2 - v_indent_correction_amount));
-            write(v_line, string'("|"));
-          else
-            write(v_line, fill_string(' ', 3 - v_indent_correction_amount));
-          end if;
+      if node_ptr.parent /= null then
+        generate_hierarchy_prefix(node_ptr.parent, v_line);
+        if node_ptr.next_sibling /= null then
+          write(v_line, string'("|  "));
         else
-          -- No next sibling
-          write(v_line, fill_string(' ', 3 - v_indent_correction_amount));
+          write(v_line, string'("   "));
         end if;
-
       end if;
-
     end procedure;
 
     procedure print_node(
@@ -822,12 +784,14 @@ package body hierarchy_linked_list_pkg is
       variable v_minor_mismatch  : inout boolean;
       variable v_line            : inout line
     ) is
+      variable v_expected : t_alert_counters;
     begin
+      get_subtree_expected_alerts(starting_node_ptr, v_expected);
 
       -- Write indentation according to hierarchy level
       if starting_node_ptr.hierarchy_level > 0 then
 
-        generate_hierarchy_prefix(starting_node_ptr.parent, starting_node_ptr, starting_node_ptr, v_line);
+        generate_hierarchy_prefix(starting_node_ptr.parent, v_line);
 
         if starting_node_ptr.next_sibling /= null then
           write(v_line, string'("|- "));
@@ -852,17 +816,17 @@ package body hierarchy_linked_list_pkg is
 
       -- Print counters for each of the alert levels.
       for alert_level in NOTE to t_alert_level'right loop
-        write(v_line, justify(integer'image(starting_node_ptr.element_data.alert_attention_counters(alert_level)(REGARD)) & "/" & integer'image(starting_node_ptr.element_data.alert_attention_counters(alert_level)(EXPECT)) & "/" & integer'image(starting_node_ptr.element_data.alert_attention_counters(alert_level)(IGNORE)), RIGHT, 11) & " ");
+        write(v_line, justify(integer'image(starting_node_ptr.element_data.alert_attention_counters(alert_level)(REGARD)) & "/" & integer'image(v_expected(alert_level)) & "/" & integer'image(starting_node_ptr.element_data.alert_attention_counters(alert_level)(IGNORE)), RIGHT, 11) & " ");
         if v_status_ok = true then
-          if starting_node_ptr.element_data.alert_attention_counters(alert_level)(REGARD) /= starting_node_ptr.element_data.alert_attention_counters(alert_level)(EXPECT) then
+          if starting_node_ptr.element_data.alert_attention_counters(alert_level)(REGARD) /= v_expected(alert_level) then
             if alert_level > MANUAL_CHECK then
-              if starting_node_ptr.element_data.alert_attention_counters(alert_level)(REGARD) < starting_node_ptr.element_data.alert_attention_counters(alert_level)(EXPECT) then
+              if starting_node_ptr.element_data.alert_attention_counters(alert_level)(REGARD) < v_expected(alert_level) then
                 v_mismatch := true;
               else
                 v_status_ok := false;
               end if;
             else
-              if starting_node_ptr.element_data.alert_attention_counters(alert_level)(REGARD) < starting_node_ptr.element_data.alert_attention_counters(alert_level)(EXPECT) then
+              if starting_node_ptr.element_data.alert_attention_counters(alert_level)(REGARD) < v_expected(alert_level) then
                 v_minor_mismatch := true;
               else
                 v_minor_status_ok := false;
@@ -951,7 +915,7 @@ package body hierarchy_linked_list_pkg is
         search_for_scope(priv_top_element_ptr, scope, v_current_ptr, v_found);
         assert v_found report "Scope not found. Exiting get_parent_scope()..." severity warning;
         if not v_found then
-          return justify("", LEFT, C_HIERARCHY_NODE_NAME_LENGTH);
+          return justify("", LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE);
         end if;
 
         if v_current_ptr.parent /= null then
@@ -996,6 +960,29 @@ package body hierarchy_linked_list_pkg is
       variable v_child_ptr      : t_element_ptr := null;
       variable v_current_ptr    : t_element_ptr := null;
       variable v_found          : boolean       := false;
+
+      -- Adds the alerts counted in the child to, or removes them from, the given scope and all its parents
+      procedure update_counted_alerts(
+        variable first_ptr : in t_element_ptr;
+        constant remove    : boolean
+      ) is
+        variable v_ptr : t_element_ptr := first_ptr;
+      begin
+        while v_ptr /= null loop
+          for alert_level in NOTE to t_alert_level'right loop
+            for attention in t_attention loop
+              if attention /= EXPECT then
+                if remove then
+                  v_ptr.element_data.alert_attention_counters(alert_level)(attention) := v_ptr.element_data.alert_attention_counters(alert_level)(attention) - v_child_ptr.element_data.alert_attention_counters(alert_level)(attention);
+                else
+                  v_ptr.element_data.alert_attention_counters(alert_level)(attention) := v_ptr.element_data.alert_attention_counters(alert_level)(attention) + v_child_ptr.element_data.alert_attention_counters(alert_level)(attention);
+                end if;
+              end if;
+            end loop;
+          end loop;
+          v_ptr := v_ptr.parent;
+        end loop;
+      end procedure;
     begin
       if priv_num_elements_in_tree > 0 and priv_has_been_initialized then
 
@@ -1011,10 +998,20 @@ package body hierarchy_linked_list_pkg is
           return;
         end if;
 
+        assert v_new_parent_ptr /= v_child_ptr report "A scope can't be its own parent. Exiting change_parent()..." severity warning;
+        if v_new_parent_ptr = v_child_ptr then
+          return;
+        end if;
+
         if v_child_ptr.first_child /= null then
           search_for_scope(v_child_ptr.first_child, parent_scope, v_current_ptr, v_found);
-          assert not v_found report "New parent is the descendant of the node that shall be moved! Illegal operation!" severity failure;
+          assert not v_found report "New parent is below the scope that shall be moved. Exiting change_parent()..." severity warning;
+          if v_found then
+            return;
+          end if;
         end if;
+
+        update_counted_alerts(v_child_ptr.parent, true);
 
         -- Clean up
         -- Need to check the current parent of the child for any other children,
@@ -1075,6 +1072,8 @@ package body hierarchy_linked_list_pkg is
 
         -- Set parent correctly
         v_child_ptr.parent    := v_new_parent_ptr;
+        update_counted_alerts(v_new_parent_ptr, false);
+        update_uvvm_sim_status;
         -- Update hierarchy levels for the whole tree
         priv_max_hierarchy_level := 0;
         propagate_hierarchy_level(priv_top_element_ptr);
@@ -1109,6 +1108,35 @@ package body hierarchy_linked_list_pkg is
       return priv_top_element_ptr.element_data.alert_stop_limit(alert_level);
     end function;
 
+    impure function get_top_level_alert_counter(
+      alert_level : t_alert_level;
+      attention   : t_attention
+    ) return natural is
+      variable v_expected : t_alert_counters;
+    begin
+      if attention = EXPECT then
+        get_subtree_expected_alerts(priv_top_element_ptr, v_expected);
+        return v_expected(alert_level);
+      end if;
+      return priv_top_element_ptr.element_data.alert_attention_counters(alert_level)(attention);
+    end function;
+
+    -- Increments an alert counter of the top-level scope without an alert message. The stop limit is not checked.
+    procedure increment_top_level_alert_counter(
+      alert_level : t_alert_level;
+      attention   : t_attention;
+      amount      : natural
+    ) is
+    begin
+      if priv_num_elements_in_tree > 0 and priv_has_been_initialized and alert_level /= NO_ALERT then
+        priv_top_element_ptr.element_data.alert_attention_counters(alert_level)(attention) := priv_top_element_ptr.element_data.alert_attention_counters(alert_level)(attention) + amount;
+
+        if (attention /= IGNORE) and (alert_level /= NOTE) and (alert_level /= TB_NOTE) and (alert_level /= MANUAL_CHECK) then
+          update_uvvm_sim_status;
+        end if;
+      end if;
+    end procedure;
+
     procedure propagate_alert_level(
       variable node_ptr    : inout t_element_ptr;
       constant alert_level : t_alert_level;
@@ -1128,6 +1156,18 @@ package body hierarchy_linked_list_pkg is
       end if;
     end procedure;
 
+    -- Sets the print setting of the given scope and of all scopes below it.
+    -- propagate_alert_level() also sets the siblings of the node it is given, so it is only used for the children.
+    procedure set_alert_level_print(
+      variable node_ptr    : inout t_element_ptr;
+      constant alert_level : t_alert_level;
+      constant setting     : boolean
+    ) is
+    begin
+      node_ptr.element_data.alert_level_print(alert_level) := setting;
+      propagate_alert_level(node_ptr.first_child, alert_level, setting);
+    end procedure;
+
     procedure enable_alert_level(
       scope       : string;
       alert_level : t_alert_level
@@ -1137,7 +1177,7 @@ package body hierarchy_linked_list_pkg is
     begin
       search_for_scope(priv_top_element_ptr, scope, v_current_ptr, v_found);
       if v_found then
-        propagate_alert_level(v_current_ptr, alert_level, true);
+        set_alert_level_print(v_current_ptr, alert_level, true);
       end if;
     end procedure;
 
@@ -1150,7 +1190,7 @@ package body hierarchy_linked_list_pkg is
     begin
       search_for_scope(priv_top_element_ptr, scope, v_current_ptr, v_found);
       if v_found then
-        propagate_alert_level(v_current_ptr, alert_level, false);
+        set_alert_level_print(v_current_ptr, alert_level, false);
       end if;
     end procedure;
 
@@ -1163,7 +1203,7 @@ package body hierarchy_linked_list_pkg is
       search_for_scope(priv_top_element_ptr, scope, v_current_ptr, v_found);
       if v_found then
         for alert_level in NOTE to t_alert_level'right loop
-          propagate_alert_level(v_current_ptr, alert_level, true);
+          set_alert_level_print(v_current_ptr, alert_level, true);
         end loop;
       end if;
     end procedure;
@@ -1177,7 +1217,7 @@ package body hierarchy_linked_list_pkg is
       search_for_scope(priv_top_element_ptr, scope, v_current_ptr, v_found);
       if v_found then
         for alert_level in NOTE to t_alert_level'right loop
-          propagate_alert_level(v_current_ptr, alert_level, false);
+          set_alert_level_print(v_current_ptr, alert_level, false);
         end loop;
       end if;
     end procedure;

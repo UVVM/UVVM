@@ -53,49 +53,53 @@ package axilite_bfm_pkg is
 
   -- Configuration record to be assigned in the test harness.
   type t_axilite_bfm_config is record
-    max_wait_cycles            : natural;            -- Used for setting the maximum cycles to wait before an alert is issued when waiting for ready and valid signals from the DUT.
-    max_wait_cycles_severity   : t_alert_level;      -- The above timeout will have this severity
-    clock_period               : time;               -- Period of the clock signal.
-    clock_period_margin        : time;               -- Input clock period margin to specified clock_period
-    clock_margin_severity      : t_alert_level;      -- The above margin will have this severity
-    setup_time                 : time;               -- Setup time for generated signals, set to clock_period/4
-    hold_time                  : time;               -- Hold time for generated signals, set to clock_period/4
-    bfm_sync                   : t_bfm_sync;         -- Synchronisation of the BFM procedures, i.e. using clock signals, using setup_time and hold_time.
-    match_strictness           : t_match_strictness; -- Matching strictness for std_logic values in check procedures.
-    expected_response          : t_xresp;            -- Sets the expected response for both read and write transactions.
-    expected_response_severity : t_alert_level;      -- A response mismatch will have this severity.
-    protection_setting         : t_axprot;           -- Sets the AXI access permissions (e.g. write to data/instruction, privileged and secure access).
-    num_aw_pipe_stages         : natural;            -- Write Address Channel pipeline steps.
-    num_w_pipe_stages          : natural;            -- Write Data Channel pipeline steps.
-    num_ar_pipe_stages         : natural;            -- Read Address Channel pipeline steps.
-    num_r_pipe_stages          : natural;            -- Read Data Channel pipeline steps.
-    num_b_pipe_stages          : natural;            -- Response Channel pipeline steps.
-    id_for_bfm                 : t_msg_id;           -- The message ID used as a general message ID in the AXI-Lite BFM
-    id_for_bfm_wait            : t_msg_id;           -- DEPRECATED: will be removed in v3
-    id_for_bfm_poll            : t_msg_id;           -- DEPRECATED: will be removed in v3
+    max_wait_cycles              : natural;            -- Used for setting the maximum cycles to wait before an alert is issued when waiting for ready and valid signals from the DUT.
+    max_wait_cycles_severity     : t_alert_level;      -- The above timeout will have this severity
+    clock_period                 : time;               -- Period of the clock signal.
+    clock_period_margin          : time;               -- Input clock period margin to specified clock_period
+    clock_margin_severity        : t_alert_level;      -- The above margin will have this severity
+    setup_time                   : time;               -- Setup time for generated signals, set to clock_period/4
+    hold_time                    : time;               -- Hold time for generated signals, set to clock_period/4
+    bfm_sync                     : t_bfm_sync;         -- Synchronisation of the BFM procedures, i.e. using clock signals, using setup_time and hold_time.
+    match_strictness             : t_match_strictness; -- Matching strictness for std_logic values in check procedures.
+    expected_response            : t_xresp;            -- Sets the expected response for both read and write transactions.
+    expected_response_severity   : t_alert_level;      -- A response mismatch will have this severity.
+    protection_setting           : t_axprot;           -- Sets the AXI access permissions (e.g. write to data/instruction, privileged and secure access).
+    num_aw_pipe_stages           : natural;            -- Write Address Channel pipeline steps.
+    num_w_pipe_stages            : natural;            -- Write Data Channel pipeline steps.
+    num_ar_pipe_stages           : natural;            -- Read Address Channel pipeline steps.
+    num_r_pipe_stages            : integer;            -- Number of clock cycles RREADY is held low after RVALID goes high, or C_RANDOM.
+    num_b_pipe_stages            : integer;            -- Number of clock cycles BREADY is held low after BVALID goes high, or C_RANDOM.
+    num_r_max_random_pipe_stages : natural;            -- Maximum number of clock cycles when num_r_pipe_stages is C_RANDOM. The minimum is 1.
+    num_b_max_random_pipe_stages : natural;            -- Maximum number of clock cycles when num_b_pipe_stages is C_RANDOM. The minimum is 1.
+    id_for_bfm                   : t_msg_id;           -- The message ID used as a general message ID in the AXI-Lite BFM
+    id_for_bfm_wait              : t_msg_id;           -- DEPRECATED: will be removed in v3
+    id_for_bfm_poll              : t_msg_id;           -- DEPRECATED: will be removed in v3
   end record;
 
   constant C_AXILITE_BFM_CONFIG_DEFAULT : t_axilite_bfm_config := (
-    max_wait_cycles            => 1000,
-    max_wait_cycles_severity   => TB_FAILURE,
-    clock_period               => C_UNDEFINED_TIME,
-    clock_period_margin        => 0 ns,
-    clock_margin_severity      => TB_ERROR,
-    setup_time                 => C_UNDEFINED_TIME,
-    hold_time                  => C_UNDEFINED_TIME,
-    bfm_sync                   => SYNC_ON_CLOCK_ONLY,
-    match_strictness           => MATCH_EXACT,
-    expected_response          => OKAY,
-    expected_response_severity => TB_FAILURE,
-    protection_setting         => UNPRIVILEGED_NONSECURE_DATA,
-    num_aw_pipe_stages         => 1,
-    num_w_pipe_stages          => 1,
-    num_ar_pipe_stages         => 1,
-    num_r_pipe_stages          => 1,
-    num_b_pipe_stages          => 1,
-    id_for_bfm                 => ID_BFM,
-    id_for_bfm_wait            => ID_BFM_WAIT,
-    id_for_bfm_poll            => ID_BFM_POLL
+    max_wait_cycles              => 1000,
+    max_wait_cycles_severity     => TB_FAILURE,
+    clock_period                 => C_UNDEFINED_TIME,
+    clock_period_margin          => 0 ns,
+    clock_margin_severity        => TB_ERROR,
+    setup_time                   => C_UNDEFINED_TIME,
+    hold_time                    => C_UNDEFINED_TIME,
+    bfm_sync                     => SYNC_ON_CLOCK_ONLY,
+    match_strictness             => MATCH_EXACT,
+    expected_response            => OKAY,
+    expected_response_severity   => TB_FAILURE,
+    protection_setting           => UNPRIVILEGED_NONSECURE_DATA,
+    num_aw_pipe_stages           => 1,
+    num_w_pipe_stages            => 1,
+    num_ar_pipe_stages           => 1,
+    num_r_pipe_stages            => 0,
+    num_b_pipe_stages            => 0,
+    num_r_max_random_pipe_stages => 5,
+    num_b_max_random_pipe_stages => 5,
+    id_for_bfm                   => ID_BFM,
+    id_for_bfm_wait              => ID_BFM_WAIT,
+    id_for_bfm_poll              => ID_BFM_POLL
   );
 
   -- AXI-Lite Interface signals
@@ -249,6 +253,24 @@ package axilite_bfm_pkg is
     constant msg_id_panel            : in t_msg_id_panel := shared_msg_id_panel
   ) return std_logic_vector;
 
+  ------------------------------------------
+  -- get_axilite_ready_delay
+  ------------------------------------------
+  -- This procedure returns the number of clock cycles that BREADY or RREADY is held low after VALID goes high.
+  -- It is only intended for the BFM and the channel handler.
+  -- - num_pipe_stages is the config field called field_name. If it is C_RANDOM, a new value from 1 to
+  --   max_random_pipe_stages is returned for every call.
+  -- - If the configuration is not valid, a TB_ERROR is issued and 0 is returned.
+  procedure get_axilite_ready_delay(
+    constant num_pipe_stages        : in integer;
+    constant max_random_pipe_stages : in natural;
+    constant field_name             : in string;
+    constant proc_call              : in string;
+    constant msg                    : in string;
+    constant scope                  : in string;
+    variable ready_delay            : out natural
+  );
+
 end package axilite_bfm_pkg;
 
 --=================================================================================================
@@ -307,6 +329,33 @@ package body axilite_bfm_pkg is
     end case;
     return v_axilite_response_status_slv;
   end function;
+
+  procedure get_axilite_ready_delay(
+    constant num_pipe_stages        : in integer;
+    constant max_random_pipe_stages : in natural;
+    constant field_name             : in string;
+    constant proc_call              : in string;
+    constant msg                    : in string;
+    constant scope                  : in string;
+    variable ready_delay            : out natural
+  ) is
+    variable v_seeds       : t_positive_vector(0 to 1);
+    variable v_ready_delay : natural := 0;
+  begin
+    if num_pipe_stages >= 0 then
+      v_ready_delay := num_pipe_stages;
+    elsif num_pipe_stages /= C_RANDOM then
+      alert(TB_ERROR, proc_call & "=> Failed. " & field_name & " is " & to_string(num_pipe_stages) & ", must be C_RANDOM or at least 0." & add_msg_delimiter(msg), scope);
+    elsif max_random_pipe_stages = 0 then
+      alert(TB_ERROR, proc_call & "=> Failed. The maximum random value for " & field_name & " is 0, must be at least 1." & add_msg_delimiter(msg), scope);
+    else
+      -- Search the randomization seeds register with the scope and instance_name attribute as keys. The field name is added to get
+      -- different seeds for BREADY and RREADY. The updated seeds are stored in v_seeds.
+      shared_rand_seeds_register.update_and_get_seeds(scope, v_seeds'instance_name & field_name, v_seeds);
+      random(1, max_random_pipe_stages, v_seeds(0), v_seeds(1), v_ready_delay);
+    end if;
+    ready_delay := v_ready_delay;
+  end procedure get_axilite_ready_delay;
 
   ----------------------------------------------------
   -- BFM procedures
@@ -387,6 +436,8 @@ package body axilite_bfm_pkg is
     variable v_time_of_falling_edge : time                                                                          := C_UNDEFINED_TIME; -- time stamp for clk period checking
     variable v_wready               : std_logic;
     variable v_awready              : std_logic;
+    variable v_ready_delay          : natural                                                                       := 0; -- remaining cycles to hold BREADY low after BVALID
+    variable v_wait_cycles          : natural                                                                       := 0; -- cycles waited for BVALID
   begin
     check_value(v_normalized_data'length = 32 or v_normalized_data'length = 64, TB_ERROR, "AXI-lite data width must be either 32 or 64!", scope, ID_NEVER, msg_id_panel);
     if config.bfm_sync = SYNC_WITH_SETUP_AND_HOLD then
@@ -442,32 +493,37 @@ package body axilite_bfm_pkg is
       end if;
     end loop;
 
-    check_value(not v_await_wready, config.max_wait_cycles_severity, "=> Failed. Timeout waiting for WREADY during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel, C_PROC_CALL);
-    check_value(not v_await_awready, config.max_wait_cycles_severity, "=> Failed. Timeout waiting for AWREADY during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel, C_PROC_CALL);
-
     if v_await_wready then
+      alert(config.max_wait_cycles_severity, C_PROC_CALL & "=> Failed. Timeout waiting for WREADY during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
       axilite_if.write_data_channel.wdata  <= (axilite_if.write_data_channel.wdata'range => '0');
       axilite_if.write_data_channel.wstrb  <= (axilite_if.write_data_channel.wstrb'range => '0');
       axilite_if.write_data_channel.wvalid <= '0';
     end if;
     if v_await_awready then
+      alert(config.max_wait_cycles_severity, C_PROC_CALL & "=> Failed. Timeout waiting for AWREADY during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
       axilite_if.write_address_channel.awaddr  <= (axilite_if.write_address_channel.awaddr'range => '0');
       axilite_if.write_address_channel.awvalid <= '0';
     end if;
 
-    for cycle in 0 to config.max_wait_cycles loop
+    get_axilite_ready_delay(config.num_b_pipe_stages, config.num_b_max_random_pipe_stages, "num_b_pipe_stages", C_PROC_CALL, msg, scope, v_ready_delay);
+
+    -- max_wait_cycles only limits the wait for BVALID, not the cycles that BREADY is held low after it
+    while v_wait_cycles <= config.max_wait_cycles loop
 
       -- Wait according to config.bfm_sync setup
       wait_on_bfm_sync_start(clk, config.bfm_sync, config.setup_time, config.clock_period, v_time_of_falling_edge, v_time_of_rising_edge);
 
-      -- Brady - Add support for num_b_pipe_stages
-      if cycle = config.num_b_pipe_stages then
+      if v_ready_delay = 0 then
         axilite_if.write_response_channel.bready <= '1';
       end if;
 
       wait until rising_edge(clk);
 
-      if axilite_if.write_response_channel.bvalid = '1' and cycle >= config.num_b_pipe_stages then
+      if axilite_if.write_response_channel.bvalid /= '1' then
+        v_wait_cycles := v_wait_cycles + 1;
+      elsif v_ready_delay > 0 then
+        v_ready_delay := v_ready_delay - 1;
+      else
         check_value(axilite_if.write_response_channel.bresp, xresp_to_slv(config.expected_response), config.expected_response_severity, ": BRESP detected", scope, BIN, KEEP_LEADING_0, ID_NEVER, msg_id_panel, C_PROC_CALL);
         -- Wait according to config.bfm_sync setup
         wait_on_bfm_exit(clk, config.bfm_sync, config.hold_time, v_time_of_falling_edge, v_time_of_rising_edge);
@@ -481,12 +537,12 @@ package body axilite_bfm_pkg is
       end if;
     end loop;
 
-    check_value(not v_await_bvalid, config.max_wait_cycles_severity, "=> Failed. Timeout waiting for BVALID during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel, C_PROC_CALL);
     if v_await_bvalid then
+      alert(config.max_wait_cycles_severity, C_PROC_CALL & "=> Failed. Timeout waiting for BVALID during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
       axilite_if.write_response_channel.bready <= '0';
     end if;
 
-    log(config.id_for_bfm, C_PROC_CALL & " completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure axilite_write;
 
   procedure axilite_read(
@@ -512,6 +568,8 @@ package body axilite_bfm_pkg is
     variable v_data_value           : std_logic_vector(axilite_if.read_data_channel.rdata'length - 1 downto 0);
     variable v_time_of_rising_edge  : time                                                                         := C_UNDEFINED_TIME; -- time stamp for clk period checking
     variable v_time_of_falling_edge : time                                                                         := C_UNDEFINED_TIME; -- time stamp for clk period checking
+    variable v_ready_delay          : natural                                                                      := 0; -- remaining cycles to hold RREADY low after RVALID
+    variable v_wait_cycles          : natural                                                                      := 0; -- cycles waited for RVALID
 
   begin
     if config.bfm_sync = SYNC_WITH_SETUP_AND_HOLD then
@@ -562,26 +620,32 @@ package body axilite_bfm_pkg is
       end if;
     end loop;
 
-    check_value(not v_await_arready, config.max_wait_cycles_severity, "=> Failed. Timeout waiting for ARREADY during " & to_string(config.max_wait_cycles) & " clock cycles. ", scope, ID_NEVER, msg_id_panel, v_proc_call.all);
     if v_await_arready then
+      alert(config.max_wait_cycles_severity, v_proc_call.all & "=> Failed. Timeout waiting for ARREADY during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
       axilite_if.read_address_channel.araddr  <= (axilite_if.read_address_channel.araddr'range => '0');
       axilite_if.read_address_channel.arprot  <= (others => '0');
       axilite_if.read_address_channel.arvalid <= '0';
     end if;
 
-    for cycle in 0 to config.max_wait_cycles loop
+    get_axilite_ready_delay(config.num_r_pipe_stages, config.num_r_max_random_pipe_stages, "num_r_pipe_stages", v_proc_call.all, msg, scope, v_ready_delay);
+
+    -- max_wait_cycles only limits the wait for RVALID, not the cycles that RREADY is held low after it
+    while v_wait_cycles <= config.max_wait_cycles loop
 
       -- Wait according to config.bfm_sync setup
       wait_on_bfm_sync_start(clk, config.bfm_sync, config.setup_time, config.clock_period, v_time_of_falling_edge, v_time_of_rising_edge);
 
-      -- Brady - Add support for num_r_pipe_stages
-      if cycle = config.num_r_pipe_stages then
+      if v_ready_delay = 0 then
         axilite_if.read_data_channel.rready <= '1';
       end if;
 
       wait until rising_edge(clk);
 
-      if axilite_if.read_data_channel.rvalid = '1' and cycle >= config.num_r_pipe_stages then
+      if axilite_if.read_data_channel.rvalid /= '1' then
+        v_wait_cycles := v_wait_cycles + 1;
+      elsif v_ready_delay > 0 then
+        v_ready_delay := v_ready_delay - 1;
+      else
         v_await_rvalid                      := false;
         check_value(axilite_if.read_data_channel.rresp, xresp_to_slv(config.expected_response), config.expected_response_severity, ": RRESP detected", scope, BIN, KEEP_LEADING_0, ID_NEVER, msg_id_panel, v_proc_call.all);
         v_data_value                        := axilite_if.read_data_channel.rdata;
@@ -595,15 +659,15 @@ package body axilite_bfm_pkg is
       end if;
     end loop;
 
-    check_value(not v_await_rvalid, config.max_wait_cycles_severity, "=> Failed. Timeout waiting for RVALID during " & to_string(config.max_wait_cycles) & " clock cycles. ", scope, ID_NEVER, msg_id_panel, v_proc_call.all);
     if v_await_rvalid then
+      alert(config.max_wait_cycles_severity, v_proc_call.all & "=> Failed. Timeout waiting for RVALID during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
       axilite_if.read_data_channel.rready <= '0';
     end if;
 
     data_value := v_data_value;
 
     if ext_proc_call = "" then
-      log(config.id_for_bfm, v_proc_call.all & "=> " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, v_proc_call.all & "=> completed, received data = " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
     -- Log will be handled by calling procedure (e.g. axilite_check)
     end if;

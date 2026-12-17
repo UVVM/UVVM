@@ -1218,34 +1218,25 @@ UVVM:
 UVVM: ID_LOG_HDR                         0.0 ns  TB seq.                        Testing signed (set of values)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(LEN:128, ONLY:(-2, 0, 2), CYCLIC)=> x"00000000000000000000000000000002"
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 00000000000000000000000000000002 (too wide to be converted to
-UVVM:                                                                           integer).
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 2.
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(LEN:128, ONLY:(-2, 0, 2), CYCLIC)=> x"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE"
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE (too wide to be converted to
-UVVM:                                                                           integer).
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for -2.
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(LEN:128, ONLY:(-2, 0, 2), CYCLIC)=> x"00000000000000000000000000000000"
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 00000000000000000000000000000000 (too wide to be converted to
-UVVM:                                                                           integer).
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 0.
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_cyclic_distribution => OK.
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(LEN:128, ONLY:(-2, 0, 2), CYCLIC)=> x"00000000000000000000000000000000"
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 00000000000000000000000000000000 (too wide to be converted to
-UVVM:                                                                           integer).
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 0.
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(LEN:128, ONLY:(-2, 0, 2), CYCLIC)=> x"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE"
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE (too wide to be converted to
-UVVM:                                                                           integer).
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for -2.
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(LEN:128, ONLY:(-2, 0, 2), CYCLIC)=> x"00000000000000000000000000000002"
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 00000000000000000000000000000002 (too wide to be converted to
-UVVM:                                                                           integer).
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 2.
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_cyclic_distribution => OK.
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(LEN:128, ONLY:(-2, 0, 2), CYCLIC)=> x"00000000000000000000000000000000"
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 00000000000000000000000000000000 (too wide to be converted to
-UVVM:                                                                           integer).
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 0.
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(LEN:128, ONLY:(-2, 0, 2), CYCLIC)=> x"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE"
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE (too wide to be converted to
-UVVM:                                                                           integer).
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for -2.
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(LEN:128, ONLY:(-2, 0, 2), CYCLIC)=> x"00000000000000000000000000000002"
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 00000000000000000000000000000002 (too wide to be converted to
-UVVM:                                                                           integer).
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for 2.
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_cyclic_distribution => OK.
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(LEN:32, EXCL:(0, 1, 2), CYCLIC)=> x"998AA7E5"
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_rand_value => OK, for -1718966299.

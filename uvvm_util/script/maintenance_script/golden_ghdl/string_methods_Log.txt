@@ -39,8 +39,7 @@ UVVM:                                                                           
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.(uvvm)                  check_value(string, 'b"10010111"') => OK. Value was 'b"10010111"'. 'to_string b"10010111", BIN,
 UVVM:                                                                           KEEP_LEADING_0, INCL_RADIX'
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.(uvvm)                  check_value(string, '-2147286527') => OK. Value was '-2147286527'. 'to_string x"80030201", DEC'
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.(uvvm)                  check_value(string, '1FEDCBA98 (too wide to be converted to integer)') => OK. Value was
-UVVM:                                                                           '1FEDCBA98 (too wide to be converted to integer)'. 'to_string x"1FEDCBA98", DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.(uvvm)                  check_value(string, '-19088744') => OK. Value was '-19088744'. 'to_string x"1FEDCBA98", DEC'
 UVVM: ID_SEQUENCER                       0.0 ns  TB seq.                        Integer as DEC
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.(uvvm)                  check_value(string, '150') => OK. Value was '150'. 'to_string 150, DEC, EXCL_RADIX'
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.(uvvm)                  check_value(string, 'd"150"') => OK. Value was 'd"150"'. 'to_string d"150", DEC, INCL_RADIX'
@@ -162,10 +161,8 @@ UVVM: ID_SEQUENCER                       0.0 ns  TB seq.
 UVVM:                                                                           Check 32 bit wide t_slv_array
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(01234567, FEDCBA98)') => OK. Value was '(01234567, FEDCBA98)'. 'to_string
 UVVM:                                                                           for t_slv_array(1 to 2)(31 downto 0) as HEX'
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(x"01234567 (too wide to be converted to integer)", x"FEDCBA98 (too wide
-UVVM:                                                                           to be converted to integer)")') => OK. Value was '(x"01234567 (too wide to be converted to
-UVVM:                                                                           integer)", x"FEDCBA98 (too wide to be converted to integer)")'. 'to_string for t_slv_array(1 to
-UVVM:                                                                           2)(31 downto 0) as DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(d"19088743", d"4275878552")') => OK. Value was '(d"19088743",
+UVVM:                                                                           d"4275878552")'. 'to_string for t_slv_array(1 to 2)(31 downto 0) as DEC'
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(00000001001000110100010101100111, 11111110110111001011101010011000)') =>
 UVVM:                                                                           OK. Value was '(00000001001000110100010101100111, 11111110110111001011101010011000)'.
 UVVM:                                                                           'to_string for t_slv_array(1 to 2)(31 downto 0) as BIN'
@@ -179,13 +176,12 @@ UVVM:                                                                           
 UVVM:                                                                           '(x"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF",
 UVVM:                                                                           x"FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210")'. 'to_string for
 UVVM:                                                                           t_slv_array(1 downto 0)(255 downto 0) as HEX'
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(x"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF (too
-UVVM:                                                                           wide to be converted to integer)",
-UVVM:                                                                           x"FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210 (too wide to be converted to
-UVVM:                                                                           integer)")') => OK. Value was
-UVVM:                                                                           '(x"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF (too wide to be converted
-UVVM:                                                                           to integer)", x"FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210 (too wide to
-UVVM:                                                                           be converted to integer)")'. 'to_string for t_slv_array(1 downto 0)(255 downto 0) as DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string,
+UVVM:                                                                           '(d"514631507721405306298073637848375664226723355710112857507800679889911926255",
+UVVM:                                                                           d"115277457729594790117272911370839532189043261309930451181949783328023217713680")') => OK.
+UVVM:                                                                           Value was '(d"514631507721405306298073637848375664226723355710112857507800679889911926255",
+UVVM:                                                                           d"115277457729594790117272911370839532189043261309930451181949783328023217713680")'. 'to_string
+UVVM:                                                                           for t_slv_array(1 downto 0)(255 downto 0) as DEC'
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string,
 UVVM:                                                                           '(b"0000000100100011010001010110011110001001101010111100110111101111000000010010001101000101011
 UVVM:                                                                           00111100010011010101111001101111011110000000100100011010001010110011110001001101010111100110111
@@ -231,10 +227,8 @@ UVVM: ID_SEQUENCER                       0.0 ns  TB seq.
 UVVM:                                                                           Check 33 bit wide t_signed_array
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(001234567, 1FEDCBA98)') => OK. Value was '(001234567, 1FEDCBA98)'.
 UVVM:                                                                           'to_string for t_signed_array(1 to 2)(32 downto 0) as HEX'
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(x"001234567" (too wide to be converted to integer), x"1FEDCBA98" (too
-UVVM:                                                                           wide to be converted to integer))') => OK. Value was '(x"001234567" (too wide to be converted
-UVVM:                                                                           to integer), x"1FEDCBA98" (too wide to be converted to integer))'. 'to_string for
-UVVM:                                                                           t_signed_array(1 to 2)(32 downto 0) as DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(d"19088743", d"-19088744")') => OK. Value was '(d"19088743",
+UVVM:                                                                           d"-19088744")'. 'to_string for t_signed_array(1 to 2)(32 downto 0) as DEC'
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(000000001001000110100010101100111, 111111110110111001011101010011000)')
 UVVM:                                                                           => OK. Value was '(000000001001000110100010101100111, 111111110110111001011101010011000)'.
 UVVM:                                                                           'to_string for t_signed_array(1 to 2)(32 downto 0) as BIN'
@@ -248,13 +242,12 @@ UVVM:                                                                           
 UVVM:                                                                           '(x"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF",
 UVVM:                                                                           x"FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210")'. 'to_string for
 UVVM:                                                                           t_signed_array(1 downto 0)(255 downto 0) as HEX'
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(x"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF" (too
-UVVM:                                                                           wide to be converted to integer),
-UVVM:                                                                           x"FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210" (too wide to be converted
-UVVM:                                                                           to integer))') => OK. Value was
-UVVM:                                                                           '(x"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF" (too wide to be converted
-UVVM:                                                                           to integer), x"FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210" (too wide to
-UVVM:                                                                           be converted to integer))'. 'to_string for t_signed_array(1 downto 0)(255 downto 0) as DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string,
+UVVM:                                                                           '(d"514631507721405306298073637848375664226723355710112857507800679889911926255",
+UVVM:                                                                           d"-514631507721405306298073637848375664226723355710112857507800679889911926256")') => OK. Value
+UVVM:                                                                           was '(d"514631507721405306298073637848375664226723355710112857507800679889911926255",
+UVVM:                                                                           d"-514631507721405306298073637848375664226723355710112857507800679889911926256")'. 'to_string
+UVVM:                                                                           for t_signed_array(1 downto 0)(255 downto 0) as DEC'
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string,
 UVVM:                                                                           '(b"0000000100100011010001010110011110001001101010111100110111101111000000010010001101000101011
 UVVM:                                                                           00111100010011010101111001101111011110000000100100011010001010110011110001001101010111100110111
@@ -300,10 +293,8 @@ UVVM: ID_SEQUENCER                       0.0 ns  TB seq.
 UVVM:                                                                           Check 32 bit wide t_unsigned_array
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(01234567, FEDCBA98)') => OK. Value was '(01234567, FEDCBA98)'. 'to_string
 UVVM:                                                                           for t_unsigned_array(1 to 2)(31 downto 0) as HEX'
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(x"01234567 (too wide to be converted to integer)", x"FEDCBA98 (too wide
-UVVM:                                                                           to be converted to integer)")') => OK. Value was '(x"01234567 (too wide to be converted to
-UVVM:                                                                           integer)", x"FEDCBA98 (too wide to be converted to integer)")'. 'to_string for
-UVVM:                                                                           t_unsigned_array(1 to 2)(31 downto 0) as DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(d"19088743", d"4275878552")') => OK. Value was '(d"19088743",
+UVVM:                                                                           d"4275878552")'. 'to_string for t_unsigned_array(1 to 2)(31 downto 0) as DEC'
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(00000001001000110100010101100111, 11111110110111001011101010011000)') =>
 UVVM:                                                                           OK. Value was '(00000001001000110100010101100111, 11111110110111001011101010011000)'.
 UVVM:                                                                           'to_string for t_unsigned_array(1 to 2)(31 downto 0) as BIN'
@@ -317,13 +308,12 @@ UVVM:                                                                           
 UVVM:                                                                           '(x"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF",
 UVVM:                                                                           x"FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210")'. 'to_string for
 UVVM:                                                                           t_unsigned_array(1 downto 0)(255 downto 0) as HEX'
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '(x"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF (too
-UVVM:                                                                           wide to be converted to integer)",
-UVVM:                                                                           x"FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210 (too wide to be converted to
-UVVM:                                                                           integer)")') => OK. Value was
-UVVM:                                                                           '(x"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF (too wide to be converted
-UVVM:                                                                           to integer)", x"FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210 (too wide to
-UVVM:                                                                           be converted to integer)")'. 'to_string for t_unsigned_array(1 downto 0)(255 downto 0) as DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string,
+UVVM:                                                                           '(d"514631507721405306298073637848375664226723355710112857507800679889911926255",
+UVVM:                                                                           d"115277457729594790117272911370839532189043261309930451181949783328023217713680")') => OK.
+UVVM:                                                                           Value was '(d"514631507721405306298073637848375664226723355710112857507800679889911926255",
+UVVM:                                                                           d"115277457729594790117272911370839532189043261309930451181949783328023217713680")'. 'to_string
+UVVM:                                                                           for t_unsigned_array(1 downto 0)(255 downto 0) as DEC'
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string,
 UVVM:                                                                           '(b"0000000100100011010001010110011110001001101010111100110111101111000000010010001101000101011
 UVVM:                                                                           00111100010011010101111001101111011110000000100100011010001010110011110001001101010111100110111
@@ -373,6 +363,39 @@ UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        
 UVVM:                                                                           get_basename() with a windows path.'
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, 'file_name.txt') => OK. Value was 'file_name.txt'. 'Verifying
 UVVM:                                                                           get_basename() with no path.'
+UVVM: 
+UVVM: ID_SEQUENCER                       0.0 ns  TB seq.                        Verifying to_string() DEC for vectors too wide to be converted to integer
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '2147483647') => OK. Value was '2147483647'. 'to_string slv x"7FFFFFFF",
+UVVM:                                                                           DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '4294967295') => OK. Value was '4294967295'. 'to_string slv x"FFFFFFFF",
+UVVM:                                                                           DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '65535') => OK. Value was '65535'. 'to_string slv x"000000000000FFFF", DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '0') => OK. Value was '0'. 'to_string slv x"0000000000000000", DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, 'd"18446744073709551615"') => OK. Value was 'd"18446744073709551615"'.
+UVVM:                                                                           'to_string slv x"FFFFFFFFFFFFFFFF", DEC, INCL_RADIX'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '1000000000') => OK. Value was '1000000000'. 'to_string slv 10**9, DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '1000000000000000000') => OK. Value was '1000000000000000000'. 'to_string
+UVVM:                                                                           slv 10**18, DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '8589934592') => OK. Value was '8589934592'. 'to_string slv "HL" &
+UVVM:                                                                           x"00000000", DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '4294967296') => OK. Value was '4294967296'. 'to_string unsigned
+UVVM:                                                                           x"0000000100000000", DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '-1') => OK. Value was '-1'. 'to_string signed x"FFFFFFFFFFFFFFFF", DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, 'd"-9223372036854775808"') => OK. Value was 'd"-9223372036854775808"'.
+UVVM:                                                                           'to_string signed x"8000000000000000", DEC, INCL_RADIX'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '9223372036854775807') => OK. Value was '9223372036854775807'. 'to_string
+UVVM:                                                                           signed x"7FFFFFFFFFFFFFFF", DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, 'x"0000000X" (metavalue, can't be converted to decimal)') => OK. Value was
+UVVM:                                                                           'x"0000000X" (metavalue, can't be converted to decimal)'. 'to_string slv with metavalue, DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '1FFFFFFFX (metavalue, can't be converted to decimal)') => OK. Value was
+UVVM:                                                                           '1FFFFFFFX (metavalue, can't be converted to decimal)'. 'to_string signed with metavalue, DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, '0X (metavalue, can't be converted to decimal)') => OK. Value was '0X
+UVVM:                                                                           (metavalue, can't be converted to decimal)'. 'to_string 8-bit slv with metavalue, DEC'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, 'x"X" (metavalue, can't be converted to decimal)') => OK. Value was 'x"X"
+UVVM:                                                                           (metavalue, can't be converted to decimal)'. 'to_string 8-bit slv with metavalue, DEC,
+UVVM:                                                                           SKIP_LEADING_0, INCL_RADIX'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(string, 'XX (metavalue, can't be converted to decimal)') => OK. Value was 'XX
+UVVM:                                                                           (metavalue, can't be converted to decimal)'. 'to_string 8-bit signed with metavalue, DEC'
 UVVM:      
 UVVM:      ====================================================================================================================================================================
 UVVM:      *** FINAL SUMMARY OF ALL ALERTS ***

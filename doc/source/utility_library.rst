@@ -901,7 +901,7 @@ Increments the expected alert counter for the given alert_level. ::
 .. code-block::
 
     -- Examples:
-    increment_expected_alerts_and_stop_limit(WARNING, 2, "Expecting two more warnings");
+    increment_expected_alerts(WARNING, 2, "Expecting two more warnings");
 
 
 .. _set_alert_stop_limit:
@@ -1021,16 +1021,27 @@ Hierarchical Alerts
 * Methods are defined in alert_hierarchy_pkg.vhd
 * Enable hierarchical alerts via the constant C_ENABLE_HIERARCHICAL_ALERTS in adaptations_pkg.
 * By default, there is only one level in the hierarchy tree, and one scope with name given by C_BASE_HIERARCHY_LEVEL in 
-  adaptations_pkg. This scope has a stop limit of 0 by default.
+  adaptations_pkg. This scope has the stop limits given by C_DEFAULT_STOP_LIMIT in adaptations_pkg by default, as when
+  hierarchical alerts are disabled. The stop limit of every other scope is 0 (never stop) by default.
 * To add a scope to the hierarchy, call ``add_to_alert_hierarchy()``. The maximum length of the scope is determined by 
-  C_HIERARCHY_NODE_NAME_LENGTH in adaptations_pkg.
+  C_HIERARCHY_NODE_NAME_LENGTH in adaptations_pkg. A longer scope is truncated, so scopes with the same first
+  C_HIERARCHY_NODE_NAME_LENGTH characters are the same scope in the hierarchy. If the parent scope is not in the hierarchy,
+  a new scope is added with C_BASE_HIERARCHY_LEVEL as parent.
 * Any scope that is not registered in the hierarchy will be automatically registered if an alert is triggered in that scope. 
   The parent scope will then be C_BASE_HIERARCHY_LEVEL. Changing the parent is possible by calling ``add_to_alert_hierarchy()`` 
-  with another scope as parent. This is only allowed if the parent is C_BASE_HIERARCHY_LEVEL and may cause an odd-looking 
-  summary (total summary will be correct).
+  with another scope as parent. The parent can't be changed back to C_BASE_HIERARCHY_LEVEL: a call with
+  C_BASE_HIERARCHY_LEVEL as parent keeps the parent of a scope that is already in the hierarchy. This prevents a child that
+  registers itself with the default parent from undoing the registration made by its parent. The alerts already counted and
+  expected in the scope are moved with it.
 * To generate an alert use the :ref:`alert` procedure with the corresponding scope. Note that the default scope in the ``alert()`` 
   procedure is not the same as C_BASE_HIERARCHY_LEVEL.
 * To print the report use the :ref:`report_alert_counters` procedure.
+* ``get_alert_counter()`` returns the alert counters of the top-level scope. ``increment_alert_counter()`` increments the
+  alert counters of the top-level scope.
+* A stop limit set for a scope applies to the alerts counted in that scope, including the alerts of its descendants. It 
+  doesn't change the stop limits of the parent scopes.
+* ``increment_expected_alerts_and_stop_limit()`` adds the expected alerts to the scope given by its ``scope`` parameter, but
+  increments the stop limit of the top-level scope only.
 
 | **Intended use**:
 | In UVVM, the scope is mostly used to describe components, e.g. VVCs. It can also be smaller structures, but it must have its own 
@@ -1061,6 +1072,10 @@ To understand how the alerts are counted in this example, when looking at the NO
 
     * And so on.
 
+The expected alerts are added up in the same way. ``increment_expected_alerts()`` and ``set_expected_alerts()`` set the
+alerts expected in the given scope only, and each scope in the report shows these plus the expected alerts of all its
+descendants.
+
 
 add_to_alert_hierarchy()
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -1077,7 +1092,9 @@ Adds a scope in the alert hierarchy tree. ::
 |          |                    |        |                              | C_BASE_HIERARCHY_LEVEL defined in adaptations_pkg.      |
 +----------+--------------------+--------+------------------------------+---------------------------------------------------------+
 | constant | stop_limit         | in     | :ref:`t_alert_counters`      | Stop limit for the alert counters of the scope. Default |
-|          |                    |        |                              | value is (others => '0').                               |
+|          |                    |        |                              | value is (others => 0). For a scope that is already in  |
+|          |                    |        |                              | the hierarchy, a stop_limit other than (others => 0)    |
+|          |                    |        |                              | replaces its stop limits.                               |
 +----------+--------------------+--------+------------------------------+---------------------------------------------------------+
 
 .. code-block::
@@ -1093,7 +1110,8 @@ Increments the expected alert counter for a scope.
 .. note::
 
     When using the procedure :ref:`increment_expected_alerts` which doesn't contain the scope hierarchy parameter, the 
-    C_BASE_HIERARCHY_LEVEL scope defined in adaptations_pkg will be used.
+    expected alerts are added to the scope given by its ``scope`` parameter (default C_TB_SCOPE_DEFAULT). A scope that
+    isn't in the hierarchy yet is added with C_BASE_HIERARCHY_LEVEL as parent, as when an alert is given in that scope.
 
 .. code-block::
 
@@ -1142,7 +1160,8 @@ Sets the expected alert counter for a scope. ::
 
 increment_stop_limit()
 ----------------------------------------------------------------------------------------------------------------------------------
-Increments the stop limit for a scope. ::
+Increments the stop limit for a scope. A scope that isn't in the hierarchy yet is added with C_BASE_HIERARCHY_LEVEL as parent,
+as when an alert is given in that scope. ::
 
     increment_stop_limit(scope, alert_level, [amount])
 
@@ -1165,7 +1184,8 @@ Increments the stop limit for a scope. ::
 
 set_stop_limit()
 ----------------------------------------------------------------------------------------------------------------------------------
-Sets the stop limit for a scope.
+Sets the stop limit for a scope. A scope that isn't in the hierarchy yet is added with C_BASE_HIERARCHY_LEVEL as parent, as
+when an alert is given in that scope.
 
 .. note::
 
@@ -1176,7 +1196,7 @@ Sets the stop limit for a scope.
 
 .. code-block::
 
-    increment_stop_limit(scope, alert_level, stop_limit)
+    set_stop_limit(scope, alert_level, stop_limit)
 
 +----------+--------------------+--------+------------------------------+---------------------------------------------------------+
 | Object   | Name               | Dir.   | Type                         | Description                                             |

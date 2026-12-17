@@ -285,7 +285,7 @@ UVVM:
 UVVM: 
 UVVM: 
 UVVM: ***  MANUAL_CHECK #1  ***
-UVVM:             0 ns   TB seq.
+UVVM:             0 ns   TB seq. -> Total
 UVVM:                    VERIFY THIS
 UVVM: 
 UVVM: 

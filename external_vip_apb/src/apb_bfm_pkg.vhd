@@ -352,7 +352,7 @@ package body apb_bfm_pkg is
     constant config       : in    t_apb_bfm_config := C_APB_BFM_CONFIG_DEFAULT
   ) is
     constant C_PROC_NAME              : string                                        := "apb_write";
-    constant C_PROC_CALL              : string                                        := C_PROC_NAME & "(A:" & to_string(addr_value, HEX, AS_IS, INCL_RADIX) & ", " & to_string(data_value, HEX, AS_IS, INCL_RADIX) & ")";
+    constant C_PROC_CALL              : string                                        := C_PROC_NAME & "(A:" & to_string(addr_value, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data_value, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_addr        : std_logic_vector(paddr'length - 1 downto 0)   := normalize_and_check(std_logic_vector(addr_value), paddr, ALLOW_WIDER_NARROWER, "addr_value", "paddr", msg);
     variable v_normalised_data        : std_logic_vector(pwdata'length - 1 downto 0)  := normalize_and_check(data_value, pwdata, ALLOW_WIDER_NARROWER, "data_value", "pwdata", msg);
     variable v_normalised_byte_enable : std_logic_vector(pstrb'length - 1 downto 0)   := normalize_and_check(byte_enable, pstrb, ALLOW_WIDER_NARROWER, "pstrb", "pstrb", msg);
@@ -391,7 +391,7 @@ package body apb_bfm_pkg is
     -- Wait for PREADY
     while pready = '0' loop
       if v_clk_cycles_waited = 0 then
-        log(config.id_for_bfm_wait, C_PROC_CALL & " waiting for response (apb ready=0) " & add_msg_delimiter(msg), scope, msg_id_panel);
+        log(config.id_for_bfm_wait, C_PROC_CALL & "=> waiting for response (apb ready=0)" & add_msg_delimiter(msg), scope, msg_id_panel);
       end if;
       wait until rising_edge(pclk);
 
@@ -409,7 +409,7 @@ package body apb_bfm_pkg is
     -- Cleanup
     psel    <= '0';
     penable <= '0';
-    log(config.id_for_bfm, C_PROC_CALL & " completed. " & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure apb_write;
 
   procedure apb_write(
@@ -455,7 +455,7 @@ package body apb_bfm_pkg is
   ) is
     -- local_proc_* used if called from sequencer or VVC
     constant C_LOCAL_PROC_NAME : string := "apb_read";
-    constant C_LOCAL_PROC_CALL : string := C_LOCAL_PROC_NAME & "(A:" & to_string(addr_value, HEX, AS_IS, INCL_RADIX) & ")";
+    constant C_LOCAL_PROC_CALL : string := C_LOCAL_PROC_NAME & "(A:" & to_string(addr_value, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
 
     -- Normalize to the DUT addr/data widths
     variable v_normalised_addr        : std_logic_vector(paddr'length - 1 downto 0) := normalize_and_check(std_logic_vector(addr_value), paddr, ALLOW_WIDER_NARROWER, "addr_value", "paddr", msg);
@@ -503,7 +503,7 @@ package body apb_bfm_pkg is
     -- Wait for PREADY
     while pready = '0' loop
       if v_clk_cycles_waited = 0 then
-        log(config.id_for_bfm_wait, v_proc_call.all & " waiting for response (apb ready=0) " & add_msg_delimiter(msg), scope, msg_id_panel);
+        log(config.id_for_bfm_wait, v_proc_call.all & "=> waiting for response (apb ready=0)" & add_msg_delimiter(msg), scope, msg_id_panel);
       end if;
       wait until rising_edge(pclk);
       v_clk_cycles_waited := v_clk_cycles_waited + 1;
@@ -525,7 +525,7 @@ package body apb_bfm_pkg is
     penable <= '0';
 
     if ext_proc_call = "" then
-      log(config.id_for_bfm, v_proc_call.all & "=> " & to_string(data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & ". " & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, v_proc_call.all & "=> completed, received data = " & to_string(data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
     -- Log will be handled by calling procedure (e.g. apb_check)
     end if;
@@ -575,7 +575,7 @@ package body apb_bfm_pkg is
     constant config       : in    t_apb_bfm_config := C_APB_BFM_CONFIG_DEFAULT
   ) is
     constant C_PROC_NAME              : string                                        := "apb_check";
-    constant C_PROC_CALL              : string                                        := C_PROC_NAME & "(A:" & to_string(addr_value, HEX, AS_IS, INCL_RADIX) & ", " & to_string(data_exp, HEX, AS_IS, INCL_RADIX) & ")";
+    constant C_PROC_CALL              : string                                        := C_PROC_NAME & "(A:" & to_string(addr_value, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     -- Normalize to the DUT addr/data widths
     variable v_normalised_data        : std_logic_vector(prdata'length - 1 downto 0)  := normalize_and_check(data_exp, prdata, ALLOW_WIDER_NARROWER, "data_exp", "prdata", msg);
     -- Helper variables
@@ -598,9 +598,9 @@ package body apb_bfm_pkg is
     if not v_check_ok then
       -- Use binary representation when mismatch is due to weak signals
       v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_data_value, v_normalised_data, MATCH_STD, NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
-      alert(alert_level, C_PROC_CALL & "=> Failed. Was " & to_string(v_data_value, v_alert_radix, AS_IS, INCL_RADIX) & ". Expected " & to_string(v_normalised_data, v_alert_radix, AS_IS, INCL_RADIX) & "." & LF & add_msg_delimiter(msg), scope);
+      alert(alert_level, C_PROC_CALL & "=> Failed. Was " & to_string(v_data_value, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalised_data, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
     else
-      log(config.id_for_bfm, C_PROC_CALL & "=> OK, read data = " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & ". " & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_CALL & "=> OK, received data = " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure apb_check;
 
@@ -650,7 +650,7 @@ package body apb_bfm_pkg is
     constant config         : in    t_apb_bfm_config := C_APB_BFM_CONFIG_DEFAULT
   ) is
     constant C_PROC_NAME             : string                             := "apb_poll_until";
-    constant C_PROC_CALL             : string                             := C_PROC_NAME & "(A:" & to_string(addr_value, HEX, AS_IS, INCL_RADIX) & ", " & to_string(data_exp, HEX, AS_IS, INCL_RADIX) & ", " & to_string(max_polls) & ", " & to_string(timeout, ns) & ")";
+    constant C_PROC_CALL             : string                             := C_PROC_NAME & "(A:" & to_string(addr_value, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(max_polls) & ", " & to_string(timeout, ns) & ")";
     constant C_START_TIME            : time                               := now;
     -- Normalise to the DUT addr/data widths
     variable v_normalised_addr       : unsigned(paddr'length - 1 downto 0) := normalize_and_check(addr_value, unsigned(paddr), ALLOW_WIDER_NARROWER, "addr_value", "paddr", msg);
@@ -665,7 +665,7 @@ package body apb_bfm_pkg is
   begin
     -- Check for timeout = 0 and max_polls = 0. This combination can result in an infinite loop if the POLL_UNTILed data does not appear.
     if max_polls = 0 and timeout = 0 ns then
-      alert(TB_WARNING, C_PROC_NAME & " called with timeout=0 and max_polls=0. This can result in an infinite loop. " & add_msg_delimiter(msg), scope);
+      alert(TB_WARNING, C_PROC_CALL & "=> Called with timeout=0 and max_polls=0. This can result in an infinite loop." & add_msg_delimiter(msg), scope);
     end if;
 
     -- Initial status of the checks
@@ -676,7 +676,7 @@ package body apb_bfm_pkg is
 
     while not v_check_ok and v_timeout_ok and v_num_of_occurrences_ok and (terminate_loop = '0') loop
       -- Read data on APB register
-      apb_read(v_normalised_addr, v_data_value, protection, "As a part of " & C_PROC_CALL & ". " & add_msg_delimiter(msg),
+      apb_read(v_normalised_addr, v_data_value, protection, "As a part of " & C_PROC_CALL & "." & add_msg_delimiter(msg),
                pclk, paddr, pprot, psel, penable, pwrite, prdata, pstrb, pready, pslverr, scope, msg_id_panel, v_config); -- ID_BFM_POLL will allow the logging inside apb_read to be executed
 
       -- Evaluate data
@@ -698,13 +698,13 @@ package body apb_bfm_pkg is
     end loop;
 
     if v_check_ok then
-      log(config.id_for_bfm, C_PROC_CALL & "=> OK, read data = " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & " after " & to_string(v_num_of_occurrences) & " occurrences and " & to_string((now - C_START_TIME), ns) & ". " & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_CALL & "=> OK, received data = " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & " after " & to_string(v_num_of_occurrences) & " occurrences and " & to_string((now - C_START_TIME), ns) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     elsif not v_timeout_ok then
-      alert(alert_level, C_PROC_CALL & "=> Failed due to timeout. Did not get POLL_UNTILed value " & to_string(data_exp, HEX, AS_IS, INCL_RADIX) & " before time " & to_string(timeout, ns) & ". " & add_msg_delimiter(msg), scope);
+      alert(alert_level, C_PROC_CALL & "=> Failed. POLL_UNTILed value " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & " did not appear within " & to_string(timeout, ns) & "." & add_msg_delimiter(msg), scope);
     elsif terminate_loop = '1' then
-      log(ID_TERMINATE_CMD, C_PROC_CALL & " Terminated from outside this BFM. " & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(ID_TERMINATE_CMD, C_PROC_CALL & "=> terminated." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
-      alert(alert_level, C_PROC_CALL & "=> Failed. POLL_UNTILed value " & to_string(data_exp, HEX, AS_IS, INCL_RADIX) & " did not appear within " & to_string(max_polls) & " occurrences. " & add_msg_delimiter(msg), scope);
+      alert(alert_level, C_PROC_CALL & "=> Failed. POLL_UNTILed value " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & " did not appear within " & to_string(max_polls) & " occurrences." & add_msg_delimiter(msg), scope);
     end if;
   end procedure apb_poll_until;
 

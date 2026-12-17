@@ -144,7 +144,11 @@ begin
   i_axi_slave_1 : entity work.axi_slave_model
     generic map(
       C_MEMORY_SIZE  => 4096,           -- size in bytes
-      C_MEMORY_START => x"00000000"     -- address offset to start on
+      C_MEMORY_START => x"00000000",    -- address offset to start on
+      GC_ADDR_WIDTH  => GC_ADDR_WIDTH_1,
+      GC_DATA_WIDTH  => GC_DATA_WIDTH_1,
+      GC_ID_WIDTH    => GC_ID_WIDTH_1,
+      GC_USER_WIDTH  => GC_USER_WIDTH_1
     )
     port map(
       aclk                => clk,
@@ -225,7 +229,11 @@ begin
   i_axi_slave_2 : entity work.axi_slave_model
     generic map(
       C_MEMORY_SIZE  => 4096,           -- size in bytes
-      C_MEMORY_START => x"00000000"     -- address offset to start on
+      C_MEMORY_START => x"00000000",    -- address offset to start on
+      GC_ADDR_WIDTH  => GC_ADDR_WIDTH_2,
+      GC_DATA_WIDTH  => GC_DATA_WIDTH_2,
+      GC_ID_WIDTH    => GC_ID_WIDTH_2,
+      GC_USER_WIDTH  => GC_USER_WIDTH_2
     )
     port map(
       aclk                => clk,

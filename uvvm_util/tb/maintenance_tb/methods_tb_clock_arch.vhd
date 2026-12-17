@@ -57,6 +57,13 @@ architecture clock_arch of methods_tb is
   signal slv8         : std_logic_vector(7 downto 0) := (others => '0');
   signal slv8_to      : std_logic_vector(0 to 7)     := (others => '0');
   signal bln          : boolean                      := false;
+
+  -- Clocks for the bfm_sync test case, only enabled there
+  constant C_STEP           : time := std.env.resolution_limit;
+  constant C_CLK_BFM_PERIOD : time := 10 ns;
+  signal clk_bfm_en         : boolean   := false;
+  signal clk_bfm            : std_logic;
+  signal clk_bfm_odd        : std_logic := '0'; -- period of 5 resolution steps (high 2, low 3), so period / 2 is truncated
 begin
 
   clock_generator(clk50M, C_CLK50M_PERIOD); -- Always enabled
@@ -84,6 +91,19 @@ begin
   -- Adjustable clock
   adjustable_clock_generator(adj_clk100M, adj_clk100M_en, C_ADJ_CLK100M_PERIOD, "adj_clk100M", adj_clk100M_high_percentage);
 
+  -- Clocks for the bfm_sync test case
+  clock_generator(clk_bfm, clk_bfm_en, C_CLK_BFM_PERIOD, "clk_bfm");
+  p_clk_bfm_odd : process is
+  begin
+    if not clk_bfm_en then
+      wait until clk_bfm_en;
+    end if;
+    clk_bfm_odd <= '1';
+    wait for 2 * C_STEP;
+    clk_bfm_odd <= '0';
+    wait for 3 * C_STEP;
+  end process p_clk_bfm_odd;
+
   p_clk_cnt : process
     variable v_clk_cnt : natural;
   begin
@@ -110,6 +130,10 @@ begin
   end process p_clk_cnt;
 
   p_main : process
+    variable v_time                 : time;
+    variable v_time_of_falling_edge : time;
+    variable v_time_of_rising_edge  : time;
+
     -- Check clock periods in clock_generator
     procedure test_clock_period(
       signal   clock               : std_logic;
@@ -541,6 +565,56 @@ begin
       check_value(clk500M_cnt, 0, error, "Verifying cnt wrap");
       wait for C_CLK500M_PERIOD + 1 ns;
       check_value(clk500M_cnt, 1, error, "Verifying increment after wrap");
+
+    ------------------------------------------------------------------------------------------------------------------------------
+    elsif GC_TESTCASE = "bfm_sync" then
+    ------------------------------------------------------------------------------------------------------------------------------
+      --
+      -- Test wait_until_given_time_before_rising_edge() in bfm_common_pkg (used by wait_on_bfm_sync_start()).
+      -- Uses resolution steps, so that it tests the same at any time resolution.
+      --
+      clk_bfm_en <= true;
+      wait for 1 ns;
+
+      log(ID_LOG_HDR, "Called exactly time_to_edge before the rising edge: no wait");
+      wait until falling_edge(clk_bfm);
+      wait for C_CLK_BFM_PERIOD / 2 - C_CLK_BFM_PERIOD / 4;
+      v_time := now;
+      wait_until_given_time_before_rising_edge(clk_bfm, C_CLK_BFM_PERIOD / 4, C_CLK_BFM_PERIOD);
+      check_value(now = v_time, ERROR, "Checking that it returns without waiting");
+
+      log(ID_LOG_HDR, "Called exactly setup_time before the rising edge: correct clock period measured");
+      wait until falling_edge(clk_bfm);
+      wait for C_CLK_BFM_PERIOD / 2 - C_CLK_BFM_PERIOD / 4;
+      wait_on_bfm_sync_start(clk_bfm, SYNC_WITH_SETUP_AND_HOLD, C_CLK_BFM_PERIOD / 4, C_CLK_BFM_PERIOD, v_time_of_falling_edge, v_time_of_rising_edge);
+      wait until rising_edge(clk_bfm);
+      check_clock_period_margin(clk_bfm, SYNC_WITH_SETUP_AND_HOLD, v_time_of_falling_edge, v_time_of_rising_edge, C_CLK_BFM_PERIOD, 0 ns, ERROR);
+
+      -- The rest runs at times with resolution steps, so only log at whole ns (avoids the time stamp truncation TB_WARNING)
+      wait until rising_edge(clk_bfm);
+      log(ID_LOG_HDR, "Truncated period / 2: must not return on the falling edge");
+      disable_log_msg(ID_POS_ACK);
+      -- period / 2 = 2 steps = time_to_edge, so the calculated remaining wait is 0
+      wait until falling_edge(clk_bfm_odd);
+      v_time := now;
+      wait_until_given_time_before_rising_edge(clk_bfm_odd, 2 * C_STEP, 5 * C_STEP);
+      check_value(now = v_time + C_STEP, ERROR, "Checking that it waits one step when called on the falling edge");
+      wait until rising_edge(clk_bfm_odd);
+      wait for C_STEP;
+      wait_until_given_time_before_rising_edge(clk_bfm_odd, 2 * C_STEP, 5 * C_STEP);
+      check_value(clk_bfm_odd'last_event = C_STEP, ERROR, "Checking that it waits one step after the falling edge");
+
+      wait until rising_edge(clk_bfm);
+      log(ID_LOG_HDR, "time_to_edge too large: no negative wait");
+      increment_expected_alerts_and_stop_limit(TB_ERROR, 1, "time_to_edge is not less than half clk_period");
+      wait until rising_edge(clk_bfm_odd);
+      wait for C_STEP;
+      wait_until_given_time_before_rising_edge(clk_bfm_odd, 3 * C_STEP, 5 * C_STEP);
+      check_value(clk_bfm_odd'last_event = C_STEP, ERROR, "Checking that it waits one step after the falling edge");
+
+      wait until rising_edge(clk_bfm);
+      enable_log_msg(ID_POS_ACK);
+      clk_bfm_en <= false;
     end if;
 
     -----------------------------------------------------------------------------

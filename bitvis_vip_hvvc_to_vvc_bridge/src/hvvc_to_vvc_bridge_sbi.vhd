@@ -135,6 +135,10 @@ begin
 
           -- Loop through transfers
           for i in 0 to v_num_transfers - 1 loop
+            -- Enable the interpreter waiting log before sending the last command
+            if v_disabled_msg_id_int_wait and v_dut_if_field_pos_is_last and i = v_num_transfers - 1 then
+              shared_sbi_vvc_config(GC_INSTANCE_IDX).msg_id_panel(ID_CMD_INTERPRETER_WAIT) := ENABLED;
+            end if;
             sbi_write(SBI_VVCT, GC_INSTANCE_IDX, v_dut_address, v_data_slv(v_dut_data_width * (i + 1) - 1 downto v_dut_data_width * i),
                       "HVVC: Write data via SBI.", GC_SCOPE, hvvc_to_bridge.msg_id_panel);
             -- Enable the executor waiting log after receiving its last command
@@ -159,6 +163,10 @@ begin
             end if;
             v_cmd_idx                                                              := get_last_received_cmd_idx(SBI_VVCT, GC_INSTANCE_IDX, NA, GC_SCOPE);
             await_completion(SBI_VVCT, GC_INSTANCE_IDX, v_cmd_idx, GC_MAX_NUM_WORDS * GC_PHY_MAX_ACCESS_TIME, "HVVC: Wait for read to finish.", GC_SCOPE, hvvc_to_bridge.msg_id_panel);
+            -- Enable the interpreter waiting log before sending the last command
+            if v_disabled_msg_id_int_wait and v_dut_if_field_pos_is_last and i = v_num_transfers - 1 then
+              shared_sbi_vvc_config(GC_INSTANCE_IDX).msg_id_panel(ID_CMD_INTERPRETER_WAIT) := ENABLED;
+            end if;
             fetch_result(SBI_VVCT, GC_INSTANCE_IDX, v_cmd_idx, v_sbi_received_data, "HVVC: Fetching received data.", TB_ERROR, GC_SCOPE, hvvc_to_bridge.msg_id_panel);
             v_data_slv(v_dut_data_width * (i + 1) - 1 downto v_dut_data_width * i) := v_sbi_received_data(v_dut_data_width - 1 downto 0);
             v_dut_address                                                          := v_dut_address + v_dut_address_increment;
@@ -169,10 +177,6 @@ begin
 
       end case;
 
-      -- Enable the interpreter waiting log after receiving its last command
-      if v_disabled_msg_id_int_wait and v_dut_if_field_pos_is_last then
-        shared_sbi_vvc_config(GC_INSTANCE_IDX).msg_id_panel(ID_CMD_INTERPRETER_WAIT) := ENABLED;
-      end if;
       --UVVM: temporary fix for HVVC, remove 4 lines below in v3.0
       if v_dut_if_field_pos_is_last then
         shared_sbi_vvc_config(GC_INSTANCE_IDX).msg_id_panel(ID_CMD_INTERPRETER) := ENABLED when v_disabled_msg_id_int;

@@ -14,7 +14,7 @@ UVVM: ID_LOG_HDR                       140.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                     140.0 ns  TB seq.                        allowed_values = ("0000", "1111")
 UVVM: ID_SEQUENCER                     140.0 ns  TB seq.                        tracked_value = "0000"
-UVVM: ID_UVVM_ASSERTION                140.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0000. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION                140.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0000. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                     180.0 ns  TB seq.                        tracked_value = "1111"
 UVVM: 
 UVVM: 
@@ -39,7 +39,7 @@ UVVM: ==========================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_SEQUENCER                     320.0 ns  TB seq.                        allowed_values = ("LLLL", "HHHH")
-UVVM: ID_UVVM_ASSERTION                330.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was LLLL. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION                330.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was LLLL. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                     370.0 ns  TB seq.                        tracked_value = "LLLH", expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -63,8 +63,8 @@ UVVM:
 UVVM: ID_LOG_HDR                       470.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (std_logic_vector)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                     470.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
-UVVM: ID_UVVM_ASSERTION                480.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after -0 ns.
-UVVM: ID_UVVM_ASSERTION                490.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after : ns.
+UVVM: ID_UVVM_ASSERTION                480.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 0 ns.
+UVVM: ID_UVVM_ASSERTION                490.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 10 ns.
 UVVM: ID_UVVM_ASSERTION                500.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 20 ns.
 UVVM: ID_UVVM_ASSERTION                510.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 30 ns.
 UVVM: 
@@ -73,7 +73,7 @@ UVVM: ID_LOG_HDR                       600.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                     600.0 ns  TB seq.                        allowed_values = ("0000", "1111")
 UVVM: ID_SEQUENCER                     600.0 ns  TB seq.                        tracked_value = "0000"
-UVVM: ID_UVVM_ASSERTION                600.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0000. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION                600.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0000. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                     640.0 ns  TB seq.                        tracked_value = "1111"
 UVVM: 
 UVVM: 
@@ -98,7 +98,7 @@ UVVM: ==========================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_SEQUENCER                     780.0 ns  TB seq.                        allowed_values = ("0101", "1010")
-UVVM: ID_UVVM_ASSERTION                790.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0101. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION                790.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0101. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                     830.0 ns  TB seq.                        tracked_value = "0000", expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -122,8 +122,8 @@ UVVM:
 UVVM: ID_LOG_HDR                       930.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (unsigned)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                     930.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
-UVVM: ID_UVVM_ASSERTION                940.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after -0 ns.
-UVVM: ID_UVVM_ASSERTION                950.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after : ns.
+UVVM: ID_UVVM_ASSERTION                940.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 0 ns.
+UVVM: ID_UVVM_ASSERTION                950.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 10 ns.
 UVVM: ID_UVVM_ASSERTION                960.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 20 ns.
 UVVM: ID_UVVM_ASSERTION                970.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 30 ns.
 UVVM: 
@@ -132,7 +132,7 @@ UVVM: ID_LOG_HDR                      1060.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    1060.0 ns  TB seq.                        allowed_values = ("0000", "1111")
 UVVM: ID_SEQUENCER                    1060.0 ns  TB seq.                        tracked_value = "0000"
-UVVM: ID_UVVM_ASSERTION               1060.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0000. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               1060.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0000. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    1100.0 ns  TB seq.                        tracked_value = "1111"
 UVVM: 
 UVVM: 
@@ -157,7 +157,7 @@ UVVM: ==========================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_SEQUENCER                    1240.0 ns  TB seq.                        allowed_values = ("0101", "1010")
-UVVM: ID_UVVM_ASSERTION               1250.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0101. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               1250.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0101. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    1290.0 ns  TB seq.                        tracked_value = "0000", expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -181,8 +181,8 @@ UVVM:
 UVVM: ID_LOG_HDR                      1390.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (signed)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    1390.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
-UVVM: ID_UVVM_ASSERTION               1400.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after -0 ns.
-UVVM: ID_UVVM_ASSERTION               1410.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after : ns.
+UVVM: ID_UVVM_ASSERTION               1400.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 0 ns.
+UVVM: ID_UVVM_ASSERTION               1410.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 10 ns.
 UVVM: ID_UVVM_ASSERTION               1420.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 20 ns.
 UVVM: ID_UVVM_ASSERTION               1430.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 30 ns.
 UVVM: 
@@ -191,7 +191,7 @@ UVVM: ID_LOG_HDR                      1520.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    1520.0 ns  TB seq.                        allowed_values = (0, 1)
 UVVM: ID_SEQUENCER                    1520.0 ns  TB seq.                        tracked_value = 0
-UVVM: ID_UVVM_ASSERTION               1520.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               1520.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    1560.0 ns  TB seq.                        tracked_value = 1
 UVVM: 
 UVVM: 
@@ -216,7 +216,7 @@ UVVM: ==========================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_SEQUENCER                    1700.0 ns  TB seq.                        allowed_values = (-2147483647, 2147483647)
-UVVM: ID_UVVM_ASSERTION               1710.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was -2147483647. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               1710.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was -2147483647. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    1750.0 ns  TB seq.                        tracked_value = -2147483646, expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -240,8 +240,8 @@ UVVM:
 UVVM: ID_LOG_HDR                      1850.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (integer)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    1850.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
-UVVM: ID_UVVM_ASSERTION               1860.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after -0 ns.
-UVVM: ID_UVVM_ASSERTION               1870.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after : ns.
+UVVM: ID_UVVM_ASSERTION               1860.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after 0 ns.
+UVVM: ID_UVVM_ASSERTION               1870.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after 10 ns.
 UVVM: ID_UVVM_ASSERTION               1880.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after 20 ns.
 UVVM: ID_UVVM_ASSERTION               1890.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after 30 ns.
 UVVM: 
@@ -250,7 +250,7 @@ UVVM: ID_LOG_HDR                      1980.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    1980.0 ns  TB seq.                        allowed_values = (0.0, 1.0)
 UVVM: ID_SEQUENCER                    1980.0 ns  TB seq.                        tracked_value = 0.0
-UVVM: ID_UVVM_ASSERTION               1980.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0.0. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               1980.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0.0. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    2020.0 ns  TB seq.                        tracked_value = 1.0
 UVVM: 
 UVVM: 
@@ -276,7 +276,7 @@ UVVM:
 UVVM: 
 UVVM: ID_SEQUENCER                    2160.0 ns  TB seq.                        allowed_values = (-1.7976931348623157e307, 1.7976931348623157e307)
 UVVM: ID_UVVM_ASSERTION               2170.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was -1.7976931348623158e307. Condition occurred
-UVVM:                                                                           after -0 ns.
+UVVM:                                                                           after 0 ns.
 UVVM: ID_SEQUENCER                    2210.0 ns  TB seq.                        tracked_value = -1.7976931348623157e306, expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -302,8 +302,8 @@ UVVM:
 UVVM: ID_LOG_HDR                      2310.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (real)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    2310.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
-UVVM: ID_UVVM_ASSERTION               2320.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0.0. Condition occurred after -0 ns.
-UVVM: ID_UVVM_ASSERTION               2330.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0.0. Condition occurred after : ns.
+UVVM: ID_UVVM_ASSERTION               2320.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0.0. Condition occurred after 0 ns.
+UVVM: ID_UVVM_ASSERTION               2330.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0.0. Condition occurred after 10 ns.
 UVVM: ID_UVVM_ASSERTION               2340.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0.0. Condition occurred after 20 ns.
 UVVM: ID_UVVM_ASSERTION               2350.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0.0. Condition occurred after 30 ns.
 UVVM: 
@@ -312,7 +312,7 @@ UVVM: ID_LOG_HDR                      2440.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    2440.0 ns  TB seq.                        allowed_values = (0 ns, 1 ns)
 UVVM: ID_SEQUENCER                    2440.0 ns  TB seq.                        tracked_value = 0 ns
-UVVM: ID_UVVM_ASSERTION               2440.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was -0 ns. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               2440.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0 ns. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    2480.0 ns  TB seq.                        tracked_value = 1 ns
 UVVM: 
 UVVM: 
@@ -323,7 +323,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #21  ***
 UVVM:          2520 ns   TB seq.(uvvm)
-UVVM:                    assert_one_of() => Failed, tracked_value (2 ns) was not one of '-0 ns'/'1 ns'. Occurred after 80 ns.
+UVVM:                    assert_one_of() => Failed, tracked_value (2 ns) was not one of '0 ns'/'1 ns'. Occurred after 80 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -332,13 +332,12 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #22  ***
 UVVM:          2570 ns   TB seq.(uvvm)
-UVVM:                    assert_one_of() => Failed, tracked_value (-2 ns) was not one of '-0 ns'/'1 ns'. Occurred after 130 ns.
+UVVM:                    assert_one_of() => Failed, tracked_value (-2 ns) was not one of '0 ns'/'1 ns'. Occurred after 130 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_SEQUENCER                    2620.0 ns  TB seq.                        allowed_values = (-2147483647 ns, 2147483647 ns)
-UVVM: ID_UVVM_ASSERTION               2630.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was -2147483647 ns. Condition occurred after -0
-UVVM:                                                                           ns.
+UVVM: ID_UVVM_ASSERTION               2630.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was -2147483647 ns. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    2670.0 ns  TB seq.                        tracked_value = -2147483646 ns, expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -362,17 +361,17 @@ UVVM:
 UVVM: ID_LOG_HDR                      2770.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (time)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    2770.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
-UVVM: ID_UVVM_ASSERTION               2780.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was -0 ns. Condition occurred after -0 ns.
-UVVM: ID_UVVM_ASSERTION               2790.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was -0 ns. Condition occurred after : ns.
-UVVM: ID_UVVM_ASSERTION               2800.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was -0 ns. Condition occurred after 20 ns.
-UVVM: ID_UVVM_ASSERTION               2810.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was -0 ns. Condition occurred after 30 ns.
+UVVM: ID_UVVM_ASSERTION               2780.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0 ns. Condition occurred after 0 ns.
+UVVM: ID_UVVM_ASSERTION               2790.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0 ns. Condition occurred after 10 ns.
+UVVM: ID_UVVM_ASSERTION               2800.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0 ns. Condition occurred after 20 ns.
+UVVM: ID_UVVM_ASSERTION               2810.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0 ns. Condition occurred after 30 ns.
 UVVM: 
 UVVM: 
 UVVM: ID_LOG_HDR                      2900.0 ns  TB seq.                        Testing Normal Operation (std_logic)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    2900.0 ns  TB seq.                        allowed_values = ('0', '1')
 UVVM: ID_SEQUENCER                    2900.0 ns  TB seq.                        tracked_value = '0'
-UVVM: ID_UVVM_ASSERTION               2900.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               2900.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    2940.0 ns  TB seq.                        tracked_value = '1'
 UVVM: 
 UVVM: 
@@ -433,7 +432,7 @@ UVVM: ==========================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_SEQUENCER                    3280.0 ns  TB seq.                        allowed_values = ('0', 'L')
-UVVM: ID_UVVM_ASSERTION               3290.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               3290.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    3330.0 ns  TB seq.                        tracked_value = 'U', expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -493,8 +492,8 @@ UVVM:
 UVVM: ID_LOG_HDR                      3630.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (std_logic)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    3630.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
-UVVM: ID_UVVM_ASSERTION               3640.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after -0 ns.
-UVVM: ID_UVVM_ASSERTION               3650.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after : ns.
+UVVM: ID_UVVM_ASSERTION               3640.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after 0 ns.
+UVVM: ID_UVVM_ASSERTION               3650.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after 10 ns.
 UVVM: ID_UVVM_ASSERTION               3660.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after 20 ns.
 UVVM: ID_UVVM_ASSERTION               3670.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after 30 ns.
 UVVM: 
@@ -506,7 +505,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #37  ***
 UVVM:          3720 ns   TB seq.(uvvm)
-UVVM:                    assert_one_of() => Failed, tracked_value (X) was not one of '0'/'1'. Occurred after -0 ns.
+UVVM:                    assert_one_of() => Failed, tracked_value (X) was not one of '0'/'1'. Occurred after 0 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -515,7 +514,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #38  ***
 UVVM:          3780 ns   TB seq.(uvvm)
-UVVM:                    assert_one_of() => Failed, tracked_value (X) was not one of '0'/'1'. Occurred after -0 ns.
+UVVM:                    assert_one_of() => Failed, tracked_value (X) was not one of '0'/'1'. Occurred after 0 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -531,7 +530,7 @@ UVVM: ID_LOG_HDR                      3988.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    3988.0 ns  TB seq.                        allowed_values = ("0000", "1111")
 UVVM: ID_SEQUENCER                    3988.0 ns  TB seq.                        tracked_value = "0000"
-UVVM: ID_UVVM_ASSERTION               3988.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0000. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               3988.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0000. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    4016.0 ns  TB seq.                        tracked_value = "1111"
 UVVM: 
 UVVM: 
@@ -556,7 +555,7 @@ UVVM: ==========================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_SEQUENCER                    4124.0 ns  TB seq.                        allowed_values = ("LLLL", "HHHH")
-UVVM: ID_UVVM_ASSERTION               4131.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was LLLL. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               4131.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was LLLL. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    4163.0 ns  TB seq.                        tracked_value = "LLLH", expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -580,7 +579,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      4240.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (std_logic_vector non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    4240.0 ns  TB seq.                        Expecting a positive acknowledge on each legal signal change
-UVVM: ID_UVVM_ASSERTION               4246.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1111. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               4246.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1111. Condition occurred after 0 ns.
 UVVM: ID_UVVM_ASSERTION               4253.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 7 ns.
 UVVM: ID_UVVM_ASSERTION               4262.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1111. Condition occurred after 16 ns.
 UVVM: ID_UVVM_ASSERTION               4271.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 25 ns.
@@ -590,7 +589,7 @@ UVVM: ID_LOG_HDR                      4329.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    4329.0 ns  TB seq.                        allowed_values = ("0000", "1111")
 UVVM: ID_SEQUENCER                    4329.0 ns  TB seq.                        tracked_value = "0000"
-UVVM: ID_UVVM_ASSERTION               4329.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0000. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               4329.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0000. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    4365.0 ns  TB seq.                        tracked_value = "1111"
 UVVM: 
 UVVM: 
@@ -615,7 +614,7 @@ UVVM: ==========================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_SEQUENCER                    4479.0 ns  TB seq.                        allowed_values = ("0101", "1010")
-UVVM: ID_UVVM_ASSERTION               4485.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0101. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               4485.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0101. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    4509.0 ns  TB seq.                        tracked_value = "0000", expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -639,7 +638,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      4576.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (unsigned non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    4576.0 ns  TB seq.                        Expecting a positive acknowledge on each legal signal change
-UVVM: ID_UVVM_ASSERTION               4585.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1111. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               4585.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1111. Condition occurred after 0 ns.
 UVVM: ID_UVVM_ASSERTION               4592.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 7 ns.
 UVVM: ID_UVVM_ASSERTION               4598.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1111. Condition occurred after 13 ns.
 UVVM: ID_UVVM_ASSERTION               4604.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 19 ns.
@@ -649,7 +648,7 @@ UVVM: ID_LOG_HDR                      4681.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    4681.0 ns  TB seq.                        allowed_values = ("0000", "1111")
 UVVM: ID_SEQUENCER                    4681.0 ns  TB seq.                        tracked_value = "0000"
-UVVM: ID_UVVM_ASSERTION               4681.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0000. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               4681.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0000. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    4705.0 ns  TB seq.                        tracked_value = "1111"
 UVVM: 
 UVVM: 
@@ -674,7 +673,7 @@ UVVM: ==========================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_SEQUENCER                    4797.0 ns  TB seq.                        allowed_values = ("0101", "1010")
-UVVM: ID_UVVM_ASSERTION               4803.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0101. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               4803.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0101. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    4835.0 ns  TB seq.                        tracked_value = "0000", expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -698,7 +697,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      4901.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (signed non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    4901.0 ns  TB seq.                        Expecting a positive acknowledge on each legal signal change
-UVVM: ID_UVVM_ASSERTION               4907.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1111. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               4907.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1111. Condition occurred after 0 ns.
 UVVM: ID_UVVM_ASSERTION               4915.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 8 ns.
 UVVM: ID_UVVM_ASSERTION               4923.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1111. Condition occurred after 16 ns.
 UVVM: ID_UVVM_ASSERTION               4929.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0000. Condition occurred after 22 ns.
@@ -708,7 +707,7 @@ UVVM: ID_LOG_HDR                      5009.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    5009.0 ns  TB seq.                        allowed_values = (0, 1)
 UVVM: ID_SEQUENCER                    5009.0 ns  TB seq.                        tracked_value = 0
-UVVM: ID_UVVM_ASSERTION               5009.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               5009.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    5041.0 ns  TB seq.                        tracked_value = 1
 UVVM: 
 UVVM: 
@@ -733,7 +732,7 @@ UVVM: ==========================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_SEQUENCER                    5151.0 ns  TB seq.                        allowed_values = (-2147483647, 2147483647)
-UVVM: ID_UVVM_ASSERTION               5160.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was -2147483647. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               5160.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was -2147483647. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    5192.0 ns  TB seq.                        tracked_value = -2147483646, expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -757,7 +756,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      5265.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (integer non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    5265.0 ns  TB seq.                        Expecting a positive acknowledge on each legal signal change
-UVVM: ID_UVVM_ASSERTION               5271.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               5271.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1. Condition occurred after 0 ns.
 UVVM: ID_UVVM_ASSERTION               5279.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after 8 ns.
 UVVM: ID_UVVM_ASSERTION               5287.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1. Condition occurred after 16 ns.
 UVVM: ID_UVVM_ASSERTION               5293.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after 22 ns.
@@ -767,7 +766,7 @@ UVVM: ID_LOG_HDR                      5373.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    5373.0 ns  TB seq.                        allowed_values = (0.0, 1.0)
 UVVM: ID_SEQUENCER                    5373.0 ns  TB seq.                        tracked_value = 0.0
-UVVM: ID_UVVM_ASSERTION               5373.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0.0. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               5373.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0.0. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    5397.0 ns  TB seq.                        tracked_value = 1.0
 UVVM: 
 UVVM: 
@@ -793,7 +792,7 @@ UVVM:
 UVVM: 
 UVVM: ID_SEQUENCER                    5509.0 ns  TB seq.                        allowed_values = (-1.7976931348623157e307, 1.7976931348623157e307)
 UVVM: ID_UVVM_ASSERTION               5515.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was -1.7976931348623158e307. Condition occurred
-UVVM:                                                                           after -0 ns.
+UVVM:                                                                           after 0 ns.
 UVVM: ID_SEQUENCER                    5539.0 ns  TB seq.                        tracked_value = -1.7976931348623157e306, expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -819,7 +818,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      5607.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (real non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    5607.0 ns  TB seq.                        Expecting a positive acknowledge on each legal signal change
-UVVM: ID_UVVM_ASSERTION               5615.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1.0. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               5615.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1.0. Condition occurred after 0 ns.
 UVVM: ID_UVVM_ASSERTION               5621.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0.0. Condition occurred after 6 ns.
 UVVM: ID_UVVM_ASSERTION               5629.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1.0. Condition occurred after 14 ns.
 UVVM: ID_UVVM_ASSERTION               5635.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0.0. Condition occurred after 20 ns.
@@ -829,7 +828,7 @@ UVVM: ID_LOG_HDR                      5695.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    5695.0 ns  TB seq.                        allowed_values = (0 ns, 1 ns)
 UVVM: ID_SEQUENCER                    5695.0 ns  TB seq.                        tracked_value = 0 ns
-UVVM: ID_UVVM_ASSERTION               5695.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was -0 ns. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               5695.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0 ns. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    5723.0 ns  TB seq.                        tracked_value = 1 ns
 UVVM: 
 UVVM: 
@@ -840,7 +839,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #59  ***
 UVVM:          5759 ns   TB seq.(uvvm)
-UVVM:                    assert_one_of() => Failed, tracked_value (2 ns) was not one of '-0 ns'/'1 ns'. Occurred after 64 ns.
+UVVM:                    assert_one_of() => Failed, tracked_value (2 ns) was not one of '0 ns'/'1 ns'. Occurred after 64 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -849,13 +848,12 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #60  ***
 UVVM:          5792 ns   TB seq.(uvvm)
-UVVM:                    assert_one_of() => Failed, tracked_value (-2 ns) was not one of '-0 ns'/'1 ns'. Occurred after 97 ns.
+UVVM:                    assert_one_of() => Failed, tracked_value (-2 ns) was not one of '0 ns'/'1 ns'. Occurred after 97 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_SEQUENCER                    5830.0 ns  TB seq.                        allowed_values = (-2147483647 ns, 2147483647 ns)
-UVVM: ID_UVVM_ASSERTION               5838.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was -2147483647 ns. Condition occurred after -0
-UVVM:                                                                           ns.
+UVVM: ID_UVVM_ASSERTION               5838.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was -2147483647 ns. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    5870.0 ns  TB seq.                        tracked_value = -2147483646 ns, expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -879,17 +877,17 @@ UVVM:
 UVVM: ID_LOG_HDR                      5953.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (time non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    5953.0 ns  TB seq.                        Expecting a positive acknowledge on each legal signal change
-UVVM: ID_UVVM_ASSERTION               5962.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1 ns. Condition occurred after -0 ns.
-UVVM: ID_UVVM_ASSERTION               5970.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was -0 ns. Condition occurred after 8 ns.
+UVVM: ID_UVVM_ASSERTION               5962.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1 ns. Condition occurred after 0 ns.
+UVVM: ID_UVVM_ASSERTION               5970.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0 ns. Condition occurred after 8 ns.
 UVVM: ID_UVVM_ASSERTION               5977.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1 ns. Condition occurred after 15 ns.
-UVVM: ID_UVVM_ASSERTION               5984.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was -0 ns. Condition occurred after 22 ns.
+UVVM: ID_UVVM_ASSERTION               5984.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0 ns. Condition occurred after 22 ns.
 UVVM: 
 UVVM: 
 UVVM: ID_LOG_HDR                      6057.0 ns  TB seq.                        Testing Normal Operation (std_logic non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    6057.0 ns  TB seq.                        allowed_values = ('0', '1')
 UVVM: ID_SEQUENCER                    6057.0 ns  TB seq.                        tracked_value = '0'
-UVVM: ID_UVVM_ASSERTION               6057.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               6057.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    6089.0 ns  TB seq.                        tracked_value = '1'
 UVVM: 
 UVVM: 
@@ -950,7 +948,7 @@ UVVM: ==========================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_SEQUENCER                    6375.0 ns  TB seq.                        allowed_values = ('0', 'L')
-UVVM: ID_UVVM_ASSERTION               6382.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               6382.0 ns  TB seq.(uvvm)                  assert_one_of() => OK (first), tracked_value was 0. Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    6414.0 ns  TB seq.                        tracked_value = 'U', expecting alert
 UVVM: 
 UVVM: =========================================================================================================================================================================
@@ -1010,7 +1008,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      6714.0 ns  TB seq.                        Testing pos_ack_kind: EVERY (std_logic non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    6714.0 ns  TB seq.                        Expecting a positive acknowledge on each legal signal change
-UVVM: ID_UVVM_ASSERTION               6721.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1. Condition occurred after -0 ns.
+UVVM: ID_UVVM_ASSERTION               6721.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1. Condition occurred after 0 ns.
 UVVM: ID_UVVM_ASSERTION               6727.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after 6 ns.
 UVVM: ID_UVVM_ASSERTION               6733.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 1. Condition occurred after 12 ns.
 UVVM: ID_UVVM_ASSERTION               6742.0 ns  TB seq.(uvvm)                  assert_one_of() => OK, tracked_value was 0. Condition occurred after 21 ns.
@@ -1023,7 +1021,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #75  ***
 UVVM:          6773 ns   TB seq.(uvvm)
-UVVM:                    assert_one_of() => Failed, tracked_value (X) was not one of '0'/'1'. Occurred after -0 ns.
+UVVM:                    assert_one_of() => Failed, tracked_value (X) was not one of '0'/'1'. Occurred after 0 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 

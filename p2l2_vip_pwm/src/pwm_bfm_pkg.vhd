@@ -994,8 +994,7 @@ package body pwm_bfm_pkg is
     constant C_VALUE     : std_ulogic := pwm_idle_value(config);
   begin
     pwm <= C_VALUE;
-    log(config.id_for_bfm, C_PROC_NAME & "=> line at '" & to_string(C_VALUE) & "' (" & to_upper(to_string(config.idle_level)) & ")." &
-        add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_NAME & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure;
 
   procedure pwm_drive_period(
@@ -1021,9 +1020,9 @@ package body pwm_bfm_pkg is
     drive_period_core(period, active_time, pwm, config, seed1, seed2, abort, v_aborted);
     aborted := v_aborted;
     if v_aborted then
-      log(config.id_for_bfm, C_PROC_NAME & " aborted." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(ID_TERMINATE_CMD, C_PROC_NAME & "=> terminated." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
-      log(config.id_for_bfm, C_PROC_NAME & " completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_NAME & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure;
 
@@ -1049,8 +1048,7 @@ package body pwm_bfm_pkg is
       drive_period_core(period, active_time, pwm, config, v_seed1, v_seed2);
     end loop;
     pwm <= pwm_idle_value(config);
-    log(config.id_for_bfm, C_PROC_NAME & " completed (" & to_upper(to_string(config.polarity)) & ", " & to_upper(to_string(config.alignment)) & ")." &
-        add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_NAME & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure;
 
   ---------------------------------------------------------------------------------
@@ -1128,7 +1126,7 @@ package body pwm_bfm_pkg is
       result := v_result;
       alert(config.constant_level_severity, C_PROC_NAME & "=> Constant level '" & to_string(pwm) & "': no edge within " &
             to_string(v_timeout, ns) & "." & add_msg_delimiter(msg), scope);
-      log(config.id_for_bfm, C_PROC_NAME & "=> constant level '" & to_string(pwm) & "' (no edge within " &
+      log(config.id_for_bfm, C_PROC_NAME & "=> completed, measured constant level '" & to_string(pwm) & "' (no edge within " &
           to_string(v_timeout, ns) & "), duty cycle " & to_string(v_result.duty_cycle, C_PWM_DECIMAL_DIGITS) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
       return;
     end if;
@@ -1167,10 +1165,10 @@ package body pwm_bfm_pkg is
     result               := v_result;
     -- Equal periods in the short form, as to_string() of the VVC result
     if v_result.min_period = v_result.max_period and v_result.min_active_time = v_result.max_active_time then
-      log(config.id_for_bfm, C_PROC_NAME & "=> T " & to_string(v_result.period, ns) & ", t_on " & to_string(v_result.active_time, ns) &
-          ", duty cycle " & to_string(v_result.duty_cycle, C_PWM_DECIMAL_DIGITS) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_NAME & "=> completed, measured T " & to_string(v_result.period, ns) & ", t_on " &
+          to_string(v_result.active_time, ns) & ", duty cycle " & to_string(v_result.duty_cycle, C_PWM_DECIMAL_DIGITS) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
-      log(config.id_for_bfm, C_PROC_NAME & "=> mean (min..max): T " & to_string(v_result.period, ns) & " (" &
+      log(config.id_for_bfm, C_PROC_NAME & "=> completed, measured mean (min..max): T " & to_string(v_result.period, ns) & " (" &
           to_string(v_result.min_period, ns) & ".." & to_string(v_result.max_period, ns) & "), t_on " & to_string(v_result.active_time, ns) &
           " (" & to_string(v_result.min_active_time, ns) & ".." & to_string(v_result.max_active_time, ns) & "), duty cycle " &
           to_string(v_result.duty_cycle, C_PWM_DECIMAL_DIGITS) & " (" & to_string(v_result.min_duty_cycle, C_PWM_DECIMAL_DIGITS) & ".." & to_string(v_result.max_duty_cycle, C_PWM_DECIMAL_DIGITS) &

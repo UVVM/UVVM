@@ -35,7 +35,7 @@ package alert_hierarchy_pkg is
   -- Only the first call has an effect.
   procedure initialize_hierarchy(
     constant base_scope : string           := C_BASE_HIERARCHY_LEVEL;
-    constant stop_limit : t_alert_counters := (others => 0)
+    constant stop_limit : t_alert_counters := C_DEFAULT_STOP_LIMIT
   );
 
   procedure add_to_alert_hierarchy(
@@ -54,6 +54,19 @@ package alert_hierarchy_pkg is
   impure function get_hierarchical_alert_top_level_stop_limit(
     constant alert_level : t_alert_level
   ) return natural;
+
+  -- For internal use only: This function is called from get_alert_counter()
+  impure function get_hierarchical_alert_top_level_counter(
+    constant alert_level : t_alert_level;
+    constant attention   : t_attention
+  ) return natural;
+
+  -- For internal use only: This procedure is called from increment_alert_counter()
+  procedure increment_hierarchical_alert_top_level_counter(
+    constant alert_level : t_alert_level;
+    constant attention   : t_attention;
+    constant amount      : natural
+  );
 
   -- For internal use only: This procedure is called from alert()
   procedure hierarchical_alert(
@@ -102,10 +115,10 @@ package body alert_hierarchy_pkg is
 
   procedure initialize_hierarchy(
     constant base_scope : string           := C_BASE_HIERARCHY_LEVEL;
-    constant stop_limit : t_alert_counters := (others => 0)
+    constant stop_limit : t_alert_counters := C_DEFAULT_STOP_LIMIT
   ) is
   begin
-    priv_global_hierarchy_tree.initialize_hierarchy(justify(base_scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH), stop_limit);
+    priv_global_hierarchy_tree.initialize_hierarchy(justify(base_scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE), stop_limit);
   end procedure;
 
   procedure add_to_alert_hierarchy(
@@ -113,8 +126,8 @@ package body alert_hierarchy_pkg is
     constant parent_scope : string           := C_BASE_HIERARCHY_LEVEL;
     constant stop_limit   : t_alert_counters := (others => 0)
   ) is
-    variable v_scope          : string(1 to C_HIERARCHY_NODE_NAME_LENGTH) := justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH);
-    variable v_parent_scope   : string(1 to C_HIERARCHY_NODE_NAME_LENGTH) := justify(parent_scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH);
+    variable v_scope          : string(1 to C_HIERARCHY_NODE_NAME_LENGTH) := justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE);
+    variable v_parent_scope   : string(1 to C_HIERARCHY_NODE_NAME_LENGTH) := justify(parent_scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE);
     variable v_hierarchy_node : t_hierarchy_node(name(1 to C_HIERARCHY_NODE_NAME_LENGTH));
     variable v_found          : boolean                                   := false;
   begin
@@ -130,9 +143,17 @@ package body alert_hierarchy_pkg is
       -- way should not be possible. I.e., a child registration should not be able
       -- to override a parent registration later. That means that parents can't be
       -- changed back to base level once another parent_scope has been chosen.
-      if v_parent_scope /= justify(C_BASE_HIERARCHY_LEVEL, LEFT, C_HIERARCHY_NODE_NAME_LENGTH) then
+      if v_parent_scope /= justify(C_BASE_HIERARCHY_LEVEL, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE) then
         -- Verify that new parent is in tree. If not, the old parent will be kept.
         priv_global_hierarchy_tree.change_parent(v_scope, v_parent_scope);
+      end if;
+
+      -- A stop limit other than the default replaces the stop limits of the scope, so that the parent can set them
+      -- when it registers the child again. The default can't be told from no stop limit given, and keeps them.
+      if stop_limit /= t_alert_counters'(others => 0) then
+        for alert_level in stop_limit'range loop
+          priv_global_hierarchy_tree.set_stop_limit(v_scope, alert_level, stop_limit(alert_level));
+        end loop;
       end if;
 
     else
@@ -160,6 +181,25 @@ package body alert_hierarchy_pkg is
     return priv_global_hierarchy_tree.get_top_level_stop_limit(alert_level);
   end function;
 
+  impure function get_hierarchical_alert_top_level_counter(
+    constant alert_level : t_alert_level;
+    constant attention   : t_attention
+  ) return natural is
+  begin
+    initialize_hierarchy;
+    return priv_global_hierarchy_tree.get_top_level_alert_counter(alert_level, attention);
+  end function;
+
+  procedure increment_hierarchical_alert_top_level_counter(
+    constant alert_level : t_alert_level;
+    constant attention   : t_attention;
+    constant amount      : natural
+  ) is
+  begin
+    initialize_hierarchy;
+    priv_global_hierarchy_tree.increment_top_level_alert_counter(alert_level, attention, amount);
+  end procedure;
+
   procedure hierarchical_alert(
     constant alert_level : t_alert_level;
     constant msg         : string;
@@ -168,7 +208,7 @@ package body alert_hierarchy_pkg is
   ) is
   begin
     initialize_hierarchy;
-    priv_global_hierarchy_tree.alert(justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH), alert_level, attention, msg);
+    priv_global_hierarchy_tree.alert(justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE), alert_level, attention, msg);
   end procedure;
 
   procedure increment_expected_alerts(
@@ -177,8 +217,12 @@ package body alert_hierarchy_pkg is
     constant amount      : natural := 1
   ) is
   begin
-    initialize_hierarchy;
-    priv_global_hierarchy_tree.increment_expected_alerts(justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH), alert_level, amount);
+    if alert_level = NO_ALERT then
+      hierarchical_alert(TB_WARNING, "increment_expected_alerts not allowed for alert_level NO_ALERT.", scope, REGARD);
+      return;
+    end if;
+    add_to_alert_hierarchy(scope); -- Registers the scope if it isn't in the hierarchy yet, as alert() does
+    priv_global_hierarchy_tree.increment_expected_alerts(justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE), alert_level, amount);
   end procedure;
 
   procedure set_expected_alerts(
@@ -187,8 +231,12 @@ package body alert_hierarchy_pkg is
     constant expected_alerts : natural
   ) is
   begin
-    initialize_hierarchy;
-    priv_global_hierarchy_tree.set_expected_alerts(justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH), alert_level, expected_alerts);
+    if alert_level = NO_ALERT then
+      hierarchical_alert(TB_WARNING, "set_expected_alerts not allowed for alert_level NO_ALERT.", scope, REGARD);
+      return;
+    end if;
+    add_to_alert_hierarchy(scope); -- Registers the scope if it isn't in the hierarchy yet, as alert() does
+    priv_global_hierarchy_tree.set_expected_alerts(justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE), alert_level, expected_alerts);
   end procedure;
 
   procedure increment_stop_limit(
@@ -197,8 +245,12 @@ package body alert_hierarchy_pkg is
     constant amount      : natural := 1
   ) is
   begin
-    initialize_hierarchy;
-    priv_global_hierarchy_tree.increment_stop_limit(justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH), alert_level, amount);
+    if alert_level = NO_ALERT then
+      hierarchical_alert(TB_WARNING, "increment_stop_limit not allowed for alert_level NO_ALERT (stop limit always 0).", scope, REGARD);
+      return;
+    end if;
+    add_to_alert_hierarchy(scope); -- Registers the scope if it isn't in the hierarchy yet, as alert() does
+    priv_global_hierarchy_tree.increment_stop_limit(justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE), alert_level, amount);
   end procedure;
 
   procedure set_stop_limit(
@@ -207,8 +259,12 @@ package body alert_hierarchy_pkg is
     constant stop_limit  : natural
   ) is
   begin
-    initialize_hierarchy;
-    priv_global_hierarchy_tree.set_stop_limit(justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH), alert_level, stop_limit);
+    if alert_level = NO_ALERT then
+      hierarchical_alert(TB_WARNING, "set_stop_limit not allowed for alert_level NO_ALERT (stop limit always 0).", scope, REGARD);
+      return;
+    end if;
+    add_to_alert_hierarchy(scope); -- Registers the scope if it isn't in the hierarchy yet, as alert() does
+    priv_global_hierarchy_tree.set_stop_limit(justify(scope, LEFT, C_HIERARCHY_NODE_NAME_LENGTH, KEEP_LEADING_SPACE, ALLOW_TRUNCATE), alert_level, stop_limit);
   end procedure;
 
   procedure print_hierarchical_log(

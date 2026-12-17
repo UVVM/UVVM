@@ -279,21 +279,32 @@ package body axilite_channel_handler_pkg is
     variable v_await_bvalid         : boolean := true;
     variable v_time_of_rising_edge  : time    := C_UNDEFINED_TIME; -- time stamp for clk period checking
     variable v_time_of_falling_edge : time    := C_UNDEFINED_TIME; -- time stamp for clk period checking
+    variable v_ready_delay          : natural := 0; -- remaining cycles to hold BREADY low after BVALID
+    variable v_wait_cycles          : natural := 0; -- cycles waited for BVALID
+    variable v_first_cycle          : boolean := true;
   begin
 
-    for cycle in 0 to config.max_wait_cycles loop
+    get_axilite_ready_delay(config.num_b_pipe_stages, config.num_b_max_random_pipe_stages, "num_b_pipe_stages", C_PROC_CALL, msg, scope, v_ready_delay);
+
+    -- max_wait_cycles only limits the wait for BVALID, not the cycles that BREADY is held low after it
+    while v_wait_cycles <= config.max_wait_cycles loop
       -- Wait according to config.bfm_sync setup
       wait_on_bfm_sync_start(clk, config.bfm_sync, config.setup_time, config.clock_period, v_time_of_falling_edge, v_time_of_rising_edge);
       -- Assigning the write response channel ready signal
-      if cycle = config.num_b_pipe_stages then
+      if v_ready_delay = 0 then
         bready <= '1';
       end if;
       wait until rising_edge(clk);
-      if cycle = 0 then -- Only check once
+      if v_first_cycle then -- Only check once
         check_clock_period_margin(clk, config.bfm_sync, v_time_of_falling_edge, v_time_of_rising_edge, config.clock_period, config.clock_period_margin, config.clock_margin_severity);
+        v_first_cycle := false;
       end if;
       -- Checking if the write response channel access is done
-      if bvalid = '1' and cycle >= config.num_b_pipe_stages then
+      if bvalid /= '1' then
+        v_wait_cycles := v_wait_cycles + 1;
+      elsif v_ready_delay > 0 then
+        v_ready_delay := v_ready_delay - 1;
+      else
         -- Checking BRESP value
         check_value(bresp, xresp_to_slv(config.expected_response), config.expected_response_severity, ": BRESP detected", scope, BIN, KEEP_LEADING_0, ID_NEVER, msg_id_panel, C_PROC_CALL);
         -- Wait according to config.bfm_sync setup
@@ -384,6 +395,9 @@ package body axilite_channel_handler_pkg is
     variable v_await_rvalid         : boolean := true;
     variable v_time_of_rising_edge  : time    := C_UNDEFINED_TIME; -- time stamp for clk period checking
     variable v_time_of_falling_edge : time    := C_UNDEFINED_TIME; -- time stamp for clk period checking
+    variable v_ready_delay          : natural := 0; -- remaining cycles to hold RREADY low after RVALID
+    variable v_wait_cycles          : natural := 0; -- cycles waited for RVALID
+    variable v_first_cycle          : boolean := true;
   begin
 
     if ext_proc_call = "" then
@@ -394,20 +408,28 @@ package body axilite_channel_handler_pkg is
       write(v_proc_call, ext_proc_call & " while executing " & C_LOCAL_PROC_NAME);
     end if;
 
-    for cycle in 0 to config.max_wait_cycles loop
+    get_axilite_ready_delay(config.num_r_pipe_stages, config.num_r_max_random_pipe_stages, "num_r_pipe_stages", v_proc_call.all, msg, scope, v_ready_delay);
+
+    -- max_wait_cycles only limits the wait for RVALID, not the cycles that RREADY is held low after it
+    while v_wait_cycles <= config.max_wait_cycles loop
       -- Wait according to config.bfm_sync setup
       wait_on_bfm_sync_start(clk, config.bfm_sync, config.setup_time, config.clock_period, v_time_of_falling_edge, v_time_of_rising_edge);
       -- Assigning the read data channel ready signal
-      if cycle = config.num_r_pipe_stages then
+      if v_ready_delay = 0 then
         rready <= '1';
       end if;
       wait until rising_edge(clk);
       -- Checking clock behavior
-      if cycle = 0 then -- Only check once
+      if v_first_cycle then -- Only check once
         check_clock_period_margin(clk, config.bfm_sync, v_time_of_falling_edge, v_time_of_rising_edge, config.clock_period, config.clock_period_margin, config.clock_margin_severity);
+        v_first_cycle := false;
       end if;
       -- Checking if the read data channel access is done
-      if rvalid = '1' and cycle >= config.num_r_pipe_stages then
+      if rvalid /= '1' then
+        v_wait_cycles := v_wait_cycles + 1;
+      elsif v_ready_delay > 0 then
+        v_ready_delay := v_ready_delay - 1;
+      else
         v_await_rvalid := false;
         -- Storing RDATA
         v_rdata_value  := rdata;
@@ -429,7 +451,7 @@ package body axilite_channel_handler_pkg is
     rdata_value := v_rdata_value;
 
     if ext_proc_call = "" then
-      log(config.id_for_bfm, v_proc_call.all & "=> " & to_string(v_rdata_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, v_proc_call.all & "=> completed, received data = " & to_string(v_rdata_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
     -- Log will be handled by calling procedure (e.g. read_data_channel_check)
     end if;

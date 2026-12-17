@@ -62,5 +62,29 @@ package error_injection_pkg is
 
   shared variable shared_ei_config : t_error_injection_config_array(0 to C_MAX_EI_INSTANCE_NUM) := (others => C_EI_CONFIG_DEFAULT);
 
+  impure function check_ei_instance_idx(
+    instance_idx     : natural;
+    max_instance_num : natural;
+    name             : string
+  ) return boolean;
+
 end package error_injection_pkg;
+
+package body error_injection_pkg is
+
+  impure function check_ei_instance_idx(
+    instance_idx     : natural;
+    max_instance_num : natural;
+    name             : string
+  ) return boolean is
+  begin
+    assert instance_idx < max_instance_num
+    report name & ": GC_INSTANCE_IDX (" & to_string(instance_idx) & ") " &
+           ">= C_EI_VVC_MAX_INSTANCE_NUM (" & to_string(max_instance_num) & "). " &
+           "Increase C_EI_VVC_MAX_INSTANCE_NUM in adaptations package."
+    severity failure;
+    return instance_idx < max_instance_num;
+  end function;
+
+end package body error_injection_pkg;
 

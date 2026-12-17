@@ -329,7 +329,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := get_procedure_name_from_instance_name(vvc_instance_idx'instance_name);
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx) -- First part common for all
-                                     & ", " & to_string(awaddr, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", A:" & to_string(awaddr, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_awid      : std_logic_vector(shared_vvc_cmd.id'length - 1 downto 0);
     variable v_normalised_awaddr    : unsigned(shared_vvc_cmd.addr'length - 1 downto 0);
     variable v_normalised_awuser    : std_logic_vector(shared_vvc_cmd.auser'length - 1 downto 0);
@@ -415,7 +415,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME         : string := get_procedure_name_from_instance_name(vvc_instance_idx'instance_name);
     constant C_PROC_CALL         : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx) -- First part common for all
-                                             & ", " & to_string(araddr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_upper(to_string(data_routing)) & ")";
+                                             & ", A:" & to_string(araddr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_upper(to_string(data_routing)) & ")";
     variable v_normalised_arid   : std_logic_vector(shared_vvc_cmd.id'length - 1 downto 0);
     variable v_normalised_araddr : unsigned(shared_vvc_cmd.addr'length - 1 downto 0);
     variable v_normalised_aruser : std_logic_vector(shared_vvc_cmd.user'length - 1 downto 0);
@@ -480,7 +480,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := get_procedure_name_from_instance_name(vvc_instance_idx'instance_name);
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx) -- First part common for all
-                                     & ", " & to_string(araddr, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", A:" & to_string(araddr, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_arid   : std_logic_vector(shared_vvc_cmd.id'length - 1 downto 0);
     variable v_normalised_araddr : unsigned(shared_vvc_cmd.addr'length - 1 downto 0);
     variable v_normalised_aruser : std_logic_vector(shared_vvc_cmd.auser'length - 1 downto 0);

@@ -49,6 +49,7 @@ entity rgmii_tx_vvc is
   port(
     rgmii_vvc_tx_if : inout t_rgmii_tx_if := init_rgmii_if_signals
   );
+  constant C_INSTANCE_IDX_OK : boolean := check_vvc_instance_idx(GC_INSTANCE_IDX, C_VVC_MAX_INSTANCE_NUM, C_VVC_NAME);
 end entity rgmii_tx_vvc;
 
 --==========================================================================================

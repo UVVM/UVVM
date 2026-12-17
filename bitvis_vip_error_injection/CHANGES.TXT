@@ -1,6 +1,11 @@
 Bitvis VIP Error Injection - Overview on Versions and Changes
 ==============================================================
 
+v2.0.1
+----------
+Released: 2026-12-17
+- Added a check that gives a clear error message when GC_INSTANCE_IDX is not below C_EI_VVC_MAX_INSTANCE_NUM.
+
 v2.0.0
 ----------
 Released: 2025-03-25

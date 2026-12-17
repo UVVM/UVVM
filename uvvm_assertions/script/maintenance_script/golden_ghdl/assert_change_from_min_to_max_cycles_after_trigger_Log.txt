@@ -76,7 +76,7 @@ UVVM: ID_SEQUENCER                    8030.0 ns  TB seq.                        
 UVVM: ID_SEQUENCER                    8030.0 ns  TB seq.                        Setting min_cycles = 0, max_cycles = 1
 UVVM: ID_SEQUENCER                    8080.0 ns  TB seq.                        Change the value from "HHHH" to "LLLL", window (0-cycles to 1-cycles)
 UVVM: ID_UVVM_ASSERTION               8090.0 ns  TB seq.(uvvm)                  assert_change_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value had a change
-UVVM:                                                                           in window. OK after : ns. First change event happened in cycle-1.
+UVVM:                                                                           in window. OK after 10 ns. First change event happened in cycle-1.
 UVVM: ID_SEQUENCER                    8140.0 ns  TB seq.                        Change the value from "HHHH" to "WWWW", window (0-cycles to 1-cycles)
 UVVM: ID_SEQUENCER                    8200.0 ns  TB seq.                        Change the value from "HHHH" to "ZZZZ", window (0-cycles to 1-cycles)
 UVVM: ID_SEQUENCER                    8260.0 ns  TB seq.                        Change the value from "HHHH" to "0000", window (0-cycles to 1-cycles)
@@ -135,7 +135,7 @@ UVVM: ID_SEQUENCER                   11380.0 ns  TB seq.                        
 UVVM: ID_SEQUENCER                   11440.0 ns  TB seq.                        Testing multiple triggers within the window
 UVVM: ID_SEQUENCER                   11440.0 ns  TB seq.                        Setting min_cycles = 1, max_cycles = 4
 UVVM: ID_UVVM_ASSERTION              11500.0 ns  TB seq.(uvvm)                  assert_change_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value had a change
-UVVM:                                                                           in window. OK after : ns. First change event happened in cycle-1.
+UVVM:                                                                           in window. OK after 10 ns. First change event happened in cycle-1.
 UVVM: 
 UVVM: 
 UVVM: ID_LOG_HDR                     11600.0 ns  TB seq.                        Testing Triggering Assertion (std_logic_vector)
@@ -321,7 +321,7 @@ UVVM: ID_SEQUENCER                   22740.0 ns  TB seq.                        
 UVVM: ID_SEQUENCER                   22740.0 ns  TB seq.                        Setting min_cycles = 0, max_cycles = 1
 UVVM: ID_SEQUENCER                   22790.0 ns  TB seq.                        Change the value from 'U' to 'X', window (0-cycles to 1-cycles)
 UVVM: ID_UVVM_ASSERTION              22800.0 ns  TB seq.(uvvm)                  assert_change_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value had a change
-UVVM:                                                                           in window. OK after : ns. First change happened in cycle-1.
+UVVM:                                                                           in window. OK after 10 ns. First change happened in cycle-1.
 UVVM: ID_SEQUENCER                   22850.0 ns  TB seq.                        Change the value from 'U' to '1', window (0-cycles to 1-cycles)
 UVVM: ID_SEQUENCER                   22910.0 ns  TB seq.                        Change the value from 'U' to '0', window (0-cycles to 1-cycles)
 UVVM: ID_SEQUENCER                   22970.0 ns  TB seq.                        Change the value from 'U' to 'Z', window (0-cycles to 1-cycles)
@@ -380,7 +380,7 @@ UVVM: ID_SEQUENCER                   26090.0 ns  TB seq.                        
 UVVM: ID_SEQUENCER                   26150.0 ns  TB seq.                        Testing multiple triggers within the window
 UVVM: ID_SEQUENCER                   26150.0 ns  TB seq.                        Setting min_cycles = 1, max_cycles = 4
 UVVM: ID_UVVM_ASSERTION              26210.0 ns  TB seq.(uvvm)                  assert_change_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value had a change
-UVVM:                                                                           in window. OK after : ns. First change happened in cycle-1.
+UVVM:                                                                           in window. OK after 10 ns. First change happened in cycle-1.
 UVVM: 
 UVVM: 
 UVVM: ID_LOG_HDR                     26310.0 ns  TB seq.                        Testing Triggering Assertion (std_logic)

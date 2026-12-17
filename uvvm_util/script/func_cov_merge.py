@@ -379,6 +379,8 @@ class CoverPoint(object):
             title = 'COVERAGE SUMMARY REPORT (NON VERBOSE)'
         elif verbosity == 'HOLES':
             title = 'COVERAGE HOLES REPORT'
+        else:
+            raise ValueError('Unknown verbosity: {}'.format(verbosity))
 
         txt = []
         txt.append('{:=<{width}}'.format('=', width=self.report_width))
@@ -683,6 +685,8 @@ class CoverageMerger(object):
             title = 'OVERALL COVERAGE REPORT (NON VERBOSE)'
         elif verbosity == 'HOLES':
             title = 'OVERALL HOLES REPORT'
+        else:
+            raise ValueError('Unknown verbosity: {}'.format(verbosity))
 
         txt = []
         txt.append('{:=<{width}}'.format('=', width=self.report_width))

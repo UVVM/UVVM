@@ -206,10 +206,11 @@ package body gmii_bfm_pkg is
 
     -- Wait according to config.bfm_sync setup
     wait_on_bfm_sync_start(gmii_tx_if.gtxclk, config.bfm_sync, config.setup_time, config.clock_period, v_time_of_falling_edge, v_time_of_rising_edge);
-    log(config.id_for_bfm, C_PROC_CALL & "=>" & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> Transmit packet." & add_msg_delimiter(msg), scope, msg_id_panel);
 
     -- Write all the bytes in the data_array
     for i in 0 to v_normalized_data'length - 1 loop
+      log(ID_PACKET_DATA, C_PROC_CALL & "=> Tx " & to_string(v_normalized_data(i), HEX, KEEP_LEADING_0, INCL_RADIX) & " (byte# " & to_string(i) & ")." & add_msg_delimiter(msg), scope, msg_id_panel);
       gmii_tx_if.txd  <= v_normalized_data(i);
       gmii_tx_if.txen <= '1';
       -- Check the clock margin
@@ -225,7 +226,7 @@ package body gmii_bfm_pkg is
     if action_when_transfer_is_done = RELEASE_LINE_AFTER_TRANSFER then
       gmii_tx_if <= init_gmii_if_signals;
     end if;
-    log(config.id_for_bfm, C_PROC_CALL & " DONE." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> Tx DONE." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure;
 
   ---------------------------------------------------------------------------------------------
@@ -273,7 +274,7 @@ package body gmii_bfm_pkg is
 
     -- Wait according to config.bfm_sync setup
     wait_on_bfm_sync_start(gmii_rx_if.rxclk, config.bfm_sync, config.setup_time, config.clock_period, v_time_of_falling_edge, v_time_of_rising_edge);
-    log(config.id_for_bfm, v_proc_call.all & "=>" & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, v_proc_call.all & "=> Receive packet." & add_msg_delimiter(msg), scope, msg_id_panel);
 
     -- Wait for the first rising edge to sample the data and check the clock margin
     wait until rising_edge(gmii_rx_if.rxclk);
@@ -294,6 +295,7 @@ package body gmii_bfm_pkg is
     while not (v_done) loop
       if gmii_rx_if.rxdv = '1' then
         v_normalized_data(v_byte_cnt) := gmii_rx_if.rxd;
+        log(ID_PACKET_DATA, v_proc_call.all & "=> Rx " & to_string(v_normalized_data(v_byte_cnt), HEX, KEEP_LEADING_0, INCL_RADIX) & " (byte# " & to_string(v_byte_cnt) & ")." & add_msg_delimiter(msg), scope, msg_id_panel);
 
         if v_byte_cnt = v_normalized_data'length - 1 then
           v_done := true;
@@ -318,10 +320,10 @@ package body gmii_bfm_pkg is
 
     -- Done. Check if there was a timeout or it was successful
     if v_timeout then
-      alert(config.max_wait_cycles_severity, v_proc_call.all & "=> Failed. Timeout while waiting for valid data during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
+      alert(config.max_wait_cycles_severity, v_proc_call.all & "=> Failed. Timeout waiting for valid data during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
     else
       if ext_proc_call = "" then
-        log(config.id_for_bfm, v_proc_call.all & " DONE." & add_msg_delimiter(msg), scope, msg_id_panel);
+        log(config.id_for_bfm, v_proc_call.all & "=> Rx DONE." & add_msg_delimiter(msg), scope, msg_id_panel);
       else
       -- Log will be handled by calling procedure (e.g. gmii_expect)
       end if;
@@ -387,12 +389,12 @@ package body gmii_bfm_pkg is
       v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_rx_data_array(v_first_wrong_byte), v_normalized_data(v_first_wrong_byte), MATCH_STD,
         NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
       if C_ERROR_REPORT_EXTENT = EXTENDED then
-        alert(alert_level, C_PROC_CALL & "=> Failed in " & to_string(v_data_error_cnt) & " data bits. First mismatch in byte# " & to_string(v_first_wrong_byte+1) & ". Was " &
+        alert(alert_level, C_PROC_CALL & "=> Failed in " & to_string(v_data_error_cnt) & " data bits. First mismatch in byte# " & to_string(v_first_wrong_byte) & ". Was " &
           to_string(v_rx_data_array(v_first_wrong_byte), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data(v_first_wrong_byte), v_alert_radix,
           KEEP_LEADING_0, INCL_RADIX) & "." & LF & "Was:" & LF & to_string(v_rx_data_array, v_alert_radix, KEEP_LEADING_0) & LF & "Expected:" & LF &
-          to_string(v_normalized_data, v_alert_radix, KEEP_LEADING_0) & add_msg_delimiter(msg), scope);
+          to_string(v_normalized_data, v_alert_radix, KEEP_LEADING_0) & "." & add_msg_delimiter(msg), scope);
       elsif C_ERROR_REPORT_EXTENT = BRIEF then
-        alert(alert_level, C_PROC_CALL & "=> Failed in " & to_string(v_data_error_cnt) & " data bits. First mismatch in byte# " & to_string(v_first_wrong_byte+1) & ". Was " &
+        alert(alert_level, C_PROC_CALL & "=> Failed in " & to_string(v_data_error_cnt) & " data bits. First mismatch in byte# " & to_string(v_first_wrong_byte) & ". Was " &
           to_string(v_rx_data_array(v_first_wrong_byte), v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data(v_first_wrong_byte), v_alert_radix,
           KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
       end if;

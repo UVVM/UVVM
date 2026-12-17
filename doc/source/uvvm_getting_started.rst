@@ -114,8 +114,7 @@ Another way of compiling all UVVM libraries and VIPs is using the ``UVVM/script/
 
 .. note::
 
-    * `<simulator>` specifies the simulator to be used and should be `ghdl`, `nvc`, `vsim` or 'xsim'. Note that current UVVM 
-      support in Xsim is limited.
+    * `<simulator>` specifies the simulator to be used and should be `ghdl`, `nvc`, `vsim` or `xsim`.
     * `<target_dir>` sets target directory (defaults to current directory if not specified).
 
 Compilation Order
@@ -147,8 +146,7 @@ Alternatively, run the ``compile_all_and_simulate.sh`` shell script: ::
 
 .. note::
 
-    * `<simulator>` specifies the simulator to be used and should be `ghdl`, `nvc`, `vsim` or 'xsim'. Note that current UVVM 
-      support in Xsim is limited.
+    * `<simulator>` specifies the simulator to be used and should be `ghdl`, `nvc`, `vsim` or `xsim`.
     * `<target_dir>` sets target directory (defaults to current directory if not specified).
 
 **********************************************************************************************************************************

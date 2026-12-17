@@ -65,6 +65,35 @@ architecture func of axilite_vvc_tb is
                                      read_address_channel(araddr(C_ADDR_WIDTH_2 - 1 downto 0)),
                                      read_data_channel(rdata(C_DATA_WIDTH_2 - 1 downto 0)));
 
+  -- Number of handshakes and number of stall cycles (VALID high and READY low) before the last handshake on interface 1
+  type t_ready_monitor is record
+    num_handshakes : natural;
+    stall_cycles   : natural;
+  end record;
+  signal bready_monitor : t_ready_monitor := (0, 0);
+  signal rready_monitor : t_ready_monitor := (0, 0);
+
+  procedure monitor_ready(
+    signal clk     : in std_logic;
+    signal valid   : in std_logic;
+    signal ready   : in std_logic;
+    signal monitor : inout t_ready_monitor
+  ) is
+    variable v_stall_cycles : natural := 0;
+  begin
+    loop
+      wait until rising_edge(clk);
+      if valid = '1' and ready = '1' then
+        monitor        <= (monitor.num_handshakes + 1, v_stall_cycles);
+        v_stall_cycles := 0;
+      elsif valid = '1' then
+        v_stall_cycles := v_stall_cycles + 1;
+      else
+        v_stall_cycles := 0;
+      end if;
+    end loop;
+  end procedure monitor_ready;
+
 begin
   -----------------------------
   -- Instantiate Testharness
@@ -95,6 +124,10 @@ begin
   -- Set up clock generator
   p_clock : clock_generator(clk, clock_ena, C_CLK_PERIOD, "Axilite CLK");
 
+  -- Monitor the BREADY and RREADY stall cycles
+  p_bready_monitor : monitor_ready(clk, axilite_if_1.write_response_channel.bvalid, axilite_if_1.write_response_channel.bready, bready_monitor);
+  p_rready_monitor : monitor_ready(clk, axilite_if_1.read_data_channel.rvalid, axilite_if_1.read_data_channel.rready, rready_monitor);
+
   ------------------------------------------------
   -- PROCESS: p_main
   ------------------------------------------------
@@ -106,6 +139,11 @@ begin
     variable v_is_ok         : boolean;
     variable v_data          : work.vvc_cmd_pkg.t_vvc_result;
     variable v_alert_config  : t_axilite_unwanted_transaction;
+    -- BREADY and RREADY delay test
+    variable v_b_stall_cycles : natural;
+    variable v_r_stall_cycles : natural;
+    variable v_b_varied       : boolean;
+    variable v_r_varied       : boolean;
 
     -- DUT ports towards VVC interface
     constant C_NUM_VVC_SIGNALS : natural := 5;
@@ -220,6 +258,37 @@ begin
         end loop;
       end loop;
     end procedure;
+
+    -- Writes and checks a register, then checks that the number of BREADY and RREADY stall cycles is in the given range
+    procedure check_ready_stall_cycles(
+      constant min_cycles : in natural;
+      constant max_cycles : in natural;
+      constant msg        : in string
+    ) is
+      constant C_NUM_B_HANDSHAKES : natural := bready_monitor.num_handshakes;
+      constant C_NUM_R_HANDSHAKES : natural := rready_monitor.num_handshakes;
+    begin
+      axilite_write(AXILITE_VVCT, 1, x"6000", x"44444444", msg);
+      await_completion(AXILITE_VVCT, 1, 1000 ns);
+      axilite_check(AXILITE_VVCT, 1, x"6000", x"44444444", msg);
+      await_completion(AXILITE_VVCT, 1, 1000 ns);
+      wait until falling_edge(clk);     -- Let the monitors update
+      check_value(bready_monitor.num_handshakes, C_NUM_B_HANDSHAKES + 1, ERROR, msg & ", number of BREADY handshakes", C_SCOPE);
+      check_value(rready_monitor.num_handshakes, C_NUM_R_HANDSHAKES + 1, ERROR, msg & ", number of RREADY handshakes", C_SCOPE);
+      check_value_in_range(bready_monitor.stall_cycles, min_cycles, max_cycles, ERROR, msg & ", BREADY stall cycles", C_SCOPE);
+      check_value_in_range(rready_monitor.stall_cycles, min_cycles, max_cycles, ERROR, msg & ", RREADY stall cycles", C_SCOPE);
+    end procedure check_ready_stall_cycles;
+
+    procedure set_ready_delay(
+      constant num_pipe_stages        : in integer;
+      constant max_random_pipe_stages : in natural := C_AXILITE_BFM_CONFIG_DEFAULT.num_b_max_random_pipe_stages
+    ) is
+    begin
+      shared_axilite_vvc_config(1).bfm_config.num_b_pipe_stages            := num_pipe_stages;
+      shared_axilite_vvc_config(1).bfm_config.num_r_pipe_stages            := num_pipe_stages;
+      shared_axilite_vvc_config(1).bfm_config.num_b_max_random_pipe_stages := max_random_pipe_stages;
+      shared_axilite_vvc_config(1).bfm_config.num_r_max_random_pipe_stages := max_random_pipe_stages;
+    end procedure set_ready_delay;
 
   begin
     -- To avoid that log files from different test cases (run in separate
@@ -584,6 +653,69 @@ begin
     await_completion(AXILITE_VVCT, 1, 1000 ns);
     axilite_check(AXILITE_VVCT, 1, x"6000", x"22222222", "Check after the timeouts");
     await_completion(AXILITE_VVCT, 1, 1000 ns);
+
+    ------------------------------------------------------------------------------------------------------------------------------
+    log(ID_LOG_HDR, "Testing the BREADY and RREADY delay", C_SCOPE);
+    ------------------------------------------------------------------------------------------------------------------------------
+    shared_axilite_vvc_config(1).bfm_config.max_wait_cycles          := 10;
+    shared_axilite_vvc_config(1).bfm_config.max_wait_cycles_severity := ERROR;
+
+    log(ID_SEQUENCER, "Default delay", C_SCOPE);
+    set_ready_delay(C_AXILITE_BFM_CONFIG_DEFAULT.num_b_pipe_stages);
+    check_value(C_AXILITE_BFM_CONFIG_DEFAULT.num_r_pipe_stages, C_AXILITE_BFM_CONFIG_DEFAULT.num_b_pipe_stages, ERROR, "Same default for both channels", C_SCOPE);
+    check_ready_stall_cycles(0, 0, "Default delay");
+
+    log(ID_SEQUENCER, "Fixed delay, also higher than max_wait_cycles which only limits the wait for VALID", C_SCOPE);
+    for i in 1 to 12 loop
+      set_ready_delay(i);
+      check_ready_stall_cycles(i, i, "Fixed delay of " & to_string(i));
+    end loop;
+
+    log(ID_SEQUENCER, "Random delay", C_SCOPE);
+    set_ready_delay(C_RANDOM, 1);
+    check_ready_stall_cycles(1, 1, "Random delay with maximum 1");
+    set_ready_delay(C_RANDOM, 15);
+    v_b_varied := false;
+    v_r_varied := false;
+    for i in 1 to 10 loop
+      v_b_stall_cycles := bready_monitor.stall_cycles;
+      v_r_stall_cycles := rready_monitor.stall_cycles;
+      check_ready_stall_cycles(1, 15, "Random delay with maximum 15");
+      if i > 1 then
+        v_b_varied := v_b_varied or bready_monitor.stall_cycles /= v_b_stall_cycles;
+        v_r_varied := v_r_varied or rready_monitor.stall_cycles /= v_r_stall_cycles;
+      end if;
+    end loop;
+    check_value(v_b_varied, ERROR, "Checking that the random BREADY delay changes", C_SCOPE);
+    check_value(v_r_varied, ERROR, "Checking that the random RREADY delay changes", C_SCOPE);
+
+    log(ID_SEQUENCER, "Invalid delay, expecting one alert per channel and no delay", C_SCOPE);
+    increment_expected_alerts_and_stop_limit(TB_ERROR, 2, "Expecting alerts for a negative delay", C_SCOPE);
+    set_ready_delay(-2);
+    check_ready_stall_cycles(0, 0, "Negative delay");
+    increment_expected_alerts_and_stop_limit(TB_ERROR, 2, "Expecting alerts for a random delay with maximum 0", C_SCOPE);
+    set_ready_delay(C_RANDOM, 0);
+    check_ready_stall_cycles(0, 0, "Random delay with maximum 0");
+
+    log(ID_SEQUENCER, "Timeout waiting for BVALID and RVALID with a delay", C_SCOPE);
+    set_ready_delay(3);
+    increment_expected_alerts_and_stop_limit(ERROR, 1, "Expecting timeout waiting for BVALID", C_SCOPE);
+    dut_bvalid <= force '0';
+    axilite_write(AXILITE_VVCT, 1, x"6000", x"11111111", "Write with BVALID held low");
+    await_completion(AXILITE_VVCT, 1, 1000 ns);
+    dut_bvalid <= release;
+    wait until rising_edge(clk);
+    gen_pulse(areset, C_CLK_PERIOD, "Resetting the slave to clear the transfers it accepted while the signal was forced");
+    increment_expected_alerts_and_stop_limit(ERROR, 1, "Expecting timeout waiting for RVALID", C_SCOPE);
+    dut_rvalid <= force '0';
+    axilite_read(AXILITE_VVCT, 1, x"6000", "Read with RVALID held low");
+    await_completion(AXILITE_VVCT, 1, 1000 ns);
+    dut_rvalid <= release;
+    wait until rising_edge(clk);
+    gen_pulse(areset, C_CLK_PERIOD, "Resetting the slave to clear the transfers it accepted while the signal was forced");
+    set_ready_delay(0);
+    check_ready_stall_cycles(0, 0, "Bus works after the timeouts");
+
     shared_axilite_vvc_config(1).bfm_config.max_wait_cycles          := C_AXILITE_BFM_CONFIG_DEFAULT.max_wait_cycles;
     shared_axilite_vvc_config(1).bfm_config.max_wait_cycles_severity := C_AXILITE_BFM_CONFIG_DEFAULT.max_wait_cycles_severity;
     shared_axilite_vvc_config(1).unwanted_transaction_severity       := C_AXILITE_VVC_CONFIG_DEFAULT.unwanted_transaction_severity;

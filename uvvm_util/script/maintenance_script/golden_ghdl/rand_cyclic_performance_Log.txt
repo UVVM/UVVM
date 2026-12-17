@@ -42,12 +42,12 @@ UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(RANGE:[-2147483648:2147483647], CYCLIC)=> -666096906
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(RANGE:[-2147483648:2147483647], CYCLIC)=> 471970153
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(RANGE:[-2147483648:2147483647], CYCLIC)=> -1981506502
-UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(RANGE:[-2147483648:2147483647], CYCLIC)=> 1767025685
+UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(RANGE:[-2147483648:2147483647], CYCLIC)=> 1767025684
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(RANGE:[-2147483648:2147483647], CYCLIC)=> -531564480
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(RANGE:[-2147483648:2147483647], CYCLIC)=> -1356323145
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(RANGE:[-2147483648:2147483647], CYCLIC)=> -1774521486
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(RANGE:[-2147483648:2147483647], CYCLIC)=> 1496442265
-UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(RANGE:[-2147483648:2147483647], CYCLIC)=> 965487689
+UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(RANGE:[-2147483648:2147483647], CYCLIC)=> 965487688
 UVVM: ID_RAND_GEN                        0.0 ns  TB seq.                        rand(RANGE:[-2147483648:2147483647], CYCLIC)=> 1719606677
 UVVM: 
 UVVM: 
@@ -61,7 +61,7 @@ UVVM: ID_UTIL_SETUP                      0.0 ns  TB seq.                        
 UVVM: ID_SEQUENCER                       0.0 ns  TB seq.                        Testing cyclic queue with 11000 values
 UVVM: 
 UVVM: ***  TB_WARNING #1  ***
-UVVM:            -0 ns   TB seq.
+UVVM:             0 ns   TB seq.
 UVVM:                    rand(RANGE:[1:2147483647], CYCLIC)=> Simulation might slow down due to the cyclic queue and the large number of cyclic iterations.
 UVVM:                    To disable this alert set C_RAND_CYCLIC_QUEUE_MAX_ALERT_DISABLE to true in adaptations_pkg.
 UVVM: 

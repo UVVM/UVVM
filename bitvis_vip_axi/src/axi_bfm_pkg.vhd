@@ -435,7 +435,7 @@ package body axi_bfm_pkg is
       when 128 =>
         v_return_value := "111";
       when others =>
-        tb_error(to_string(bytes) & " is not a valid number of bytes for AxSISE. Need to be 2^n where n is between 0 and 7", C_BFM_SCOPE);
+        tb_error("bytes_to_axsize(" & to_string(bytes) & ")=> Failed. Not a valid number of bytes for AxSIZE, must be 2^n where n is between 0 and 7.", C_BFM_SCOPE);
         v_return_value := "XXX";
     end case;
     return v_return_value;
@@ -675,7 +675,9 @@ package body axi_bfm_pkg is
 
         -- Track AW across the burst while each W beat advances independently.
         if v_aw_cycle = config.max_wait_cycles then
-          check_value(not v_await_awready, config.max_wait_cycles_severity, "=> Failed. Timeout waiting for AWREADY during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel, C_PROC_CALL);
+          if v_await_awready then
+            alert(config.max_wait_cycles_severity, C_PROC_CALL & "=> Failed. Timeout waiting for AWREADY during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
+          end if;
         end if;
         v_aw_cycle := v_aw_cycle + 1;
 
@@ -684,9 +686,8 @@ package body axi_bfm_pkg is
         end if;
       end loop;
 
-      check_value(not v_await_wready, config.max_wait_cycles_severity, "=> Failed. Timeout waiting for WREADY during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel, C_PROC_CALL);
-
       if v_await_wready then
+        alert(config.max_wait_cycles_severity, C_PROC_CALL & "=> Failed. Timeout waiting for WREADY during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
         axi_if.write_data_channel.wdata  <= (axi_if.write_data_channel.wdata'range => '0');
         axi_if.write_data_channel.wstrb  <= (axi_if.write_data_channel.wstrb'range => '0');
         axi_if.write_data_channel.wlast  <= '0';
@@ -741,12 +742,12 @@ package body axi_bfm_pkg is
       end if;
     end loop;
 
-    check_value(not v_await_bvalid, config.max_wait_cycles_severity, "=> Failed. Timeout waiting for BVALID during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel, C_PROC_CALL);
     if v_await_bvalid then
+      alert(config.max_wait_cycles_severity, C_PROC_CALL & "=> Failed. Timeout waiting for BVALID during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
       axi_if.write_response_channel.bready <= '0';
     end if;
 
-    log(config.id_for_bfm, C_PROC_CALL & " completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure axi_write;
 
   procedure axi_read(
@@ -863,8 +864,8 @@ package body axi_bfm_pkg is
       end if;
     end loop;
 
-    check_value(not v_await_arready, config.max_wait_cycles_severity, "=> Failed. Timeout waiting for ARREADY during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel, v_proc_call.all);
     if v_await_arready then
+      alert(config.max_wait_cycles_severity, v_proc_call.all & "=> Failed. Timeout waiting for ARREADY during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
       axi_if.read_address_channel.arid     <= (axi_if.read_address_channel.arid'range => '0');
       axi_if.read_address_channel.araddr   <= (axi_if.read_address_channel.araddr'range => '0');
       axi_if.read_address_channel.arlen    <= (others => '0');
@@ -907,8 +908,8 @@ package body axi_bfm_pkg is
           exit;
         end if;
       end loop;
-      check_value(not v_await_rvalid, config.max_wait_cycles_severity, "=> Failed. Timeout waiting for RVALID during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel, v_proc_call.all);
       if v_await_rvalid then
+        alert(config.max_wait_cycles_severity, v_proc_call.all & "=> Failed. Timeout waiting for RVALID during " & to_string(config.max_wait_cycles) & " clock cycles." & add_msg_delimiter(msg), scope);
         axi_if.read_data_channel.rready <= '0';
         exit;
       end if;
@@ -916,7 +917,7 @@ package body axi_bfm_pkg is
     end loop;
 
     if ext_proc_call = "" then
-      log(config.id_for_bfm, v_proc_call.all & "=> " & to_string(rdata_value(0 to to_integer(unsigned(arlen_value))), HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, v_proc_call.all & "=> completed, received data = " & to_string(rdata_value(0 to to_integer(unsigned(arlen_value))), HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
     -- Log will be handled by calling procedure (e.g. axi_check)
     end if;
@@ -960,7 +961,7 @@ package body axi_bfm_pkg is
       v_rresp_exp := (others => OKAY);  -- Default value
     else
       if not rresp_exp'ascending then
-        tb_error("The array rresp_exp is instantiated as 'downto', but only 'to' is supported." & add_msg_delimiter(msg), scope);
+        tb_error(C_PROC_CALL & "=> Failed. The array rresp_exp is instantiated as 'downto', but only 'to' is supported." & add_msg_delimiter(msg), scope);
       else
         for i in 0 to minimum(v_rresp_exp'length, rresp_exp'length) - 1 loop
           v_rresp_exp(i) := rresp_exp(i);
@@ -1008,7 +1009,7 @@ package body axi_bfm_pkg is
     end if;
 
     if v_check_ok then
-      log(config.id_for_bfm, C_PROC_CALL & "=> OK." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_CALL & "=> OK, received data = " & to_string(v_rdata_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
 
   end procedure axi_check;

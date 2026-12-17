@@ -9,6 +9,84 @@ CHANGES.TXT in each module's sub-directory.
 
 ----------------------------------------------------------------------
 
+v2 2026.12.17
+--------------------
+Released: 2026-12-17
+- Added support for Vivado Simulator (Xsim), with workarounds for Xsim 2026.2 in the Avalon-ST, AXI-Stream, RGMII, SPI,
+  Wishbone and APB VIPs.
+- Fixed regressions in the Avalon-ST BFM and VVC from the ready latency support: transmit lost beats or stalled when
+  the DUT changed ready right after the rising edge, receive timed out when ready_low_duration was max_wait_cycles or
+  more, and the VVC gave a TB_ERROR when the clock stayed high longer than C_UVVM_TIMEOUT.
+- Fixed generic_queue_pkg insert() with ENTRY_NUM after the last element, which lost the inserted element at the next add().
+- Added the MDIO VIP (p2l2_vip_mdio) for IEEE 802.3 Clause 22 and Clause 45, with BFM and VVC for the STA and PHY side.
+  From pull request by user rhintersteininger.
+- Fixed the AXI BFM axi_write() waiting for AWREADY before sending the next write data beat. From pull request by
+  user vera-rubin.
+- Fixed elaboration of uvvm_util and the UART VVC in GHDL with --time-resolution=ps or ns.
+- Fixed to_string() with DEC radix in uvvm_util printing hex for vectors wider than 31 bits; any width is now printed as decimal.
+  Metavalues however, are printed as hex with an explanation instead of 0.
+- Fixed BFMs using SYNC_WITH_SETUP_AND_HOLD giving a false clock period margin alert when called exactly setup_time before the
+  rising edge.
+- Fixed the HVVC to VVC bridges logging the VVC interpreter's last 'Waiting for command' message depending on the
+  order the simulator runs the processes in.
+- Fixed the I2C slave BFM procedures checking the start hold time (master_sda_to_scl) and stop setup time
+  (master_scl_to_sda) as a maximum instead of a minimum.
+- Changed C_VVC_CMD_BYTE_ENABLE_MAX_LENGTH to be calculated from the data max length and removed option to change
+  value from adaptations_pkg for Avalon-MM and APB.
+- Moved assignment of C_ADDR_NUM_DATA_BITS to a clocked process in bitvis_uart.
+- Added the PWM VIP (p2l2_vip_pwm) for a single pulse-width modulated line, with functionality to generate, measure and
+  check the waveform. From pull request by user rhintersteininger.
+- Added pad_uart_sb() to the UART VIP to pad expected data to the 9-bit VVC scoreboard width. From pull request by
+  user am9417.
+- Fixed shared_uvvm_status in uvvm_util, including simulation_status, missing alert mismatches in parts of the scope
+  hierarchy when hierarchical alerts are enabled.
+- Fixed expected alerts not adding up in the parent scopes when hierarchical alerts are enabled in uvvm_util.
+- Fixed the alerts counted in a scope staying with its old parent scopes when the scope gets a new parent, when
+  hierarchical alerts are enabled in uvvm_util.
+- Fixed get_alert_counter() in uvvm_util always returning 0 when hierarchical alerts are enabled.
+- Fixed C_USE_STD_STOP_ON_ALERT_STOP_LIMIT being ignored when hierarchical alerts are enabled in uvvm_util.
+- Changed stop limits in hierarchical alerts in uvvm_util: a stop limit set for a scope no longer changes the stop
+  limits of its parent scopes. Testbenches using hierarchical alerts may need to be updated.
+- Changed the default stop limits of the top-level scope in hierarchical alerts in uvvm_util from 0 to
+  C_DEFAULT_STOP_LIMIT. Testbenches using hierarchical alerts may need to be updated.
+- Fixed increment_expected_alerts() ignoring its scope parameter when hierarchical alerts are enabled in uvvm_util.
+  Testbenches using hierarchical alerts may need to be updated.
+- Fixed a fatal error for scopes longer than C_HIERARCHY_NODE_NAME_LENGTH when hierarchical alerts are enabled in
+  uvvm_util.
+- Fixed add_to_alert_hierarchy() in uvvm_util removing a scope from the alert hierarchy when it was given as its own
+  parent.
+- Fixed an infinite recursion in t_hierarchy_linked_list in uvvm_util for an alert in an unknown scope when the
+  top-level scope was not C_BASE_HIERARCHY_LEVEL.
+- Fixed the scope tree in the uvvm_util alert summary being drawn wrong from the third level when hierarchical alerts
+  are enabled.
+- Fixed set_stop_limit() and increment_stop_limit() in uvvm_util losing the stop limit of a scope that is not in the
+  alert hierarchy when hierarchical alerts are enabled.
+- Fixed add_to_alert_hierarchy() in uvvm_util ignoring its stop_limit parameter for a scope that is already in the
+  alert hierarchy.
+- Fixed enable_alert_level(), disable_alert_level(), enable_all_alert_levels() and disable_all_alert_levels() in
+  t_hierarchy_linked_list in uvvm_util also changing the sibling scopes of the given scope.
+- Fixed a fatal error for alert level NO_ALERT in the expected alerts and stop limit procedures with a scope
+  parameter when hierarchical alerts are enabled in uvvm_util.
+- Changed add_to_alert_hierarchy() in uvvm_util with a parent scope that is below the scope itself to be ignored with
+  a warning. Previously it was an assert failure, and the hierarchy was corrupted if the simulation continued.
+- Fixed increment_alert_counter() in uvvm_util not updating the alert counters, and clearing alert mismatches in
+  shared_uvvm_status, when hierarchical alerts are enabled.
+- Fixed the wrong number of symbols in the Avalon-ST BFM log messages, and changed the BFM log and alert messages and the
+  VVC command log messages of several VIPs to have a consistent format.
+- Added per-byte ID_PACKET_DATA log messages to the GMII and RGMII BFMs.
+- Changed the first mismatch index in the Avalon-ST, AXI-Stream, GMII and RGMII BFM expect alerts to count from 0.
+- Fixed multi-word transfers in the SPI slave BFM and VVC failing with the default settings (START_TRANSFER_ON_NEXT_SS
+  and a master holding ss_n low between words). when_to_start_transfer now only applies to the first word.
+- Added constant in every VVC with a function that checks if VVC index is below C_MAX_VVC_INSTANCE_NUM.
+- Fixed the transaction_status values in the VIP documentation, VVCs use COMPLETED and not FAILED or SUCCEEDED.
+- Added random BREADY and RREADY delay to the AXI-Lite VIP. The delay is now counted from BVALID and RVALID, and the default
+  is changed from 1 to 0. The timing of existing testbenches may change.
+- Fixed insert_delay(VVC_BROADCAST) with a number of clock cycles in the VVC framework flushing the command queues instead of
+  inserting a delay.
+- Fixed fetch_result() giving a TB_ERROR about a full queue of size 1000 when the VVC result queue is configured to be larger and
+  holds 1000 or more results before the one to fetch.
+- Fixed the demo test harness in the Ethernet VIP crashing the GHDL compiler with the gcc and llvm backends.
+
 v2 2026.10.27
 --------------------
 Released: 2026-10-27

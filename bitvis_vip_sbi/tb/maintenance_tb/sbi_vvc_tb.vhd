@@ -63,7 +63,14 @@ architecture func of sbi_vvc_tb is
   signal sbi2_if : t_sbi_if(addr(C_ADDR_WIDTH_2 - 1 downto 0), wdata(C_DATA_WIDTH_2 - 1 downto 0), rdata(C_DATA_WIDTH_2 - 1 downto 0));
   signal clk     : std_logic;
 
+  signal sbi1_wena : std_logic;
+  signal sbi1_rena : std_logic;
+
 begin
+
+  -- Xsim 2026.2 workaround: Copy the elements from unconstrained records to local signals and use those instead.
+  sbi1_wena <= sbi1_if.wena;
+  sbi1_rena <= sbi1_if.rena;
 
   -----------------------------------------------------------------------------
   -- Instantiate test harness, containing DUT and Executors
@@ -88,6 +95,8 @@ begin
   p_main : process
     -- BFM config
     variable v_cmd_idx        : integer;
+    variable v_first_cmd_idx  : integer;
+    variable v_prev_cmd_idx   : integer;
     variable v_data           : work.vvc_cmd_pkg.t_vvc_result;
     variable v_is_ok          : boolean := false;
     variable v_timestamp      : time;
@@ -491,7 +500,7 @@ begin
       sbi_write(SBI_VVCT, 1, x"00", x"AA", "Write SBI1");
       await_value(sbi1_if.wena, '1', 0 ns, 100 ns, ERROR, "Waiting on wena from SBI1");
       await_value(clk, '1', 2 ns, 2.01 ns, ERROR, "Waiting on positive clk edge, shall occour 2 ns after wdata");
-      check_value(sbi1_if.wena'last_event, 2 ns, ERROR, "Check setup time", C_SCOPE, ID_SEQUENCER);
+      check_value(sbi1_wena'last_event, 2 ns, ERROR, "Check setup time", C_SCOPE, ID_SEQUENCER);
       await_value(sbi1_if.wena, '0', 1 ns, 1.01 ns, ERROR, "Waiting on wena to go inactive, should occuer after 1 ns");
       check_value(clk'last_event, 1 ns, ERROR, "Check hold time", C_SCOPE, ID_SEQUENCER);
 
@@ -499,7 +508,7 @@ begin
       sbi_read(SBI_VVCT, 1, C_ADDR_FIFO_COUNT, "Readback inside VVC");
       await_value(sbi1_if.rena, '1', 0 ns, 100 ns, ERROR, "Waiting on rena from SBI1");
       await_value(clk, '1', 2 ns, 2.01 ns, ERROR, "Waiting on positive clk edge, shall occour 2 ns after wdata");
-      check_value(sbi1_if.rena'last_event, 2 ns, ERROR, "Check setup time", C_SCOPE, ID_SEQUENCER);
+      check_value(sbi1_rena'last_event, 2 ns, ERROR, "Check setup time", C_SCOPE, ID_SEQUENCER);
       await_value(sbi1_if.rena, '0', 1 ns, 1.01 ns, ERROR, "Waiting on rena to go inactive, should occuer after 1 ns");
       check_value(clk'last_event, 1 ns, ERROR, "Check hold time", C_SCOPE, ID_SEQUENCER);
 
@@ -513,7 +522,7 @@ begin
       sbi_write(SBI_VVCT, 1, x"00", x"AB", "Write SBI1");
       await_value(sbi1_if.wena, '1', 0 ns, 100 ns, ERROR, "Waiting on wena from SBI1");
       await_value(clk, '1', 1 ns, 1.01 ns, ERROR, "Waiting on positive clk edge, shall occour 1 ns after wdata");
-      check_value(sbi1_if.wena'last_event, 1 ns, ERROR, "Check setup time", C_SCOPE, ID_SEQUENCER);
+      check_value(sbi1_wena'last_event, 1 ns, ERROR, "Check setup time", C_SCOPE, ID_SEQUENCER);
       await_value(sbi1_if.wena, '0', 3 ns, 3.01 ns, ERROR, "Waiting on wena to go inactive, should occuer after 3 ns");
       check_value(clk'last_event, 3 ns, ERROR, "Check hold time", C_SCOPE, ID_SEQUENCER);
 
@@ -521,7 +530,7 @@ begin
       sbi_read(SBI_VVCT, 1, C_ADDR_FIFO_COUNT, "Readback inside VVC");
       await_value(sbi1_if.rena, '1', 0 ns, 100 ns, ERROR, "Waiting on rena from SBI1");
       await_value(clk, '1', 1 ns, 1.01 ns, ERROR, "Waiting on positive clk edge, shall occour 2 ns after wdata");
-      check_value(sbi1_if.rena'last_event, 1 ns, ERROR, "Check setup time", C_SCOPE, ID_SEQUENCER);
+      check_value(sbi1_rena'last_event, 1 ns, ERROR, "Check setup time", C_SCOPE, ID_SEQUENCER);
       await_value(sbi1_if.rena, '0', 3 ns, 3.01 ns, ERROR, "Waiting on rena to go inactive, should occuer after 1 ns");
       check_value(clk'last_event, 3 ns, ERROR, "Check hold time", C_SCOPE, ID_SEQUENCER);
 
@@ -565,6 +574,39 @@ begin
         log(ID_SEQUENCER, "Testing unexpected data transmission", C_SCOPE);
         toggle_vvc_if(v_alert_config);
       end loop;
+
+    elsif GC_TESTCASE = "fetch_result_from_large_queue" then
+      ------------------------------------------------------------------------------------------------------------------------------
+      log(ID_LOG_HDR, "Test of fetch_result() with more results in the queue than the default maximum", C_SCOPE);
+      ------------------------------------------------------------------------------------------------------------------------------
+      disable_log_msg(SBI_VVCT, 2, ALL_MESSAGES);
+
+      log("Fill the result queue of SBI IF 2 with results that are not fetched");
+      for i in 1 to C_RESULT_QUEUE_COUNT_MAX + 100 loop
+        sbi_read(SBI_VVCT, 2, C_ADDR_FIFO_COUNT, "Read number of elements in FIFO 1");
+        v_cmd_idx := get_last_received_cmd_idx(SBI_VVCT, 2);
+        if i = 1 then
+          v_first_cmd_idx := v_cmd_idx;
+        end if;
+        await_completion(SBI_VVCT, 2, v_cmd_idx, 100 ns, "Wait for sbi_read to finish");
+      end loop;
+      v_prev_cmd_idx := v_cmd_idx;
+
+      log("Read a known value last, and fetch it from the back of the queue");
+      sbi_write(SBI_VVCT, 1, C_ADDR_FIFO_PUT, x"53", "Write PUT on FIFO 1");
+      await_completion(SBI_VVCT, 1, 16 ns, "Await execution");
+      sbi_read(SBI_VVCT, 2, C_ADDR_FIFO_GET, "Read from FIFO 1 and store result in VVC");
+      v_cmd_idx := get_last_received_cmd_idx(SBI_VVCT, 2);
+      await_completion(SBI_VVCT, 2, v_cmd_idx, 100 ns, "Wait for sbi_read to finish");
+      fetch_result(SBI_VVCT, 2, v_cmd_idx, v_data, v_is_ok, "Fetching last read-result");
+      check_value(v_is_ok, ERROR, "Readback OK via fetch_result()");
+      check_value(v_data(7 downto 0), x"53", ERROR, "Readback data via fetch_result()");
+
+      log("Check that the other results are still in the queue");
+      fetch_result(SBI_VVCT, 2, v_first_cmd_idx, v_data, v_is_ok, "Fetching first read-result");
+      check_value(v_is_ok, ERROR, "Readback OK via fetch_result()");
+      fetch_result(SBI_VVCT, 2, v_prev_cmd_idx, v_data, v_is_ok, "Fetching second to last read-result");
+      check_value(v_is_ok, ERROR, "Readback OK via fetch_result()");
 
     end if;
 

@@ -25,8 +25,8 @@ entity uart_pif is
     GC_DATA_WIDTH : integer := 8
   );
   port(
-    arst  : in  std_logic;
     clk   : in  std_logic;
+    arst  : in  std_logic;
     -- CPU interface
     cs    : in  std_logic;
     addr  : in  unsigned;
@@ -35,11 +35,7 @@ entity uart_pif is
     wdata : in  std_logic_vector(GC_DATA_WIDTH - 1 downto 0);
     rdata : out std_logic_vector(GC_DATA_WIDTH - 1 downto 0) := (others => '0');
     --
-    p2c   : out t_p2c(awo_tx_data(GC_DATA_WIDTH - 1 downto 0)) := (
-      awo_tx_data       => (others => '0'),
-      awo_tx_data_we    => '0',
-      aro_rx_data_re    => '0',
-      rw_num_data_bits  => 8);
+    p2c   : out t_p2c(awo_tx_data(GC_DATA_WIDTH - 1 downto 0));
     c2p   : in  t_c2p(aro_rx_data(GC_DATA_WIDTH - 1 downto 0))
   );
 end entity uart_pif;
@@ -54,16 +50,12 @@ begin
   --   Provides read/write/trigger strobes and write data to auxiliary
   --   registers and fields, i.e., registers and fields implemented in core.
   --
-  p_aux : process(wdata, addr, cs, wr, rd, arst) is
+  p_aux : process(wdata, addr, cs, wr, rd) is
   begin
-    -- Reset for pif registers
-    if arst = '1' then
-      p2c.rw_num_data_bits <= 8;
-    end if;
     -- Defaults
-    p2c.awo_tx_data    <= (others => '0');
-    p2c.awo_tx_data_we <= '0';
-    p2c.aro_rx_data_re <= '0';
+    p2c.awo_tx_data         <= (others => '0');
+    p2c.awo_tx_data_we      <= '0';
+    p2c.aro_rx_data_re      <= '0';
 
     -- Write decoding
     if wr = '1' and cs = '1' then
@@ -71,8 +63,6 @@ begin
         when C_ADDR_TX_DATA =>
           p2c.awo_tx_data    <= wdata;
           p2c.awo_tx_data_we <= '1';
-        when C_ADDR_NUM_DATA_BITS =>
-          p2c.rw_num_data_bits <= to_integer(unsigned(wdata));
         when others =>
           null;
       end case;
@@ -89,6 +79,17 @@ begin
     end if;
 
   end process p_aux;
+
+  p_write_reg : process(clk, arst) is
+  begin
+    if arst = '1' then
+      p2c.rw_num_data_bits <= 8;
+    elsif rising_edge(clk) then
+      if cs = '1' and wr = '1' and to_integer(addr) = C_ADDR_NUM_DATA_BITS then
+        p2c.rw_num_data_bits <= to_integer(unsigned(wdata));
+      end if;
+    end if;
+  end process p_write_reg;
 
   p_read_reg : process(all) is
   begin

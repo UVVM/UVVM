@@ -52,6 +52,7 @@ entity uart_rx_vvc is
   port(
     uart_vvc_rx : in std_logic
   );
+  constant C_INSTANCE_IDX_OK : boolean := check_vvc_instance_idx(GC_INSTANCE_IDX, C_VVC_MAX_INSTANCE_NUM, C_VVC_NAME);
 end entity uart_rx_vvc;
 
 architecture behave of uart_rx_vvc is
@@ -387,8 +388,8 @@ begin
       v_edge_time          := now;
       v_edge2edge_time     := v_edge_time - v_previous_edge_time;
 
-      -- add 1 ps to avoid rounding error
-      check_value(v_edge2edge_time >= vvc_config.bit_rate_checker.min_period - 1 ps, vvc_config.bit_rate_checker.alert_level, "Checking bit_rate minimum period: " & to_string(vvc_config.bit_rate_checker.min_period), C_SCOPE, ID_NEVER);
+      -- Allow 1 ps (or one resolution step) for rounding. 1 ps is written as ns / 1000, since GHDL rejects ps at ns resolution.
+      check_value(v_edge2edge_time >= vvc_config.bit_rate_checker.min_period - maximum(ns / 1000, std.env.resolution_limit), vvc_config.bit_rate_checker.alert_level, "Checking bit_rate minimum period: " & to_string(vvc_config.bit_rate_checker.min_period), C_SCOPE, ID_NEVER);
     end if;
 
     wait for 0 ns;                      -- I delta cycle delay to get away from the uart_vvc_rx'event

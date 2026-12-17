@@ -1,5 +1,5 @@
 CAPI=2:
-name: uvvm:uvvm:uvvm_util:2.22.0
+name: uvvm:uvvm:uvvm_util:2.22.1
 filesets:
   rtl:
     files:

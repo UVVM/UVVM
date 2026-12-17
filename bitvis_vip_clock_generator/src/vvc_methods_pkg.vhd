@@ -204,7 +204,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "set_clock_period";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx) -- First part common for all
-                                     & ", " & to_string(clock_period) & ")";
+                                     & ", " & to_string(clock_period, ns) & ")";
   begin
     set_general_target_and_command_fields(VVCT, vvc_instance_idx, C_PROC_CALL, msg, QUEUED, SET_CLOCK_PERIOD);
     shared_vvc_cmd.clock_period := clock_period;
@@ -220,7 +220,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "set_clock_high_time";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx) -- First part common for all
-                                     & ", " & to_string(clock_high_time) & ")";
+                                     & ", " & to_string(clock_high_time, ns) & ")";
   begin
     set_general_target_and_command_fields(VVCT, vvc_instance_idx, C_PROC_CALL, msg, QUEUED, SET_CLOCK_HIGH_TIME);
     shared_vvc_cmd.clock_high_time := clock_high_time;
@@ -236,7 +236,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "set_clock_max_jitter";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx) -- First part common for all
-                                     & ", " & to_string(clock_max_jitter) & ")";
+                                     & ", " & to_string(clock_max_jitter, ns) & ")";
   begin
     set_general_target_and_command_fields(VVCT, vvc_instance_idx, C_PROC_CALL, msg, QUEUED, SET_CLOCK_MAX_JITTER);
     shared_vvc_cmd.clock_max_jitter := clock_max_jitter;

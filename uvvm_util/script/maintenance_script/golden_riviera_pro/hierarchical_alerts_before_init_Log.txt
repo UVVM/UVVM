@@ -2,7 +2,7 @@ UVVM:
 UVVM: 
 UVVM: ID_LOG_HDR                         0.0 ns  TB seq                         Verifying the global alert hierarchy procedures before the hierarchy is initialized
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-UVVM: ID_POS_ACK                         0.0 ns  TB seq                         check_value(int, 0) => OK. Value was 0. 'Verifying default top level stop limit'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq                         check_value(int, 1) => OK. Value was 1. 'Verifying default top level stop limit'
 UVVM: ID_POS_ACK                         0.0 ns  TB seq                         check_value(int, 2) => OK. Value was 2. 'Verifying top level stop limit'
 UVVM: 
 UVVM: ***  WARNING #1  ***

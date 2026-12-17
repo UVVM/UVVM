@@ -1,6 +1,15 @@
 Bitvis VIP axistream (AXI4-Stream) - Overview on Versions and Changes
 ==============================================================
 
+v6.1.6
+----------
+Released: 2026-12-17
+- Changed the BFM log and alert messages and the VVC command log messages to have a consistent format, the same as the
+  other BFMs.
+- Changed the first mismatch index in the BFM expect alerts to count from 0, the same as the log messages.
+- Added a workaround for Vivado Simulator (Xsim) 2026.2 in the BFM, which used a large amount of memory or crashed when
+  elaborating the default strb, id, dest and user arrays. No functional change.
+
 v6.1.5
 ----------
 Released: 2026-10-27

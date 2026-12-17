@@ -127,9 +127,8 @@ UVVM:
 UVVM: 
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.(uvvm)                  check_value(slv, x"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF") => OK. Value was
 UVVM:                                                                           x"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF". 'Test wide vector, HEX, OK'
-UVVM: ID_POS_ACK                         0.0 ns  TB seq.(uvvm)                  check_value(slv, x"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF (too wide to be converted to integer)") =>
-UVVM:                                                                           OK. Value was x"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF (too wide to be converted to integer)". 'Test
-UVVM:                                                                           wide vector, DEC, OK'
+UVVM: ID_POS_ACK                         0.0 ns  TB seq.(uvvm)                  check_value(slv, d"340282366920938463463374607431768211455") => OK. Value was
+UVVM:                                                                           d"340282366920938463463374607431768211455". 'Test wide vector, DEC, OK'
 UVVM: ID_UTIL_SETUP                      0.0 ns  TB seq.                        incremented expected ERRORs by 2.
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(bool, true) => OK. Value was true. 'Boolean check true vs true, OK'
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(bool, true) => OK. Value was true. 'check_value should return true'

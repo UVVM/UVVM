@@ -1,6 +1,16 @@
 External VIP APB - Overview on Versions and Changes
 ==============================================================
 
+v1.0.2
+----------
+Released: 2026-12-17
+- Changed C_VVC_CMD_BYTE_ENABLE_MAX_LENGTH to be calculated from the data max length and removed option to change
+  value from adaptations_pkg.
+- Changed the BFM log and alert messages and the VVC command log messages to have a consistent format, the same as the
+  other BFMs.
+- Added a workaround for Vivado Simulator (Xsim) 2026.2 in the VVC, which ignored the default value of the interface
+  port. The VVC now drives the default value explicitly. No functional change.
+
 v1.0.1
 ----------
 Released: 2026-10-27

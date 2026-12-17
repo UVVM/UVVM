@@ -1,6 +1,14 @@
 Bitvis VIP Avalon MM (Memory Mapped) - Overview on Versions and Changes
 ==============================================================
 
+v4.2.1
+----------
+Released: 2026-12-17
+- Changed C_VVC_CMD_BYTE_ENABLE_MAX_LENGTH to be calculated from the data max length and removed option to change
+  value from adaptations_pkg.
+- Changed the BFM log messages and the VVC command log messages to have a consistent format, the same as the other BFMs.
+- Added the proc_name parameter to avalon_mm_check_response().
+
 v4.2.0
 ----------
 Released: 2026-10-27

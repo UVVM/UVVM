@@ -753,7 +753,7 @@ package body spi_bfm_pkg is
     constant ext_proc_call                : in string                         := "" -- External proc_call. Overwrite if called from another BFM procedure
   ) is
     constant C_LOCAL_PROC_NAME                 : string                                        := "spi_master_transmit_and_receive";
-    constant C_LOCAL_PROC_CALL                 : string                                        := C_LOCAL_PROC_NAME;
+    constant C_LOCAL_PROC_CALL                 : string                                        := C_LOCAL_PROC_NAME & "(" & to_string(tx_data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     constant C_ACCESS_SIZE                     : integer                                       := tx_data'length;
     -- Helper variables
     variable v_access_done                     : boolean                                       := false;
@@ -829,7 +829,6 @@ package body spi_bfm_pkg is
             v_rx_data(get_rx_bit_idx(C_ACCESS_SIZE, v_rx_count, config.bit_order)) := miso;
             sclk                                                                   <= not config.CPOL;
           end if;
-          log(config.id_for_bfm, v_proc_call.all & "=> " & to_string(v_tx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & " completed." & add_msg_delimiter(msg), scope, msg_id_panel);
           v_access_done := true;
         end if;
       end loop;
@@ -852,18 +851,16 @@ package body spi_bfm_pkg is
       wait for 0 ns;                    -- delta cycle
 
       if (v_tx_count /= C_ACCESS_SIZE - 1) or (v_rx_count /= C_ACCESS_SIZE) then
-        alert(note, " v_tx_count /= C_ACCESS_SIZE-1 or v_rx_count /= C_ACCESS_SIZE then");
-        alert(note, to_string(v_tx_count) & " /= " & to_string(C_ACCESS_SIZE - 1) & " or" & to_string(v_rx_count) & " /= " & to_string(C_ACCESS_SIZE));
-        alert(note, C_LOCAL_PROC_NAME & " ss_n not kept low for v_tx_data size duration");
+        alert(note, v_proc_call.all & "=> Failed. ss_n not kept low for the tx_data size duration." & add_msg_delimiter(msg), scope);
       else
         rx_data := v_rx_data;
       end if;
     else
-      alert(error, C_LOCAL_PROC_NAME & " ss_n not low when expected.");
+      alert(error, v_proc_call.all & "=> Failed. ss_n not low when expected." & add_msg_delimiter(msg), scope);
     end if;
 
     if ext_proc_call = "" then
-      log(config.id_for_bfm, v_proc_call.all & "=> Transmitted: " & to_string(v_tx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & ". Received: " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, v_proc_call.all & "=> completed, transmitted data = " & to_string(v_tx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & ", received data = " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
     -- Log will be handled by calling procedure (e.g. spi_master_transmit_and_check)
     end if;
@@ -906,7 +903,11 @@ package body spi_bfm_pkg is
   begin
     -- Check length of tx_data and rx_data
     if tx_data'length /= rx_data'length then
-      alert(error, ext_proc_call & " tx_data and rx_data have different sizes.");
+      if ext_proc_call = "" then
+        alert(error, "spi_master_transmit_and_receive()=> Failed. tx_data and rx_data have different sizes." & add_msg_delimiter(msg), scope);
+      else
+        alert(error, ext_proc_call & " while executing spi_master_transmit_and_receive=> Failed. tx_data and rx_data have different sizes." & add_msg_delimiter(msg), scope);
+      end if;
     end if;
 
     for idx in 0 to (tx_data'length - 1) loop
@@ -944,7 +945,7 @@ package body spi_bfm_pkg is
     constant config                       : in t_spi_bfm_config               := C_SPI_BFM_CONFIG_DEFAULT
   ) is
     constant C_LOCAL_PROC_NAME : string  := "spi_master_transmit_and_check";
-    constant C_LOCAL_PROC_CALL : string  := C_LOCAL_PROC_NAME;
+    constant C_LOCAL_PROC_CALL : string  := C_LOCAL_PROC_NAME & "(" & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     -- Normalize range
     variable v_normalized_data_exp : std_logic_vector(data_exp'length - 1 downto 0) := data_exp;
     -- Helper variables
@@ -969,7 +970,7 @@ package body spi_bfm_pkg is
       v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_rx_data, v_normalized_data_exp, MATCH_STD, NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
       alert(alert_level, C_LOCAL_PROC_CALL & "=> Failed. Was " & to_string(v_rx_data, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data_exp, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
     else
-      log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> OK, read data = " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> OK, received data = " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure;
 
@@ -987,12 +988,12 @@ package body spi_bfm_pkg is
     constant config                       : in t_spi_bfm_config               := C_SPI_BFM_CONFIG_DEFAULT
   ) is
     constant C_LOCAL_PROC_NAME              : string := "spi_master_transmit_and_check";
-    constant C_LOCAL_PROC_CALL              : string := C_LOCAL_PROC_NAME;
+    constant C_LOCAL_PROC_CALL              : string := C_LOCAL_PROC_NAME & "(" & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_action_when_transfer_is_done : t_action_when_transfer_is_done; -- between words and after transfer
   begin
     -- Check length of tx_data and data_exp
     if tx_data'length /= data_exp'length then
-      alert(error, C_LOCAL_PROC_CALL & " tx_data and data_exp have different sizes.");
+      alert(error, C_LOCAL_PROC_CALL & "=> Failed. tx_data and data_exp have different sizes." & add_msg_delimiter(msg), scope);
     end if;
 
     for idx in 0 to (tx_data'length - 1) loop
@@ -1028,11 +1029,12 @@ package body spi_bfm_pkg is
     constant config                       : in t_spi_bfm_config               := C_SPI_BFM_CONFIG_DEFAULT
   ) is
     constant C_LOCAL_PROC_NAME : string := "spi_master_transmit";
-    constant C_LOCAL_PROC_CALL : string := C_LOCAL_PROC_NAME;
+    constant C_LOCAL_PROC_CALL : string := C_LOCAL_PROC_NAME & "(" & to_string(tx_data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     -- Helper variables
     variable v_rx_data       : std_logic_vector(tx_data'length - 1 downto 0);
   begin
     spi_master_transmit_and_receive(tx_data, v_rx_data, msg, spi_if, action_when_transfer_is_done, scope, msg_id_panel, config, C_LOCAL_PROC_CALL);
+    log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure;
 
   -- Multi-word
@@ -1081,11 +1083,14 @@ package body spi_bfm_pkg is
     constant config                       : in t_spi_bfm_config               := C_SPI_BFM_CONFIG_DEFAULT
   ) is
     constant C_LOCAL_PROC_NAME : string                                        := "spi_master_receive";
-    constant C_LOCAL_PROC_CALL : string                                        := C_LOCAL_PROC_NAME;
+    constant C_LOCAL_PROC_CALL : string                                        := C_LOCAL_PROC_NAME & "()";
     -- Helper variables
     variable v_tx_data       : std_logic_vector(rx_data'length - 1 downto 0) := (others => '0');
+    variable v_rx_data       : std_logic_vector(rx_data'length - 1 downto 0);
   begin
-    spi_master_transmit_and_receive(v_tx_data, rx_data, msg, spi_if, action_when_transfer_is_done, scope, msg_id_panel, config, C_LOCAL_PROC_CALL);
+    spi_master_transmit_and_receive(v_tx_data, v_rx_data, msg, spi_if, action_when_transfer_is_done, scope, msg_id_panel, config, C_LOCAL_PROC_CALL);
+    rx_data := v_rx_data;
+    log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> completed, received data = " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure;
 
   -- Multi-word
@@ -1135,7 +1140,7 @@ package body spi_bfm_pkg is
     constant config                       : in t_spi_bfm_config               := C_SPI_BFM_CONFIG_DEFAULT
   ) is
     constant C_LOCAL_PROC_NAME : string                                         := "spi_master_check";
-    constant C_LOCAL_PROC_CALL : string                                         := C_LOCAL_PROC_NAME;
+    constant C_LOCAL_PROC_CALL : string                                         := C_LOCAL_PROC_NAME & "(" & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     -- Normalize range
     variable v_normalized_data_exp : std_logic_vector(data_exp'length - 1 downto 0) := data_exp;
     -- Helper variables
@@ -1161,7 +1166,7 @@ package body spi_bfm_pkg is
       v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_rx_data, v_normalized_data_exp, MATCH_STD, NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
       alert(alert_level, C_LOCAL_PROC_CALL & "=> Failed. Was " & to_string(v_rx_data, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data_exp, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
     else
-      log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> OK, read data = " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> OK, received data = " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure;
 
@@ -1222,7 +1227,7 @@ package body spi_bfm_pkg is
   ) is
     -- Local_proc_name/call used if called from sequencer or VVC
     constant C_LOCAL_PROC_NAME : string                                        := "spi_slave_transmit_and_receive";
-    constant C_LOCAL_PROC_CALL : string                                        := C_LOCAL_PROC_NAME;
+    constant C_LOCAL_PROC_CALL : string                                        := C_LOCAL_PROC_NAME & "(" & to_string(tx_data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     constant C_ACCESS_SIZE     : integer                                       := rx_data'length;
     -- Helper variables
     variable v_rx_data       : std_logic_vector(rx_data'range)               := (others => 'X');
@@ -1253,7 +1258,7 @@ package body spi_bfm_pkg is
     elsif (ss_n = '0') then             -- master active
       case when_to_start_transfer is
         when START_TRANSFER_ON_NEXT_SS =>
-          if (ss_n = '0') and (ss_n'last_active > 0 ns) then
+          if (ss_n = '0') and (ss_n'last_event > 0 ns) then
             wait until falling_edge(ss_n) or (terminate_access = '1');
           end if;
         when others =>                  -- START_TRANSFER_IMMEDIATE
@@ -1358,10 +1363,10 @@ package body spi_bfm_pkg is
     if v_terminated then
     -- terminated
     elsif (v_tx_count < C_ACCESS_SIZE - 1) then
-      alert(aborted_alert_level, v_proc_call.all & " ss_n not kept active for tx_data size duration." & add_msg_delimiter(msg), scope);
+      alert(aborted_alert_level, v_proc_call.all & "=> Failed. ss_n not kept active for the tx_data size duration." & add_msg_delimiter(msg), scope);
       aborted := true;
     elsif (v_rx_count < C_ACCESS_SIZE) then
-      alert(aborted_alert_level, v_proc_call.all & " ss_n not kept active for rx_data size duration." & add_msg_delimiter(msg), scope);
+      alert(aborted_alert_level, v_proc_call.all & "=> Failed. ss_n not kept active for the rx_data size duration." & add_msg_delimiter(msg), scope);
       aborted := true;
     else
       rx_data := v_rx_data;
@@ -1374,8 +1379,7 @@ package body spi_bfm_pkg is
     miso <= 'Z';
 
     if ext_proc_call = "" and not (v_terminated) then
-      log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & " rx completed." & add_msg_delimiter(msg), scope, msg_id_panel);
-      log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> " & to_string(v_bfm_tx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & " tx completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> completed, transmitted data = " & to_string(v_bfm_tx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & ", received data = " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
     -- Log will be handled by calling procedure (e.g. spi_master_transmit_and_check)
     end if;
@@ -1498,14 +1502,26 @@ package body spi_bfm_pkg is
     constant config                 : in t_spi_bfm_config         := C_SPI_BFM_CONFIG_DEFAULT;
     constant ext_proc_call          : in string                   := "" -- External proc_call. Overwrite if called from another BFM procedure
   ) is
+    variable v_when_to_start_transfer : t_when_to_start_transfer;
   begin
     -- Check length of tx_data and rx_data
     if tx_data'length /= rx_data'length then
-      alert(error, ext_proc_call & "tx_data and rx_data have different sizes.");
+      if ext_proc_call = "" then
+        alert(error, "spi_slave_transmit_and_receive()=> Failed. tx_data and rx_data have different sizes." & add_msg_delimiter(msg), scope);
+      else
+        alert(error, ext_proc_call & " while executing spi_slave_transmit_and_receive=> Failed. tx_data and rx_data have different sizes." & add_msg_delimiter(msg), scope);
+      end if;
     end if;
     for idx in 0 to (tx_data'length - 1) loop
       exit when (terminate_access = '1');
-      spi_slave_transmit_and_receive(tx_data(idx), rx_data(idx), aborted, msg, spi_if, terminate_access, aborted_alert_level, when_to_start_transfer, scope, msg_id_panel, config, ext_proc_call);
+      -- Only the first word may wait for the next ss_n. The following words belong to the same transfer,
+      -- where the master can hold ss_n low between words, so they start immediately.
+      if idx = 0 then
+        v_when_to_start_transfer := when_to_start_transfer;
+      else
+        v_when_to_start_transfer := START_TRANSFER_IMMEDIATE;
+      end if;
+      spi_slave_transmit_and_receive(tx_data(idx), rx_data(idx), aborted, msg, spi_if, terminate_access, aborted_alert_level, v_when_to_start_transfer, scope, msg_id_panel, config, ext_proc_call);
       exit when (aborted = True);
     end loop;
   end procedure;
@@ -1592,7 +1608,7 @@ package body spi_bfm_pkg is
         v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_rx_data, v_normalized_data_exp, MATCH_STD, NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
         alert(alert_level, C_LOCAL_PROC_CALL & "=> Failed. Was " & to_string(v_rx_data, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data_exp, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
       else
-        log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> OK, read data = " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+        log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> OK, received data = " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
       end if;
     else
       alert(warning, C_LOCAL_PROC_CALL & "=> Failed. Terminate access received." & add_msg_delimiter(msg), scope);
@@ -1631,15 +1647,23 @@ package body spi_bfm_pkg is
     constant config                 : in t_spi_bfm_config         := C_SPI_BFM_CONFIG_DEFAULT
   ) is
     constant C_LOCAL_PROC_CALL : string := "spi_slave_transmit_and_check"; -- External proc_call; overwrite if called from other BFM procedure like spi_*_check
+    variable v_when_to_start_transfer : t_when_to_start_transfer;
   begin
     -- Check length of tx_data and rx_data
     if tx_data'length /= data_exp'length then
-      alert(error, C_LOCAL_PROC_CALL & " tx_data and data_exp have different sizes.");
+      alert(error, C_LOCAL_PROC_CALL & "=> Failed. tx_data and data_exp have different sizes." & add_msg_delimiter(msg), scope);
     end if;
     for idx in 0 to (tx_data'length - 1) loop
       exit when (terminate_access = '1');
+      -- Only the first word may wait for the next ss_n. The following words belong to the same transfer,
+      -- where the master can hold ss_n low between words, so they start immediately.
+      if idx = 0 then
+        v_when_to_start_transfer := when_to_start_transfer;
+      else
+        v_when_to_start_transfer := START_TRANSFER_IMMEDIATE;
+      end if;
       -- call single-word procedure - will handle error checking
-      spi_slave_transmit_and_check(tx_data(idx), data_exp(idx), msg, spi_if, terminate_access, alert_level, when_to_start_transfer, scope, msg_id_panel, config);
+      spi_slave_transmit_and_check(tx_data(idx), data_exp(idx), msg, spi_if, terminate_access, alert_level, v_when_to_start_transfer, scope, msg_id_panel, config);
     end loop;
 
     if terminate_access = '1' then
@@ -1683,8 +1707,13 @@ package body spi_bfm_pkg is
     constant C_LOCAL_PROC_CALL : string := C_LOCAL_PROC_NAME & "(" & to_string(tx_data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     -- Helper variables
     variable v_rx_data       : std_logic_vector(tx_data'length - 1 downto 0); -- := (others => '0');
+    variable v_aborted       : boolean;
   begin
-    spi_slave_transmit_and_receive(tx_data, v_rx_data, aborted, msg, spi_if, terminate_access, NO_ALERT, when_to_start_transfer, scope, msg_id_panel, config, C_LOCAL_PROC_CALL);
+    spi_slave_transmit_and_receive(tx_data, v_rx_data, v_aborted, msg, spi_if, terminate_access, NO_ALERT, when_to_start_transfer, scope, msg_id_panel, config, C_LOCAL_PROC_CALL);
+    aborted := v_aborted;
+    if terminate_access = '0' and not v_aborted then
+      log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+    end if;
   end procedure;
 
   -- Overload with terminate_access and without aborted
@@ -1702,8 +1731,12 @@ package body spi_bfm_pkg is
     constant C_LOCAL_PROC_CALL : string := C_LOCAL_PROC_NAME & "(" & to_string(tx_data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     -- Helper variables
     variable v_rx_data       : std_logic_vector(tx_data'length - 1 downto 0); -- := (others => '0');
+    variable v_aborted       : boolean;
   begin
-    spi_slave_transmit_and_receive(tx_data, v_rx_data, v_no_aborted, msg, spi_if, terminate_access, ERROR, when_to_start_transfer, scope, msg_id_panel, config, C_LOCAL_PROC_CALL);
+    spi_slave_transmit_and_receive(tx_data, v_rx_data, v_aborted, msg, spi_if, terminate_access, ERROR, when_to_start_transfer, scope, msg_id_panel, config, C_LOCAL_PROC_CALL);
+    if terminate_access = '0' and not v_aborted then
+      log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+    end if;
   end procedure;
 
   -- Overload without terminate_access without aborted
@@ -1740,6 +1773,9 @@ package body spi_bfm_pkg is
   begin
     -- call multi-word procedure
     spi_slave_transmit_and_receive(tx_data, v_tx_data, msg, spi_if, terminate_access, when_to_start_transfer, scope, msg_id_panel, config, C_LOCAL_PROC_CALL);
+    if terminate_access = '0' then
+      log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+    end if;
   end procedure;
 
   -- Multi-word without terminate_access
@@ -1773,11 +1809,18 @@ package body spi_bfm_pkg is
     constant config                 : in t_spi_bfm_config         := C_SPI_BFM_CONFIG_DEFAULT
   ) is
     constant C_LOCAL_PROC_NAME : string                                        := "spi_slave_receive";
-    constant C_LOCAL_PROC_CALL : string                                        := C_LOCAL_PROC_NAME & "(" & to_string(rx_data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+    constant C_LOCAL_PROC_CALL : string                                        := C_LOCAL_PROC_NAME & "()";
     -- Helper variables
     variable v_tx_data       : std_logic_vector(rx_data'length - 1 downto 0) := (others => '0');
+    variable v_rx_data       : std_logic_vector(rx_data'length - 1 downto 0);
+    variable v_aborted       : boolean;
   begin
-    spi_slave_transmit_and_receive(v_tx_data, rx_data, aborted, msg, spi_if, terminate_access, NO_ALERT, when_to_start_transfer, scope, msg_id_panel, config, C_LOCAL_PROC_CALL);
+    spi_slave_transmit_and_receive(v_tx_data, v_rx_data, v_aborted, msg, spi_if, terminate_access, NO_ALERT, when_to_start_transfer, scope, msg_id_panel, config, C_LOCAL_PROC_CALL);
+    rx_data := v_rx_data;
+    aborted := v_aborted;
+    if terminate_access = '0' and not v_aborted then
+      log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> completed, received data = " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+    end if;
   end procedure;
 
   -- Overload with terminate_access and without aborted
@@ -1825,12 +1868,15 @@ package body spi_bfm_pkg is
     constant config                 : in t_spi_bfm_config         := C_SPI_BFM_CONFIG_DEFAULT
   ) is
     constant C_LOCAL_PROC_NAME : string                                                                   := "spi_slave_receive";
-    constant C_LOCAL_PROC_CALL : string                                                                   := C_LOCAL_PROC_NAME & "(" & to_string(rx_data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+    constant C_LOCAL_PROC_CALL : string                                                                   := C_LOCAL_PROC_NAME & "()";
     -- Helper variables
     variable v_rx_data       : t_slv_array(rx_data'length - 1 downto 0)(rx_data(0)'length - 1 downto 0) := (others => (others => '0'));
   begin
     -- call multi-word procedure
     spi_slave_transmit_and_receive(v_rx_data, rx_data, msg, spi_if, terminate_access, when_to_start_transfer, scope, msg_id_panel, config, C_LOCAL_PROC_CALL);
+    if terminate_access = '0' then
+      log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> completed, received data = " & to_string(rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+    end if;
   end procedure;
 
   -- Multi-word without terminate_access
@@ -1889,13 +1935,13 @@ package body spi_bfm_pkg is
       end loop;
 
       if (v_aborted) then
-        alert(alert_level, C_LOCAL_PROC_CALL & "=> Failed. SPI transaction aborted." & LF & add_msg_delimiter(msg), scope);
+        alert(alert_level, C_LOCAL_PROC_CALL & "=> Failed. SPI transaction aborted." & add_msg_delimiter(msg), scope);
       elsif not v_check_ok then
         -- Use binary representation when mismatch is due to weak signals
         v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_rx_data, v_normalized_data_exp, MATCH_STD, NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
         alert(alert_level, C_LOCAL_PROC_CALL & "=> Failed. Was " & to_string(v_rx_data, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(v_normalized_data_exp, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
       else
-        log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> OK, read data = " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+        log(config.id_for_bfm, C_LOCAL_PROC_CALL & "=> OK, received data = " & to_string(v_rx_data, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
       end if;
     else
       alert(warning, C_LOCAL_PROC_CALL & "=> Failed. Terminate access received." & add_msg_delimiter(msg), scope);
@@ -1933,11 +1979,19 @@ package body spi_bfm_pkg is
   ) is
     constant C_LOCAL_PROC_NAME : string := "spi_slave_check";
     constant C_LOCAL_PROC_CALL : string := C_LOCAL_PROC_NAME & "(" & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+    variable v_when_to_start_transfer : t_when_to_start_transfer;
   begin
     for idx in 0 to (data_exp'length - 1) loop
       exit when (terminate_access = '1');
+      -- Only the first word may wait for the next ss_n. The following words belong to the same transfer,
+      -- where the master can hold ss_n low between words, so they start immediately.
+      if idx = 0 then
+        v_when_to_start_transfer := when_to_start_transfer;
+      else
+        v_when_to_start_transfer := START_TRANSFER_IMMEDIATE;
+      end if;
       -- call singl-word procedure - will handle error check
-      spi_slave_check(data_exp(idx), msg, spi_if, terminate_access, alert_level, when_to_start_transfer, scope, msg_id_panel, config);
+      spi_slave_check(data_exp(idx), msg, spi_if, terminate_access, alert_level, v_when_to_start_transfer, scope, msg_id_panel, config);
     end loop;
 
     if terminate_access = '1' then

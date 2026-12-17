@@ -222,7 +222,8 @@ package avalon_mm_bfm_pkg is
     constant alert_level  : in t_alert_level          := error;
     constant scope        : in string                 := C_BFM_SCOPE;
     constant msg_id_panel : in t_msg_id_panel         := shared_msg_id_panel;
-    constant config       : in t_avalon_mm_bfm_config := C_AVALON_MM_BFM_CONFIG_DEFAULT
+    constant config       : in t_avalon_mm_bfm_config := C_AVALON_MM_BFM_CONFIG_DEFAULT;
+    constant proc_name    : in string                 := "avalon_mm_check_response" -- Overwrite if called from another procedure
   );
 
   procedure avalon_mm_lock(
@@ -396,7 +397,7 @@ package body avalon_mm_bfm_pkg is
 
     avalon_mm_if <= init_avalon_mm_if_signals(avalon_mm_if.address'length, avalon_mm_if.writedata'length, avalon_mm_if.lock);
 
-    log(config.id_for_bfm, C_PROC_CALL & " completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure avalon_mm_write;
 
   function is_readdatavalid_active(
@@ -451,7 +452,7 @@ package body avalon_mm_bfm_pkg is
     constant C_PROC_CALL : string := "avalon_mm_check(A:" & to_string(addr_value, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
   begin
     avalon_mm_read_request(addr_value, msg, clk, avalon_mm_if, scope, msg_id_panel, config, C_PROC_CALL);
-    avalon_mm_check_response(addr_value, data_exp, msg, clk, avalon_mm_if, alert_level, scope, msg_id_panel, config);
+    avalon_mm_check_response(addr_value, data_exp, msg, clk, avalon_mm_if, alert_level, scope, msg_id_panel, config, "avalon_mm_check");
   end procedure avalon_mm_check;
 
   procedure avalon_mm_reset(
@@ -465,7 +466,7 @@ package body avalon_mm_bfm_pkg is
   ) is
     constant C_PROC_CALL : string := "avalon_mm_reset(num_rst_cycles=" & to_string(num_rst_cycles) & ")";
   begin
-    log(config.id_for_bfm, C_PROC_CALL & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
     avalon_mm_if       <= init_avalon_mm_if_signals(avalon_mm_if.address'length, avalon_mm_if.writedata'length);
     avalon_mm_if.reset <= '1';
     for i in 1 to num_rst_cycles loop
@@ -571,7 +572,7 @@ package body avalon_mm_bfm_pkg is
     end if;
 
     if ext_proc_call = "" then
-      log(config.id_for_bfm, v_proc_call.all & " completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, v_proc_call.all & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
     -- Log will be handled by calling procedure (e.g. avalon_mm_check)
     end if;
@@ -590,7 +591,7 @@ package body avalon_mm_bfm_pkg is
     constant config       : in t_avalon_mm_bfm_config := C_AVALON_MM_BFM_CONFIG_DEFAULT;
     constant proc_name    : in string                 := "avalon_mm_read_response" -- Overwrite if called from another procedure
   ) is
-    constant C_PROC_CALL : string := "avalon_mm_read_response(A:" & to_string(addr_value, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+    constant C_PROC_CALL : string := proc_name & "(A:" & to_string(addr_value, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
 
     -- normalize_and_check to the DUT addr/data widths
     variable v_normalized_data      : std_logic_vector(avalon_mm_if.readdata'length - 1 downto 0) := normalize_and_check(data_value, avalon_mm_if.readdata, ALLOW_NARROWER, "data", "avalon_mm_if.readdata", msg);
@@ -617,7 +618,7 @@ package body avalon_mm_bfm_pkg is
       for cycle in 1 to config.max_wait_cycles loop
         -- Check for readdatavalid
         if is_readdatavalid_active(avalon_mm_if, config) then
-          log(config.id_for_bfm, "readdatavalid was active after " & to_string(cycle) & " clock cycles", scope, msg_id_panel);
+          log(config.id_for_bfm, C_PROC_CALL & "=> readdatavalid was active after " & to_string(cycle) & " clock cycles." & add_msg_delimiter(msg), scope, msg_id_panel);
           exit;
 
         else
@@ -646,8 +647,8 @@ package body avalon_mm_bfm_pkg is
     wait_on_bfm_exit(clk, config.bfm_sync, config.hold_time, v_time_of_falling_edge, v_time_of_rising_edge);
     shared_avalon_last_response_timestamp := now;
 
-    if proc_name = "avalon_mm_read_response" then
-      log(config.id_for_bfm, C_PROC_CALL & "=> " & to_string(data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+    if proc_name = "avalon_mm_read_response" or proc_name = "avalon_mm_read" then
+      log(config.id_for_bfm, C_PROC_CALL & "=> completed, received data = " & to_string(data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure avalon_mm_read_response;
 
@@ -660,9 +661,10 @@ package body avalon_mm_bfm_pkg is
     constant alert_level  : in t_alert_level          := error;
     constant scope        : in string                 := C_BFM_SCOPE;
     constant msg_id_panel : in t_msg_id_panel         := shared_msg_id_panel;
-    constant config       : in t_avalon_mm_bfm_config := C_AVALON_MM_BFM_CONFIG_DEFAULT
+    constant config       : in t_avalon_mm_bfm_config := C_AVALON_MM_BFM_CONFIG_DEFAULT;
+    constant proc_name    : in string                 := "avalon_mm_check_response" -- Overwrite if called from another procedure
   ) is
-    constant C_PROC_NAME : string := "avalon_mm_check_response";
+    constant C_PROC_NAME : string := proc_name;
     constant C_PROC_CALL : string := C_PROC_NAME & "(A:" & to_string(addr_value, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
 
     -- normalize_and_check to the DUT addr/data widths
@@ -704,7 +706,7 @@ package body avalon_mm_bfm_pkg is
   ) is
     constant C_PROC_CALL : string := "avalon_mm_lock()";
   begin
-    log(config.id_for_bfm, C_PROC_CALL & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
     avalon_mm_if.lock <= '1';
   end procedure avalon_mm_lock;
 
@@ -717,7 +719,7 @@ package body avalon_mm_bfm_pkg is
   ) is
     constant C_PROC_CALL : string := "avalon_mm_unlock()";
   begin
-    log(config.id_for_bfm, C_PROC_CALL & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
     avalon_mm_if.lock <= '0';
   end procedure avalon_mm_unlock;
 

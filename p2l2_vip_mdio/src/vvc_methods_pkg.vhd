@@ -585,7 +585,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_phy_c22_expect_write";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", REG:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_reg_addr : unsigned(C_MDIO_REG_ADDR_WIDTH_C22-1 downto 0) := -- clause 22: 5 bits
              normalize_and_check(reg_addr, shared_vvc_cmd.reg_addr(C_MDIO_REG_ADDR_WIDTH_C22-1 downto 0), ALLOW_WIDER_NARROWER, "reg_addr", "shared_vvc_cmd.reg_addr", C_PROC_CALL & " called with too wide reg_addr. " & msg);
     variable v_normalised_data    : std_ulogic_vector(C_VVC_CMD_DATA_LENGTH-1 downto 0) :=
@@ -634,7 +634,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_phy_c22_receive_write";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
+                                     & ", REG:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
                                      & return_string1_if_true_otherwise_string2(", " & to_upper(to_string(data_routing)), "", data_routing /= NA) & ")";
     variable v_normalised_reg_addr : unsigned(C_MDIO_REG_ADDR_WIDTH_C22-1 downto 0) := -- clause 22: 5 bits
              normalize_and_check(reg_addr, shared_vvc_cmd.reg_addr(C_MDIO_REG_ADDR_WIDTH_C22-1 downto 0), ALLOW_WIDER_NARROWER, "reg_addr", "shared_vvc_cmd.reg_addr", C_PROC_CALL & " called with too wide reg_addr. " & msg);
@@ -668,7 +668,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_phy_c22_reply_read";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", REG:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_reg_addr : unsigned(C_MDIO_REG_ADDR_WIDTH_C22-1 downto 0) := -- clause 22: 5 bits
              normalize_and_check(reg_addr, shared_vvc_cmd.reg_addr(C_MDIO_REG_ADDR_WIDTH_C22-1 downto 0), ALLOW_WIDER_NARROWER, "reg_addr", "shared_vvc_cmd.reg_addr", C_PROC_CALL & " called with too wide reg_addr. " & msg);
     variable v_normalised_data    : std_ulogic_vector(C_VVC_CMD_DATA_LENGTH-1 downto 0) :=
@@ -703,7 +703,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_phy_c45_expect_address";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", A:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(dev_addr, shared_vvc_cmd.dev_addr, ALLOW_WIDER_NARROWER, "dev_addr", "shared_vvc_cmd.dev_addr", C_PROC_CALL & " called with too wide dev_addr. " & msg);
     variable v_normalised_address  : unsigned(C_VVC_CMD_REG_ADDR_LENGTH-1 downto 0) :=
@@ -752,7 +752,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_phy_c45_receive_address";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
+                                     & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
                                      & return_string1_if_true_otherwise_string2(", " & to_upper(to_string(data_routing)), "", data_routing /= NA) & ")";
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(dev_addr, shared_vvc_cmd.dev_addr, ALLOW_WIDER_NARROWER, "dev_addr", "shared_vvc_cmd.dev_addr", C_PROC_CALL & " called with too wide dev_addr. " & msg);
@@ -786,7 +786,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_phy_c45_expect_write";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(dev_addr, shared_vvc_cmd.dev_addr, ALLOW_WIDER_NARROWER, "dev_addr", "shared_vvc_cmd.dev_addr", C_PROC_CALL & " called with too wide dev_addr. " & msg);
     variable v_normalised_data    : std_ulogic_vector(C_VVC_CMD_DATA_LENGTH-1 downto 0) :=
@@ -835,7 +835,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_phy_c45_receive_write";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
+                                     & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
                                      & return_string1_if_true_otherwise_string2(", " & to_upper(to_string(data_routing)), "", data_routing /= NA) & ")";
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(dev_addr, shared_vvc_cmd.dev_addr, ALLOW_WIDER_NARROWER, "dev_addr", "shared_vvc_cmd.dev_addr", C_PROC_CALL & " called with too wide dev_addr. " & msg);
@@ -869,7 +869,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_phy_c45_reply_read";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(dev_addr, shared_vvc_cmd.dev_addr, ALLOW_WIDER_NARROWER, "dev_addr", "shared_vvc_cmd.dev_addr", C_PROC_CALL & " called with too wide dev_addr. " & msg);
     variable v_normalised_data    : std_ulogic_vector(C_VVC_CMD_DATA_LENGTH-1 downto 0) :=
@@ -904,7 +904,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_phy_c45_reply_post_read_increment";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(dev_addr, shared_vvc_cmd.dev_addr, ALLOW_WIDER_NARROWER, "dev_addr", "shared_vvc_cmd.dev_addr", C_PROC_CALL & " called with too wide dev_addr. " & msg);
     variable v_normalised_data    : std_ulogic_vector(C_VVC_CMD_DATA_LENGTH-1 downto 0) :=
@@ -940,7 +940,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_phy_c45_expect_write_reg";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", A:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(dev_addr, shared_vvc_cmd.dev_addr, ALLOW_WIDER_NARROWER, "dev_addr", "shared_vvc_cmd.dev_addr", C_PROC_CALL & " called with too wide dev_addr. " & msg);
     variable v_normalised_address  : unsigned(C_VVC_CMD_REG_ADDR_LENGTH-1 downto 0) :=
@@ -994,7 +994,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_phy_c45_receive_write_reg";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
+                                     & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", A:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
                                      & return_string1_if_true_otherwise_string2(", " & to_upper(to_string(data_routing)), "", data_routing /= NA) & ")";
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(dev_addr, shared_vvc_cmd.dev_addr, ALLOW_WIDER_NARROWER, "dev_addr", "shared_vvc_cmd.dev_addr", C_PROC_CALL & " called with too wide dev_addr. " & msg);
@@ -1032,7 +1032,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_phy_c45_reply_read_reg";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", A:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(dev_addr, shared_vvc_cmd.dev_addr, ALLOW_WIDER_NARROWER, "dev_addr", "shared_vvc_cmd.dev_addr", C_PROC_CALL & " called with too wide dev_addr. " & msg);
     variable v_normalised_address  : unsigned(C_VVC_CMD_REG_ADDR_LENGTH-1 downto 0) :=
@@ -1073,7 +1073,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_sta_c22_write";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", PHY:" & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", REG:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_phy_addr : unsigned(C_VVC_CMD_PHY_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(phy_addr, shared_vvc_cmd.phy_addr, ALLOW_WIDER_NARROWER, "phy_addr", "shared_vvc_cmd.phy_addr", C_PROC_CALL & " called with too wide phy_addr. " & msg);
     variable v_normalised_reg_addr : unsigned(C_MDIO_REG_ADDR_WIDTH_C22-1 downto 0) := -- clause 22: 5 bits
@@ -1121,7 +1121,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_sta_c22_read";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
+                                     & ", PHY:" & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", REG:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
                                      & return_string1_if_true_otherwise_string2(", " & to_upper(to_string(data_routing)), "", data_routing /= NA) & ")";
     variable v_normalised_phy_addr : unsigned(C_VVC_CMD_PHY_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(phy_addr, shared_vvc_cmd.phy_addr, ALLOW_WIDER_NARROWER, "phy_addr", "shared_vvc_cmd.phy_addr", C_PROC_CALL & " called with too wide phy_addr. " & msg);
@@ -1156,7 +1156,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_sta_c22_check";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", PHY:" & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", REG:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", EXP:" & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_phy_addr : unsigned(C_VVC_CMD_PHY_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(phy_addr, shared_vvc_cmd.phy_addr, ALLOW_WIDER_NARROWER, "phy_addr", "shared_vvc_cmd.phy_addr", C_PROC_CALL & " called with too wide phy_addr. " & msg);
     variable v_normalised_reg_addr : unsigned(C_MDIO_REG_ADDR_WIDTH_C22-1 downto 0) := -- clause 22: 5 bits
@@ -1192,7 +1192,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_sta_c45_address";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", PRT:" & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", A:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_phy_addr : unsigned(C_VVC_CMD_PHY_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(phy_addr, shared_vvc_cmd.phy_addr, ALLOW_WIDER_NARROWER, "phy_addr", "shared_vvc_cmd.phy_addr", C_PROC_CALL & " called with too wide phy_addr. " & msg);
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
@@ -1227,7 +1227,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_sta_c45_write";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", PRT:" & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_phy_addr : unsigned(C_VVC_CMD_PHY_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(phy_addr, shared_vvc_cmd.phy_addr, ALLOW_WIDER_NARROWER, "phy_addr", "shared_vvc_cmd.phy_addr", C_PROC_CALL & " called with too wide phy_addr. " & msg);
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
@@ -1275,7 +1275,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_sta_c45_read";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
+                                     & ", PRT:" & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
                                      & return_string1_if_true_otherwise_string2(", " & to_upper(to_string(data_routing)), "", data_routing /= NA) & ")";
     variable v_normalised_phy_addr : unsigned(C_VVC_CMD_PHY_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(phy_addr, shared_vvc_cmd.phy_addr, ALLOW_WIDER_NARROWER, "phy_addr", "shared_vvc_cmd.phy_addr", C_PROC_CALL & " called with too wide phy_addr. " & msg);
@@ -1322,7 +1322,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_sta_c45_post_read_increment";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
+                                     & ", PRT:" & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
                                      & return_string1_if_true_otherwise_string2(", " & to_upper(to_string(data_routing)), "", data_routing /= NA) & ")";
     variable v_normalised_phy_addr : unsigned(C_VVC_CMD_PHY_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(phy_addr, shared_vvc_cmd.phy_addr, ALLOW_WIDER_NARROWER, "phy_addr", "shared_vvc_cmd.phy_addr", C_PROC_CALL & " called with too wide phy_addr. " & msg);
@@ -1357,7 +1357,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_sta_c45_check";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", PRT:" & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", EXP:" & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_phy_addr : unsigned(C_VVC_CMD_PHY_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(phy_addr, shared_vvc_cmd.phy_addr, ALLOW_WIDER_NARROWER, "phy_addr", "shared_vvc_cmd.phy_addr", C_PROC_CALL & " called with too wide phy_addr. " & msg);
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
@@ -1394,7 +1394,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_sta_c45_check_post_read_increment";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", PRT:" & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", EXP:" & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_phy_addr : unsigned(C_VVC_CMD_PHY_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(phy_addr, shared_vvc_cmd.phy_addr, ALLOW_WIDER_NARROWER, "phy_addr", "shared_vvc_cmd.phy_addr", C_PROC_CALL & " called with too wide phy_addr. " & msg);
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
@@ -1431,7 +1431,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_sta_c45_write_reg";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", PRT:" & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", A:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_phy_addr : unsigned(C_VVC_CMD_PHY_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(phy_addr, shared_vvc_cmd.phy_addr, ALLOW_WIDER_NARROWER, "phy_addr", "shared_vvc_cmd.phy_addr", C_PROC_CALL & " called with too wide phy_addr. " & msg);
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=
@@ -1484,7 +1484,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_sta_c45_read_reg";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
+                                     & ", PRT:" & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", A:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX)
                                      & return_string1_if_true_otherwise_string2(", " & to_upper(to_string(data_routing)), "", data_routing /= NA) & ")";
     variable v_normalised_phy_addr : unsigned(C_VVC_CMD_PHY_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(phy_addr, shared_vvc_cmd.phy_addr, ALLOW_WIDER_NARROWER, "phy_addr", "shared_vvc_cmd.phy_addr", C_PROC_CALL & " called with too wide phy_addr. " & msg);
@@ -1523,7 +1523,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "mdio_sta_c45_check_reg";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx)  -- First part common for all
-                                     & ", " & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
+                                     & ", PRT:" & to_string(phy_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", DEV:" & to_string(dev_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", A:" & to_string(reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX) & ", EXP:" & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ")";
     variable v_normalised_phy_addr : unsigned(C_VVC_CMD_PHY_ADDR_LENGTH-1 downto 0) :=
              normalize_and_check(phy_addr, shared_vvc_cmd.phy_addr, ALLOW_WIDER_NARROWER, "phy_addr", "shared_vvc_cmd.phy_addr", C_PROC_CALL & " called with too wide phy_addr. " & msg);
     variable v_normalised_dev_addr : unsigned(C_VVC_CMD_DEV_ADDR_LENGTH-1 downto 0) :=

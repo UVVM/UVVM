@@ -152,6 +152,17 @@ package ti_vvc_framework_support_pkg is
     command_idx : integer
   ) return string;
 
+  -------------------------------------------
+  -- check_vvc_instance_idx
+  -------------------------------------------
+  -- Checks if VVC instance index is below
+  -- the maximum allowed instance number
+  impure function check_vvc_instance_idx(
+    instance_idx     : natural;
+    max_instance_num : natural;
+    vvc_name         : string
+  ) return boolean;
+
   --***********************************************
   -- BROADCAST COMMANDS
   --***********************************************
@@ -576,6 +587,20 @@ package body ti_vvc_framework_support_pkg is
     return C_CMD_IDX_PREFIX & to_string(command_idx) & C_CMD_IDX_SUFFIX;
   end function;
 
+  impure function check_vvc_instance_idx(
+    instance_idx     : natural;
+    max_instance_num : natural;
+    vvc_name         : string
+  ) return boolean is
+  begin
+    assert instance_idx < max_instance_num
+    report vvc_name & ": GC_INSTANCE_IDX (" & to_string(instance_idx) & ") " &
+           ">= C_MAX_VVC_INSTANCE_NUM (" & to_string(max_instance_num) & "). " &
+           "Increase C_MAX_VVC_INSTANCE_NUM in adaptations package."
+    severity failure;
+    return instance_idx < max_instance_num;
+  end function;
+
   procedure enable_log_msg(
     signal   VVC_BROADCAST : inout std_logic;
     constant msg_id        : in t_msg_id;
@@ -622,7 +647,7 @@ package body ti_vvc_framework_support_pkg is
     constant C_PROC_NAME : string := "insert_delay";
     constant C_PROC_CALL : string := C_PROC_NAME & "(VVC_BROADCAST, " & to_string(delay) & ")";
   begin
-    transmit_broadcast(VVC_BROADCAST, FLUSH_COMMAND_QUEUE, C_PROC_CALL, NO_ID, msg, NON_QUIET, 0 ns, delay, scope => scope);
+    transmit_broadcast(VVC_BROADCAST, INSERT_DELAY, C_PROC_CALL, NO_ID, msg, NON_QUIET, 0 ns, delay, scope => scope);
   end procedure;
 
   procedure insert_delay(

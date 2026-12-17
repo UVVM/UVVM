@@ -1455,9 +1455,15 @@ begin
       await_completion(MDIO_VVCT, ALL_INSTANCES, 1 ms, "Await all VVCs");
       check_value(now - v_start, 2 * v_frame_time + 4 us, ERROR, "the STA waited 4 us between the writes", C_SCOPE);
 
-      -- insert_delay(VVC_BROADCAST, <number of cycles>) is not tested: UVVM transmits it as FLUSH_COMMAND_QUEUE
-      -- (ti_vvc_framework_support_pkg). The MDC period variant is tested per instance in
-      -- read_of_executor_status_and_inter_bfm_delay.
+      log(ID_LOG_HDR, "insert_delay(VVC_BROADCAST) with a number of cycles", C_SCOPE);
+      ------------------------------------------------------------
+      -- STA: 10 MDC periods of 400 ns between the writes. PHY: 10 rising MDC edges, which come during the first write
+      v_start := now;
+      mdio_sta_c22_write(MDIO_VVCT, C_STA, C_MISSING_PHY_ADDR, "00001", x"0001", "First write");
+      insert_delay(VVC_BROADCAST, 10, "Delay of 10 MDC periods in all VVCs");
+      mdio_sta_c22_write(MDIO_VVCT, C_STA, C_MISSING_PHY_ADDR, "00001", x"0002", "Second write");
+      await_completion(MDIO_VVCT, ALL_INSTANCES, 1 ms, "Await all VVCs");
+      check_value(now - v_start, 2 * v_frame_time + 10 * 400 ns, ERROR, "the STA waited 10 MDC periods between the writes", C_SCOPE);
 
       log(ID_LOG_HDR, "flush_command_queue(VVC_BROADCAST)", C_SCOPE);
       ------------------------------------------------------------

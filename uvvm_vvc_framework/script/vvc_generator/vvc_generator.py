@@ -347,7 +347,7 @@ def add_wrapper_includes(file_handle, vvc_name):
     file_handle.write(division_line + "\n")
 
 
-def add_vvc_entity(file_handle, vvc_name, vvc_channel):
+def add_vvc_entity(file_handle, vvc_name, vvc_channel, is_wrapper=False):
     if vvc_channel != "NA":
         file_handle.write("entity " + vvc_name.lower() + "_" + vvc_channel.lower() + "_vvc is\n")
     else:
@@ -384,6 +384,9 @@ def add_vvc_entity(file_handle, vvc_name, vvc_channel):
     file_handle.write("    -- rst                         : in std_logic; -- Optional VVC Reset\n")
     file_handle.write("    clk                         : in std_logic\n")
     file_handle.write("  );\n")
+    # In a multi-channel VVC the index is checked in the leaf VVCs
+    if not is_wrapper:
+        file_handle.write("  constant C_INSTANCE_IDX_OK : boolean := check_vvc_instance_idx(GC_INSTANCE_IDX, C_VVC_MAX_INSTANCE_NUM, C_VVC_NAME);\n")
     if vvc_channel != "NA":
         file_handle.write("end entity " + vvc_name.lower() + "_" + vvc_channel.lower() + "_vvc;\n")
     else:
@@ -1549,7 +1552,7 @@ def add_methods_pkg_body(file_handle, vvc_name, features):
     file_handle.write("  -- ) is\n")
     file_handle.write("  --   constant C_PROC_NAME : string := \"" + vvc_name.lower() + "_write\";\n")
     file_handle.write("  --   constant C_PROC_CALL : string := C_PROC_NAME & \"(\" & to_string(VVCT, vvc_instance_idx)  -- First part common for all\n")
-    file_handle.write("  --            & \", \" & to_string(addr, HEX, KEEP_LEADING_0, INCL_RADIX) & \", \" & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & \")\";\n")
+    file_handle.write("  --            & \", A:\" & to_string(addr, HEX, KEEP_LEADING_0, INCL_RADIX) & \", \" & to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX) & \")\";\n")
     file_handle.write("  --   variable v_normalised_addr    : unsigned(C_VVC_CMD_ADDR_MAX_LENGTH-1 downto 0) :=\n"
                       "  --            normalize_and_check(addr, shared_vvc_cmd.addr, ALLOW_WIDER_NARROWER, \"addr\", \"shared_vvc_cmd.addr\", C_PROC_CALL" +
                       " & \" called with too wide addr. \" & msg);\n")
@@ -2034,7 +2037,7 @@ def generate_vvc_file(vvc_name, vvc_channels, features):
 
         add_vvc_header(f)
         add_wrapper_includes(f, vvc_name)
-        add_vvc_entity(f, vvc_name, "NA")
+        add_vvc_entity(f, vvc_name, "NA", is_wrapper=True)
         add_wrapper_architecture_declaration(f, vvc_name)
         for channel in vvc_channels:
             add_leaf_vvc_entity(f, vvc_name, channel.name)

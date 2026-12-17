@@ -137,9 +137,23 @@ Default value for the record is C_AXILITE_BFM_CONFIG_DEFAULT.
 +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 | num_ar_pipe_stages           | natural                      | 1               | Read Address Channel pipeline steps             |
 +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-| num_r_pipe_stages            | natural                      | 1               | Read Data Channel pipeline steps                |
+| num_r_pipe_stages            | integer                      | 0               | Number of clock cycles RREADY is held low after |
+|                              |                              |                 | RVALID goes high. Set to C_RANDOM to use a new  |
+|                              |                              |                 | random value in every access. See `BREADY and   |
+|                              |                              |                 | RREADY delay`_.                                 |
 +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-| num_b_pipe_stages            | natural                      | 1               | Response Channel pipeline steps                 |
+| num_b_pipe_stages            | integer                      | 0               | Number of clock cycles BREADY is held low after |
+|                              |                              |                 | BVALID goes high. Set to C_RANDOM to use a new  |
+|                              |                              |                 | random value in every access. See `BREADY and   |
+|                              |                              |                 | RREADY delay`_.                                 |
++------------------------------+------------------------------+-----------------+-------------------------------------------------+
+| num_r_max_random_pipe_stages | natural                      | 5               | Maximum number of clock cycles when             |
+|                              |                              |                 | num_r_pipe_stages is C_RANDOM. Must be at least |
+|                              |                              |                 | 1.                                              |
++------------------------------+------------------------------+-----------------+-------------------------------------------------+
+| num_b_max_random_pipe_stages | natural                      | 5               | Maximum number of clock cycles when             |
+|                              |                              |                 | num_b_pipe_stages is C_RANDOM. Must be at least |
+|                              |                              |                 | 1.                                              |
 +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 | id_for_bfm                   | :ref:`t_msg_id <message_ids>`| ID_BFM          | Message ID used for logging general messages in |
 |                              |                              |                 | the BFM                                         |
@@ -148,6 +162,26 @@ Default value for the record is C_AXILITE_BFM_CONFIG_DEFAULT.
 +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 | id_for_bfm_poll              | :ref:`t_msg_id <message_ids>`| ID_BFM_POLL     | DEPRECATED                                      |
 +------------------------------+------------------------------+-----------------+-------------------------------------------------+
+
+BREADY and RREADY delay
+----------------------------------------------------------------------------------------------------------------------------------
+The config fields num_b_pipe_stages and num_r_pipe_stages set the number of clock cycles that BREADY and RREADY are held low after
+BVALID and RVALID go high. They apply to both the BFM and the VVC.
+
+* **0 (default)**: The ready signal goes high before the valid signal, so the DUT is never stalled.
+* **1 or higher**: The DUT is stalled for exactly this number of clock cycles in every access.
+* **C_RANDOM**: The DUT is stalled for a random number of clock cycles, from 1 to num_b_max_random_pipe_stages or
+  num_r_max_random_pipe_stages. A new value is used in every access.
+
+max_wait_cycles only limits the wait for BVALID and RVALID, and does not include the delay. A TB_ERROR is reported and no delay is
+used if the value is negative (and not C_RANDOM), or if it is C_RANDOM and the maximum is 0.
+
+.. code-block::
+
+    -- Example: Random BREADY delay of 1 to 10 clock cycles in the VVC
+    shared_axilite_vvc_config(0).bfm_config.num_b_pipe_stages            := C_RANDOM;
+    shared_axilite_vvc_config(0).bfm_config.num_b_max_random_pipe_stages := 10;
+
 
 Methods
 ==================================================================================================================================
@@ -838,8 +872,8 @@ Transaction Info
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
 .. table:: AXI4-Lite transaction info record fields. Transaction type: t_arw_transaction (ST) - accessible via **shared_axilite_vvc_transaction_info.st_aw** and
@@ -860,8 +894,8 @@ Transaction Info
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
 .. table:: AXI4-Lite transaction info record fields. Transaction type: t_w_transaction (ST) - accessible via **shared_axilite_vvc_transaction_info.st_w**
@@ -884,8 +918,8 @@ Transaction Info
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
 .. table:: AXI4-Lite transaction info record fields. Transaction type: t_b_transaction (ST) - accessible via **shared_axilite_vvc_transaction_info.st_b**
@@ -903,8 +937,8 @@ Transaction Info
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
 .. table:: AXI4-Lite transaction info record fields. Transaction type: t_r_transaction (ST) - accessible via **shared_axilite_vvc_transaction_info.st_r**
@@ -925,8 +959,8 @@ Transaction Info
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
 More information can be found in :ref:`Essential Mechanisms - Distribution of Transaction Info <vvc_framework_transaction_info>`.

@@ -1,6 +1,14 @@
 UVVM VVC Framework - Overview on Versions and Changes
 ==============================================================
 
+v2.12.17
+----------
+Released: 2026-12-17
+- Changed the VVC generator method template to show the address as A:<addr>, the same as the BFMs.
+- Fixed insert_delay(VVC_BROADCAST) with a number of clock cycles flushing the command queues instead of inserting a delay.
+- Fixed fetch_result() giving a TB_ERROR about a full queue of size 1000 when the VVC result queue is configured to be larger and
+  holds 1000 or more results before the one to fetch.
+
 v2.12.16
 ----------
 Released: 2026-10-27

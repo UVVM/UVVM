@@ -109,9 +109,11 @@ begin
 
   i2_sbi_vvc : entity work.sbi_vvc
     generic map(
-      GC_ADDR_WIDTH   => GC_ADDR_WIDTH_2,
-      GC_DATA_WIDTH   => GC_DATA_WIDTH_2,
-      GC_INSTANCE_IDX => 2
+      GC_ADDR_WIDTH                   => GC_ADDR_WIDTH_2,
+      GC_DATA_WIDTH                   => GC_DATA_WIDTH_2,
+      GC_INSTANCE_IDX                 => 2,
+      GC_RESULT_QUEUE_COUNT_MAX       => 2000,
+      GC_RESULT_QUEUE_COUNT_THRESHOLD => 1900
     )
     port map(
       clk               => clk,

@@ -26,7 +26,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #4  ***
 UVVM:          1600 ns   TB seq.(uvvm)
-UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (1110) was not equal to 1111 after :0 ns(10-cycles). pipe: (3).
+UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (1110) was not equal to 1111 after 100 ns(10-cycles). pipe: (3).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -90,7 +90,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #12  ***
 UVVM:          2910 ns   TB seq.(uvvm)
-UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0000) was not equal to 1111 after : ns(1-cycles).
+UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0000) was not equal to 1111 after 10 ns(1-cycles).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -98,7 +98,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #13  ***
 UVVM:          2930 ns   TB seq.(uvvm)
-UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0000) was not equal to 1111 after : ns(1-cycles). pipe: (1).
+UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0000) was not equal to 1111 after 10 ns(1-cycles). pipe: (1).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -218,7 +218,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #28  ***
 UVVM:          7960 ns   TB seq.(uvvm)
-UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0) was not equal to 1 after :0 ns(10-cycles). pipe: (3).
+UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0) was not equal to 1 after 100 ns(10-cycles). pipe: (3).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -282,7 +282,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #36  ***
 UVVM:          9270 ns   TB seq.(uvvm)
-UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0) was not equal to 1 after : ns(1-cycles).
+UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0) was not equal to 1 after 10 ns(1-cycles).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -290,7 +290,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #37  ***
 UVVM:          9290 ns   TB seq.(uvvm)
-UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0) was not equal to 1 after : ns(1-cycles). pipe: (1).
+UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0) was not equal to 1 after 10 ns(1-cycles). pipe: (1).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 

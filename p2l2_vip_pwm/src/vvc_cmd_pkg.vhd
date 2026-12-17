@@ -52,7 +52,7 @@ package vvc_cmd_pkg is
     msg_id                    : t_msg_id;
     gen_integer_array         : integer_vector(0 to 1);
     gen_boolean               : boolean; -- DEPRECATED: will be removed in v3
-    timeout                   : time;    -- DEPRECATED: will be removed in v3
+    timeout                   : time;    -- Observation timeout, C_UNDEFINED_TIME = use config.timeout
     alert_level               : t_alert_level;
     delay                     : time;
     quietness                 : t_quietness;

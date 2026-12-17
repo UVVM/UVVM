@@ -1,7 +1,6 @@
 import sys
 import os
 import shutil
-from itertools import product
 
 
 try:

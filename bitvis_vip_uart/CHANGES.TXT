@@ -1,6 +1,15 @@
 Bitvis VIP UART - Overview on Versions and Changes
 ==============================================================
 
+v5.1.1
+----------
+Released: 2026-12-17
+- Fixed elaboration of the UART VVC in GHDL with --time-resolution=ns.
+- Documented how to set min_period for the bit rate checker.
+- Added vvc_sb_support_pkg with pad_uart_sb() to pad expected data to the 9-bit VVC scoreboard width. From pull request by
+  user am9417.
+- Changed the BFM log and alert messages to have a consistent format, the same as the other BFMs.
+
 v5.1.0
 ----------
 Released: 2026-10-27

@@ -696,8 +696,11 @@ package body bfm_common_pkg is
       v_remaining_wait_time := (clk_period / 2 - time_to_edge); -- Wait until time_to_edge before rising_edge
     end if;
 
-    -- prevent that we exit on clock falling edge (if clock set to other than 50-50 duty cycle).
-    v_remaining_wait_time := maximum(v_remaining_wait_time, std.env.resolution_limit);
+    -- Prevent that we exit on the clock falling edge (if clk_period / 2 is truncated or time_to_edge is too large)
+    -- or wait for a negative time
+    if clk'last_event = 0 ns or v_remaining_wait_time < 0 ns then
+      v_remaining_wait_time := maximum(v_remaining_wait_time, std.env.resolution_limit);
+    end if;
 
     wait for v_remaining_wait_time;
   end procedure;

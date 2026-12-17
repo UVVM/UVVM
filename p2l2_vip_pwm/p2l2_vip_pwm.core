@@ -20,8 +20,8 @@ filesets:
     file_type: vhdlSource-2008
     logical_name: p2l2_vip_pwm
     depend:
-    - uvvm:uvvm:uvvm_util:2.22.0
-    - uvvm:uvvm:uvvm_vvc_framework:2.12.16
+    - uvvm:uvvm:uvvm_util:2.22.1
+    - uvvm:uvvm:uvvm_vvc_framework:2.12.17
 targets:
   default:
     filesets:

@@ -13,13 +13,15 @@ except:
     sys.exit(1)
 
 
-# Clean the sim directory
-def cleanup(msg='Cleaning up...'):
+# Clean the sim directory, except the files and directories listed in keep
+def cleanup(msg='Cleaning up...', keep=()):
     print(msg)
     sim_path = os.getcwd()
     # Check if the current directory is 'sim'
     if os.path.basename(sim_path) == 'sim':
         for files in os.listdir(sim_path):
+            if files in keep:
+                continue
             path = os.path.join(sim_path, files)
             try:
                 shutil.rmtree(path)
@@ -35,6 +37,24 @@ def os_adjust_path(path) -> str:
         return path.replace('\\', '//')
     else:
         return path.replace('\\', '\\\\')
+
+
+# Get the arguments that also apply to the hierarchical alerts tests.
+# Other arguments are not forwarded, e.g. a test case selected with -tc does not exist in that run.
+def get_hierarchical_alerts_args(args):
+    forwarded_args = []
+    for idx, arg in enumerate(args):
+        if arg in ('-s', '--simulator') and idx + 1 < len(args):
+            forwarded_args += [arg, args[idx + 1]]
+        elif arg.startswith('--simulator=') or arg in ('-fc', '--forceCompile', '-fr', '--fullRegression'):
+            forwarded_args.append(arg)
+    return forwarded_args
+
+
+# Check if the arguments select or list test cases of this script. The hierarchical alerts tests are then not run.
+def has_test_selection_args(args):
+    selection_args = ('-tc', '--testCase', '-tg', '--testGroup', '-ltc', '--listTestcase', '-ltg', '--listTestgroup')
+    return any(arg.split('=')[0] in selection_args for arg in args)
 
 
 # Find the correct python executable
@@ -122,6 +142,27 @@ if num_passing_tests == 0:
 if hr.check_run_results(exp_fail=0) is True:
     cleanup('Removing simulation output')
 
+# Output to keep in the sim directory
+failed_output = []
+
+# Run the tests that need uvvm_util compiled with hierarchical alerts enabled
+if has_test_selection_args(sys.argv[1:]):
+    print('Skipping the hierarchical alerts tests, since test cases are selected or listed')
+else:
+    hierarchical_alerts_dir_name = 'hierarchical_alerts'
+    hierarchical_alerts_sim_dir = os.path.join(os.getcwd(), hierarchical_alerts_dir_name)
+    os.makedirs(hierarchical_alerts_sim_dir, exist_ok=True)
+    hierarchical_alerts_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test_hierarchical_alerts.py')
+    hierarchical_alerts_cmd = [python_exec, hierarchical_alerts_script] + get_hierarchical_alerts_args(sys.argv[1:])
+    if subprocess.run(hierarchical_alerts_cmd, cwd=hierarchical_alerts_sim_dir).returncode != 0:
+        print('Hierarchical alerts tests failed')
+        num_failing_tests += 1
+        failed_output.append(hierarchical_alerts_dir_name)
+    else:
+        # Remove output only if OK
+        print('Removing hierarchical alerts simulation output')
+        shutil.rmtree(hierarchical_alerts_sim_dir, ignore_errors=True)
+
 # Run alternative simulation scripts
 if simulator_name == "MODELSIM" or simulator_name == "RIVIERA-PRO":
     print('\nVerify .do scripts...')
@@ -129,7 +170,7 @@ if simulator_name == "MODELSIM" or simulator_name == "RIVIERA-PRO":
     if ret_code == 0:
         print("TCL script test completed")
         if hr.check_run_results(exp_fail=0) is True:
-            cleanup('Removing simulation output\n')
+            cleanup('Removing simulation output\n', keep=failed_output)
     else:
         print(ret_txt)
         num_failing_tests += 1

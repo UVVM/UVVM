@@ -252,7 +252,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "avalon_st_transmit";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx) -- First part common for all
-                                     & ", " & to_string(data_array'length) & " words, ch:" & to_string(channel_value, DEC, KEEP_LEADING_0) & ")";
+                                     & ", " & words_to_string(data_array'length, data_array(data_array'low)'length, shared_avalon_st_vvc_config(vvc_instance_idx).bfm_config.symbol_width) & ", ch:" & to_string(channel_value, DEC, KEEP_LEADING_0) & ")";
     constant C_DATA_WORD_SIZE  : natural                                                                := data_array(data_array'low)'length;
     variable v_normalized_chan : std_logic_vector(C_VVC_CMD_CHAN_MAX_LENGTH - 1 downto 0)               := normalize_and_check(channel_value, shared_vvc_cmd.channel_value, ALLOW_NARROWER, "channel", "shared_vvc_cmd.channel", C_PROC_CALL & ". " & msg);
     variable v_normalized_data : t_slv_array(0 to data_array'length - 1)(C_DATA_WORD_SIZE - 1 downto 0) := data_array;
@@ -376,7 +376,7 @@ package body vvc_methods_pkg is
   ) is
     constant C_PROC_NAME : string := "avalon_st_expect";
     constant C_PROC_CALL : string := C_PROC_NAME & "(" & to_string(VVCT, vvc_instance_idx) -- First part common for all
-                                     & ", " & to_string(data_exp'length) & " words, ch:" & to_string(channel_exp, DEC, KEEP_LEADING_0) & ")";
+                                     & ", " & words_to_string(data_exp'length, data_exp(data_exp'low)'length, shared_avalon_st_vvc_config(vvc_instance_idx).bfm_config.symbol_width) & ", ch:" & to_string(channel_exp, DEC, KEEP_LEADING_0) & ")";
     constant C_DATA_WORD_SIZE  : natural                                                              := data_exp(data_exp'low)'length;
     variable v_normalized_chan : std_logic_vector(C_VVC_CMD_CHAN_MAX_LENGTH - 1 downto 0)             := normalize_and_check(channel_exp, shared_vvc_cmd.channel_value, ALLOW_NARROWER, "channel", "shared_vvc_cmd.channel", C_PROC_CALL & ". " & msg);
     variable v_normalized_data : t_slv_array(0 to data_exp'length - 1)(C_DATA_WORD_SIZE - 1 downto 0) := data_exp;

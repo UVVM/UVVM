@@ -61,8 +61,8 @@ begin
       GC_DATA_WIDTH => GC_DATA_WIDTH
     )
     port map(
-      arst  => arst,
-      clk   => clk,
+      clk  => clk,
+      arst => arst,
       -- CPU interface
       cs    => cs,
       addr  => addr,

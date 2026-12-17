@@ -1183,6 +1183,73 @@ package body string_methods_pkg is
     return justify(to_string(val), width, justified, format);
   end function;
 
+  -- Converts an unsigned vector of any width to a decimal string. Used by to_string() for vectors that are too wide to
+  -- be converted to integer. The vector must not contain metavalues ('H'/'L' are treated as '1'/'0').
+  -- How it works:
+  --   Dividing a number by 10 gives its last decimal digit as the remainder, e.g. 1234 / 10 = 123, remainder 4.
+  --   Repeating this on the quotient gives the digits from right to left: 4, 3, 2, 1, until the quotient is 0.
+  --   To need fewer passes over the vector, we divide by 10**9 instead, which gives 9 digits per remainder:
+  --     12000012345 / 10**9 = 12, remainder 12345 -> digits "000012345" (all groups except last one keep their leading zeros)
+  --              12 / 10**9 =  0, remainder    12 -> digits "12"        (quotient is 0, so this was the last group)
+  --     Result: "12" & "000012345" = "12000012345"
+  function unsigned_to_dec_string(
+    val : std_logic_vector
+  ) return string is
+    constant C_GROUP_DIGITS  : natural := 9;                    -- Number of decimal digits in each remainder
+    constant C_GROUP_DIVISOR : natural := 10 ** C_GROUP_DIGITS;
+    variable v_result        : string(1 to val'length / 3 + 1); -- An n-bit value has at most n*log10(2) + 1 = n*0.301 + 1 decimal digits, so n/3 + 1 characters are enough
+    variable v_pos           : natural := v_result'right;       -- Next character to write. The string is filled from the right.
+    variable v_value         : std_logic_vector(val'length - 1 downto 0) := to_X01(val); -- What is left to convert
+    variable v_remainder     : natural;
+    variable v_is_last_group : boolean;
+
+    -- Divides value by C_GROUP_DIVISOR (binary long division): value is replaced by the quotient, and the
+    -- remainder is returned. E.g. with divisor 10: value "101101" (45) -> quotient "000100" (4), remainder 5.
+    procedure divide_by_group_divisor(
+      variable value     : inout std_logic_vector;
+      variable remainder : out natural
+    ) is
+      variable v_rem : natural := 0; -- Value of the bits read so far, minus what has been divided out
+    begin
+      -- Read the bits from the MSB (value'range is descending)
+      for i in value'range loop
+        -- Append the next bit (shift left = multiply by 2). Result < 2*C_GROUP_DIVISOR, so it fits in a natural.
+        v_rem := v_rem * 2;
+        if value(i) = '1' then
+          v_rem := v_rem + 1;
+        end if;
+        -- The divisor fits at most once, so the quotient bit is '1' or '0'. It replaces the bit just read.
+        if v_rem >= C_GROUP_DIVISOR then
+          value(i) := '1';
+          v_rem    := v_rem - C_GROUP_DIVISOR;
+        else
+          value(i) := '0';
+        end if;
+      end loop;
+      -- All bits are read, update the remainder with the final value of v_rem
+      remainder := v_rem;
+    end procedure;
+
+  begin
+    loop
+      -- v_value becomes v_value / 10**9, and v_remainder holds the next 9 digits
+      divide_by_group_divisor(v_value, v_remainder);
+      -- When nothing is left in v_value, these are the leftmost digits of the number
+      v_is_last_group := v_value = (v_value'range => '0');
+      -- Write the digits of v_remainder from right to left (mod 10 gives the last digit, / 10 drops it).
+      -- All 9 digits are written, except in the last group, which stops at its leftmost digit (no leading zeros).
+      for i in 1 to C_GROUP_DIGITS loop
+        v_result(v_pos) := character'val(character'pos('0') + v_remainder mod 10); -- Convert the last digit of v_remainder to a character
+        v_pos           := v_pos - 1;
+        v_remainder     := v_remainder / 10;
+        exit when v_is_last_group and v_remainder = 0;
+      end loop;
+      exit when v_is_last_group;
+    end loop;
+    -- v_pos is one position left of the last written character
+    return v_result(v_pos + 1 to v_result'right);
+  end function;
+
   function to_string(
     val    : std_logic_vector;
     radix  : t_radix;
@@ -1191,7 +1258,7 @@ package body string_methods_pkg is
   ) return string is
     variable v_line         : line;
     alias a_val             : std_logic_vector(val'length - 1 downto 0) is val;
-    variable v_result       : string(1 to 10 + 2 * val'length); --
+    variable v_result       : string(1 to 50 + 2 * val'length); -- Room for prefix and metavalue text
     variable v_width        : natural;
     variable v_use_end_char : boolean := false;
   begin
@@ -1215,18 +1282,25 @@ package body string_methods_pkg is
       write(v_line, adjust_leading_0(to_hstring(a_val), format));
     elsif radix = DEC then
       -- Assuming that val is not signed
-      if (a_val'length > 31) then
+      if is_x(a_val) then
+        -- Metavalues can't be converted to decimal, so show them in hex
         if prefix = INCL_RADIX then
-          write(v_line, string'("x"""));
-          v_use_end_char := true;
+          write(v_line, "x""" & adjust_leading_0(to_hstring(a_val), format) & """");
+        else
+          write(v_line, adjust_leading_0(to_hstring(a_val), format));
         end if;
-        write(v_line, to_hstring(a_val) & " (too wide to be converted to integer)");
+        write(v_line, string'(" (metavalue, can't be converted to decimal)"));
       else
         if prefix = INCL_RADIX then
           write(v_line, string'("d"""));
           v_use_end_char := true;
         end if;
-        write(v_line, adjust_leading_0(to_string(to_integer(unsigned(a_val))), format));
+        if (a_val'length > 31) then
+          -- Too wide to be converted to integer
+          write(v_line, adjust_leading_0(unsigned_to_dec_string(a_val), format));
+        else
+          write(v_line, adjust_leading_0(to_string(to_integer(unsigned(a_val))), format));
+        end if;
       end if;
     elsif radix = HEX_BIN_IF_INVALID then
       if prefix = INCL_RADIX then
@@ -1275,7 +1349,7 @@ package body string_methods_pkg is
     prefix : t_radix_prefix := EXCL_RADIX -- Insert radix prefix in string?
   ) return string is
     variable v_line         : line;
-    variable v_result       : string(1 to 20 + 2 * val'length); --
+    variable v_result       : string(1 to 50 + 2 * val'length); -- Room for prefix and metavalue text
     variable v_width        : natural;
     variable v_use_end_char : boolean := false;
   begin
@@ -1287,14 +1361,25 @@ package body string_methods_pkg is
         return "";
       end if;
 
-      if (val'length > 32) then
-        write(v_line, to_string(std_logic_vector(val), HEX, format, prefix) & " (too wide to be converted to integer)");
+      if is_x(val) then
+        -- Metavalues can't be converted to decimal: the slv overload shows them in hex
+        write(v_line, to_string(std_logic_vector(val), DEC, format, prefix));
       else
         if prefix = INCL_RADIX then
           write(v_line, string'("d"""));
           v_use_end_char := true;
         end if;
-        write(v_line, adjust_leading_0(to_string(to_integer(signed(val))), format));
+        if (val'length > 32) then
+          -- Too wide to be converted to integer
+          if to_X01(val(val'left)) = '1' then
+            -- Negate with one extra bit so that the most negative value also fits
+            write(v_line, adjust_leading_0("-" & unsigned_to_dec_string(std_logic_vector(-resize(val, val'length + 1))), format));
+          else
+            write(v_line, adjust_leading_0(unsigned_to_dec_string(std_logic_vector(val)), format));
+          end if;
+        else
+          write(v_line, adjust_leading_0(to_string(to_integer(signed(val))), format));
+        end if;
       end if;
 
       if v_use_end_char then
@@ -1323,7 +1408,7 @@ package body string_methods_pkg is
       variable v_parentheses           : integer := 2; -- Parentheses
       variable v_commas                : integer := 0; -- Commas (and spaces)
       variable v_radix_prefix          : integer := 0; -- Radix prefixes (and enclosing quotes)
-      variable v_max_array_element_len : integer := 0; -- Maximum length of the array elements (accounts for radix size and message "(too wide to be converted to integer)")
+      variable v_max_array_element_len : integer := 0; -- Maximum length of the array elements (accounts for radix size)
       variable v_line                  : line;
     begin
       if value'length > 0 then
@@ -1379,7 +1464,7 @@ package body string_methods_pkg is
       variable v_parentheses           : integer := 2; -- Parentheses
       variable v_commas                : integer := 0; -- Commas (and spaces)
       variable v_radix_prefix          : integer := 0; -- Radix prefixes (and enclosing quotes)
-      variable v_max_array_element_len : integer := 0; -- Maximum length of the array elements (accounts for radix size and message "(too wide to be converted to integer)")
+      variable v_max_array_element_len : integer := 0; -- Maximum length of the array elements (accounts for radix size)
       variable v_line                  : line;
     begin
       if value'length > 0 then
@@ -1435,7 +1520,7 @@ package body string_methods_pkg is
       variable v_parentheses           : integer := 2; -- Parentheses
       variable v_commas                : integer := 0; -- Commas (and spaces)
       variable v_radix_prefix          : integer := 0; -- Radix prefixes (and enclosing quotes)
-      variable v_max_array_element_len : integer := 0; -- Maximum length of the array elements (accounts for radix size and message "(too wide to be converted to integer)")
+      variable v_max_array_element_len : integer := 0; -- Maximum length of the array elements (accounts for radix size)
       variable v_line                  : line;
     begin
       if value'length > 0 then

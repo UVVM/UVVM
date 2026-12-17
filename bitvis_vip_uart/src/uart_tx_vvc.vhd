@@ -49,6 +49,7 @@ entity uart_tx_vvc is
   port(
     uart_vvc_tx : inout std_logic := GC_UART_CONFIG.idle_state
   );
+  constant C_INSTANCE_IDX_OK : boolean := check_vvc_instance_idx(GC_INSTANCE_IDX, C_VVC_MAX_INSTANCE_NUM, C_VVC_NAME);
 end entity uart_tx_vvc;
 
 architecture behave of uart_tx_vvc is

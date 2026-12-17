@@ -3913,7 +3913,7 @@ package body func_cov_pkg is
         vendor_func_cov_set_sampling_var(priv_vendor_coverpoint_id, trigger);
         return;
       else
-        alert(TB_ERROR, "Procedure enable_auto_sampling() is only supported in Questa One 2026.1 and newer. " & 
+        alert(TB_ERROR, "Procedure enable_auto_sampling() is only supported in Questa One 2026.1 and newer. " &
                         "If you are running Questa One, see UVVM documentation for instructions on how to enable support for this procedure", C_SCOPE);
       end if;
     end procedure;

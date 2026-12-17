@@ -13,7 +13,7 @@ UVVM:
 UVVM: ID_LOG_HDR                       140.0 ns  TB seq.                        Testing Normal Operation (unsigned)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_UVVM_ASSERTION                140.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK (first), tracked_value (5) was in range [5..10]. Condition
-UVVM:                                                                           occurred after -0 ns.
+UVVM:                                                                           occurred after 0 ns.
 UVVM: ID_SEQUENCER                     150.0 ns  TB seq.                        tracked_value = 5
 UVVM: ID_SEQUENCER                     160.0 ns  TB seq.                        tracked_value = 6
 UVVM: ID_SEQUENCER                     170.0 ns  TB seq.                        tracked_value = 7
@@ -122,9 +122,9 @@ UVVM: ID_LOG_HDR                       430.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                     430.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
 UVVM: ID_UVVM_ASSERTION                440.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (5) was in range [5..10]. Condition occurred after
-UVVM:                                                                           -0 ns.
+UVVM:                                                                           0 ns.
 UVVM: ID_UVVM_ASSERTION                450.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (5) was in range [5..10]. Condition occurred after
-UVVM:                                                                           : ns.
+UVVM:                                                                           10 ns.
 UVVM: ID_UVVM_ASSERTION                460.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (5) was in range [5..10]. Condition occurred after
 UVVM:                                                                           20 ns.
 UVVM: ID_UVVM_ASSERTION                470.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (5) was in range [5..10]. Condition occurred after
@@ -134,7 +134,7 @@ UVVM:
 UVVM: ID_LOG_HDR                       560.0 ns  TB seq.                        Testing Normal Operation (signed)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_UVVM_ASSERTION                560.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK (first), tracked_value (0) was in range [0..5]. Condition
-UVVM:                                                                           occurred after -0 ns.
+UVVM:                                                                           occurred after 0 ns.
 UVVM: ID_SEQUENCER                     570.0 ns  TB seq.                        tracked_value = 0
 UVVM: ID_SEQUENCER                     580.0 ns  TB seq.                        tracked_value = 1
 UVVM: ID_SEQUENCER                     590.0 ns  TB seq.                        tracked_value = 2
@@ -243,9 +243,9 @@ UVVM: ID_LOG_HDR                       850.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                     850.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
 UVVM: ID_UVVM_ASSERTION                860.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0) was in range [0..5]. Condition occurred after
-UVVM:                                                                           -0 ns.
+UVVM:                                                                           0 ns.
 UVVM: ID_UVVM_ASSERTION                870.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0) was in range [0..5]. Condition occurred after
-UVVM:                                                                           : ns.
+UVVM:                                                                           10 ns.
 UVVM: ID_UVVM_ASSERTION                880.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0) was in range [0..5]. Condition occurred after
 UVVM:                                                                           20 ns.
 UVVM: ID_UVVM_ASSERTION                890.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0) was in range [0..5]. Condition occurred after
@@ -255,7 +255,7 @@ UVVM:
 UVVM: ID_LOG_HDR                       980.0 ns  TB seq.                        Testing Normal Operation (real)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_UVVM_ASSERTION                980.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK (first), tracked_value (0.0) was in range [0.0..1.0e1]. Condition
-UVVM:                                                                           occurred after -0 ns.
+UVVM:                                                                           occurred after 0 ns.
 UVVM: ID_SEQUENCER                     990.0 ns  TB seq.                        tracked_value = 0.0
 UVVM: ID_SEQUENCER                    1000.0 ns  TB seq.                        tracked_value = 1.0
 UVVM: ID_SEQUENCER                    1010.0 ns  TB seq.                        tracked_value = 2.0
@@ -459,9 +459,9 @@ UVVM: ID_LOG_HDR                      1420.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    1420.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
 UVVM: ID_UVVM_ASSERTION               1430.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0.0) was in range [0.0..1.0e1]. Condition
-UVVM:                                                                           occurred after -0 ns.
+UVVM:                                                                           occurred after 0 ns.
 UVVM: ID_UVVM_ASSERTION               1440.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0.0) was in range [0.0..1.0e1]. Condition
-UVVM:                                                                           occurred after : ns.
+UVVM:                                                                           occurred after 10 ns.
 UVVM: ID_UVVM_ASSERTION               1450.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0.0) was in range [0.0..1.0e1]. Condition
 UVVM:                                                                           occurred after 20 ns.
 UVVM: ID_UVVM_ASSERTION               1460.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0.0) was in range [0.0..1.0e1]. Condition
@@ -471,7 +471,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      1550.0 ns  TB seq.                        Testing Normal Operation (time)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_UVVM_ASSERTION               1550.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK (first), tracked_value (0 fs) was in range [0 fs..10000000 fs].
-UVVM:                                                                           Condition occurred after -0 ns.
+UVVM:                                                                           Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    1560.0 ns  TB seq.                        tracked_value = 0 fs
 UVVM: ID_SEQUENCER                    1570.0 ns  TB seq.                        tracked_value = 1000000 fs
 UVVM: ID_SEQUENCER                    1580.0 ns  TB seq.                        tracked_value = 2000000 fs
@@ -675,9 +675,9 @@ UVVM: ID_LOG_HDR                      1990.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    1990.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
 UVVM: ID_UVVM_ASSERTION               2000.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0 fs) was in range [0 fs..10000000 fs]. Condition
-UVVM:                                                                           occurred after -0 ns.
+UVVM:                                                                           occurred after 0 ns.
 UVVM: ID_UVVM_ASSERTION               2010.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0 fs) was in range [0 fs..10000000 fs]. Condition
-UVVM:                                                                           occurred after : ns.
+UVVM:                                                                           occurred after 10 ns.
 UVVM: ID_UVVM_ASSERTION               2020.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0 fs) was in range [0 fs..10000000 fs]. Condition
 UVVM:                                                                           occurred after 20 ns.
 UVVM: ID_UVVM_ASSERTION               2030.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0 fs) was in range [0 fs..10000000 fs]. Condition
@@ -687,7 +687,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      2120.0 ns  TB seq.                        Testing Normal Operation (integer)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_UVVM_ASSERTION               2120.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK (first), tracked_value (0) was in range [0..10]. Condition
-UVVM:                                                                           occurred after -0 ns.
+UVVM:                                                                           occurred after 0 ns.
 UVVM: ID_SEQUENCER                    2130.0 ns  TB seq.                        tracked_value = 0
 UVVM: ID_SEQUENCER                    2140.0 ns  TB seq.                        tracked_value = 1
 UVVM: ID_SEQUENCER                    2150.0 ns  TB seq.                        tracked_value = 2
@@ -891,9 +891,9 @@ UVVM: ID_LOG_HDR                      2560.0 ns  TB seq.                        
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    2560.0 ns  TB seq.                        Expecting a positive acknowledge on each rising clock edge
 UVVM: ID_UVVM_ASSERTION               2570.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0) was in range [0..10]. Condition occurred after
-UVVM:                                                                           -0 ns.
+UVVM:                                                                           0 ns.
 UVVM: ID_UVVM_ASSERTION               2580.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0) was in range [0..10]. Condition occurred after
-UVVM:                                                                           : ns.
+UVVM:                                                                           10 ns.
 UVVM: ID_UVVM_ASSERTION               2590.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0) was in range [0..10]. Condition occurred after
 UVVM:                                                                           20 ns.
 UVVM: ID_UVVM_ASSERTION               2600.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (0) was in range [0..10]. Condition occurred after
@@ -907,7 +907,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #81  ***
 UVVM:          2650 ns   TB seq.(uvvm)
-UVVM:                    assert_value_in_range() => Failed, tracked_value (-1) was not in range [0..10]. Occurred after -0 ns.
+UVVM:                    assert_value_in_range() => Failed, tracked_value (-1) was not in range [0..10]. Occurred after 0 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -916,7 +916,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #82  ***
 UVVM:          2710 ns   TB seq.(uvvm)
-UVVM:                    assert_value_in_range() => Failed, tracked_value (-1) was not in range [0..10]. Occurred after -0 ns.
+UVVM:                    assert_value_in_range() => Failed, tracked_value (-1) was not in range [0..10]. Occurred after 0 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -931,7 +931,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      2918.0 ns  TB seq.                        Testing Normal Operation (unsigned non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_UVVM_ASSERTION               2918.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK (first), tracked_value (5) was in range [5..10]. Condition
-UVVM:                                                                           occurred after -0 ns.
+UVVM:                                                                           occurred after 0 ns.
 UVVM: ID_SEQUENCER                    2925.0 ns  TB seq.                        tracked_value = 5
 UVVM: ID_SEQUENCER                    2934.0 ns  TB seq.                        tracked_value = 6
 UVVM: ID_SEQUENCER                    2940.0 ns  TB seq.                        tracked_value = 7
@@ -1041,7 +1041,7 @@ UVVM: --------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    3139.0 ns  TB seq.                        A positive acknowledgment is expected each time tracked_value changes to a value within the
 UVVM:                                                                           range
 UVVM: ID_UVVM_ASSERTION               3148.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (6) was in range [5..10]. Condition occurred after
-UVVM:                                                                           -0 ns.
+UVVM:                                                                           0 ns.
 UVVM: ID_UVVM_ASSERTION               3155.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (7) was in range [5..10]. Condition occurred after
 UVVM:                                                                           7 ns.
 UVVM: ID_UVVM_ASSERTION               3162.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (8) was in range [5..10]. Condition occurred after
@@ -1053,7 +1053,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      3226.0 ns  TB seq.                        Testing Normal Operation (signed non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_UVVM_ASSERTION               3226.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK (first), tracked_value (0) was in range [0..5]. Condition
-UVVM:                                                                           occurred after -0 ns.
+UVVM:                                                                           occurred after 0 ns.
 UVVM: ID_SEQUENCER                    3233.0 ns  TB seq.                        tracked_value = 0
 UVVM: ID_SEQUENCER                    3240.0 ns  TB seq.                        tracked_value = 1
 UVVM: ID_SEQUENCER                    3248.0 ns  TB seq.                        tracked_value = 2
@@ -1097,7 +1097,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #96  ***
 UVVM:          3326 ns   TB seq.(uvvm)
-UVVM:                    assert_value_in_range() => Failed, tracked_value (-7) was not in range [0..5]. Occurred after :0 ns.
+UVVM:                    assert_value_in_range() => Failed, tracked_value (-7) was not in range [0..5]. Occurred after 100 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -1163,7 +1163,7 @@ UVVM: --------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    3430.0 ns  TB seq.                        A positive acknowledgment is expected each time tracked_value changes to a value within the
 UVVM:                                                                           range
 UVVM: ID_UVVM_ASSERTION               3436.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (1) was in range [0..5]. Condition occurred after
-UVVM:                                                                           -0 ns.
+UVVM:                                                                           0 ns.
 UVVM: ID_UVVM_ASSERTION               3443.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (2) was in range [0..5]. Condition occurred after
 UVVM:                                                                           7 ns.
 UVVM: ID_UVVM_ASSERTION               3450.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (3) was in range [0..5]. Condition occurred after
@@ -1175,7 +1175,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      3520.0 ns  TB seq.                        Testing Normal Operation (real non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_UVVM_ASSERTION               3520.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK (first), tracked_value (0.0) was in range [0.0..1.0e1]. Condition
-UVVM:                                                                           occurred after -0 ns.
+UVVM:                                                                           occurred after 0 ns.
 UVVM: ID_SEQUENCER                    3528.0 ns  TB seq.                        tracked_value = 0.0
 UVVM: ID_SEQUENCER                    3537.0 ns  TB seq.                        tracked_value = 1.0
 UVVM: ID_SEQUENCER                    3546.0 ns  TB seq.                        tracked_value = 2.0
@@ -1380,7 +1380,7 @@ UVVM: --------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    3864.0 ns  TB seq.                        A positive acknowledgment is expected each time tracked_value changes to a value within the
 UVVM:                                                                           range
 UVVM: ID_UVVM_ASSERTION               3870.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (1.0) was in range [0.0..1.0e1]. Condition
-UVVM:                                                                           occurred after -0 ns.
+UVVM:                                                                           occurred after 0 ns.
 UVVM: ID_UVVM_ASSERTION               3878.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (2.0) was in range [0.0..1.0e1]. Condition
 UVVM:                                                                           occurred after 8 ns.
 UVVM: ID_UVVM_ASSERTION               3884.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (3.0) was in range [0.0..1.0e1]. Condition
@@ -1392,7 +1392,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      3951.0 ns  TB seq.                        Testing Normal Operation (time non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_UVVM_ASSERTION               3951.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK (first), tracked_value (0 fs) was in range [0 fs..10000000 fs].
-UVVM:                                                                           Condition occurred after -0 ns.
+UVVM:                                                                           Condition occurred after 0 ns.
 UVVM: ID_SEQUENCER                    3960.0 ns  TB seq.                        tracked_value = 0 fs
 UVVM: ID_SEQUENCER                    3969.0 ns  TB seq.                        tracked_value = 1000000 fs
 UVVM: ID_SEQUENCER                    3975.0 ns  TB seq.                        tracked_value = 2000000 fs
@@ -1597,7 +1597,7 @@ UVVM: --------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    4288.0 ns  TB seq.                        A positive acknowledgment is expected each time tracked_value changes to a value within the
 UVVM:                                                                           range
 UVVM: ID_UVVM_ASSERTION               4294.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (1000000 fs) was in range [0 fs..10000000 fs].
-UVVM:                                                                           Condition occurred after -0 ns.
+UVVM:                                                                           Condition occurred after 0 ns.
 UVVM: ID_UVVM_ASSERTION               4300.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (2000000 fs) was in range [0 fs..10000000 fs].
 UVVM:                                                                           Condition occurred after 6 ns.
 UVVM: ID_UVVM_ASSERTION               4309.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (3000000 fs) was in range [0 fs..10000000 fs].
@@ -1609,7 +1609,7 @@ UVVM:
 UVVM: ID_LOG_HDR                      4382.0 ns  TB seq.                        Testing Normal Operation (integer non-clocked)
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_UVVM_ASSERTION               4382.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK (first), tracked_value (0) was in range [0..10]. Condition
-UVVM:                                                                           occurred after -0 ns.
+UVVM:                                                                           occurred after 0 ns.
 UVVM: ID_SEQUENCER                    4391.0 ns  TB seq.                        tracked_value = 0
 UVVM: ID_SEQUENCER                    4400.0 ns  TB seq.                        tracked_value = 1
 UVVM: ID_SEQUENCER                    4407.0 ns  TB seq.                        tracked_value = 2
@@ -1814,7 +1814,7 @@ UVVM: --------------------------------------------------------------------------
 UVVM: ID_SEQUENCER                    4661.0 ns  TB seq.                        A positive acknowledgment is expected each time tracked_value changes to a value within the
 UVVM:                                                                           range
 UVVM: ID_UVVM_ASSERTION               4668.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (1) was in range [0..10]. Condition occurred after
-UVVM:                                                                           -0 ns.
+UVVM:                                                                           0 ns.
 UVVM: ID_UVVM_ASSERTION               4674.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (2) was in range [0..10]. Condition occurred after
 UVVM:                                                                           6 ns.
 UVVM: ID_UVVM_ASSERTION               4683.0 ns  TB seq.(uvvm)                  assert_value_in_range() => OK, tracked_value (3) was in range [0..10]. Condition occurred after
@@ -1830,7 +1830,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #163  ***
 UVVM:          4727 ns   TB seq.(uvvm)
-UVVM:                    assert_value_in_range() => Failed, tracked_value (-1) was not in range [0..10]. Occurred after -0 ns.
+UVVM:                    assert_value_in_range() => Failed, tracked_value (-1) was not in range [0..10]. Occurred after 0 ns.
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 

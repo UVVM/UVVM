@@ -684,6 +684,37 @@ package body mdio_bfm_pkg is
     return "register address";
   end function reg_or_dev_addr_long_name;
 
+  -- Alert "<proc_call>=> Failed. <text>" if condition is false, the same format as the other BFMs (check_value() would
+  -- add "Boolean was false"). Returns condition.
+  impure function mdio_check(
+    constant condition   : in boolean;
+    constant alert_level : in t_alert_level;
+    constant text        : in string;
+    constant proc_call   : in string;
+    constant msg         : in string;
+    constant scope       : in string) return boolean is
+  begin
+    if not condition then
+      alert(alert_level, proc_call & "=> Failed. " & text & add_msg_delimiter(msg), scope);
+    end if;
+    return condition;
+  end function mdio_check;
+
+  -- As above for a field compared with std_match ('-' matches anything, 'X' nothing), "Was <value>. Expected <exp>." added
+  impure function mdio_check(
+    constant value       : in std_ulogic_vector;
+    constant exp         : in std_ulogic_vector;
+    constant radix       : in t_radix;
+    constant alert_level : in t_alert_level;
+    constant text        : in string;
+    constant proc_call   : in string;
+    constant msg         : in string;
+    constant scope       : in string) return boolean is
+  begin
+    return mdio_check(std_match(value, exp), alert_level, text & " Was " & to_string(value, radix, KEEP_LEADING_0, INCL_RADIX) &
+                      ". Expected " & to_string(exp, radix, KEEP_LEADING_0, INCL_RADIX) & ".", proc_call, msg, scope);
+  end function mdio_check;
+
   -- A call argument the BFM drives onto the bus (address, write data, read reply data) must be '0' / '1' only: a 'Z' or
   -- 'H' is only pulled up, '-' / 'X' / 'U' puts an 'X' on the bus. A testbench error, not a bus error: TB_ERROR at the
   -- call. The caller does not abort but still drives the value as given on purpose: this allows error injection, e.g. an
@@ -697,15 +728,8 @@ package body mdio_bfm_pkg is
     constant scope        : in string;
     constant msg_id_panel : in t_msg_id_panel) return boolean is
   begin
-    return check_value(
-      value        => is_driven(value),
-      alert_level  => TB_ERROR,
-      msg          => "Bit(s) in " & field & " other than '0' / '1': " & to_string(value) &
-                      ". Only '0' / '1' can be driven, the value is driven as given." & add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call);
+    return mdio_check(is_driven(value), TB_ERROR, "Bit(s) in " & field & " other than '0' / '1': " & to_string(value) &
+                      ". Only '0' / '1' can be driven, the value is driven as given.", proc_call, msg, scope);
   end function check_drive_arg;
 
   -- Wait for the next MDC rising edge within a frame (watchdog: config.phy.max_wait_mdc_change, 0 ns = none).
@@ -842,15 +866,9 @@ package body mdio_bfm_pkg is
       return true;
     end if;
 
-    return check_value(
-      value        => preamble_bits >= C_MDIO_PREAMBLE_LENGTH,
-      alert_level  => config.protocol_error_severity,
-      msg          => "Preamble too short: " & to_string(preamble_bits) & " of " & to_string(C_MDIO_PREAMBLE_LENGTH) &
-                      " driven '1' bits before ST." & add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call)
+    return mdio_check(preamble_bits >= C_MDIO_PREAMBLE_LENGTH, config.protocol_error_severity, "Preamble too short: " &
+                      to_string(preamble_bits) & " of " & to_string(C_MDIO_PREAMBLE_LENGTH) & " driven '1' bits before ST.",
+                      proc_call, msg, scope)
       or config.protocol_error_severity = NO_ALERT;
   end function check_preamble_length;
 
@@ -872,16 +890,10 @@ package body mdio_bfm_pkg is
       return true;
     end if;
 
-    return check_value(
-      value        => driven_preamble_bits >= preamble_bits,
-      alert_level  => config.undriven_severity,
-      msg          => "Preamble not driven by STA: only the last " & to_string(driven_preamble_bits) & " of " &
-                      to_string(preamble_bits) & " bits before ST were driven '1', the others were only pulled up ('H')." &
-                      add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call)
+    return mdio_check(driven_preamble_bits >= preamble_bits, config.undriven_severity,
+                      "Preamble not driven by STA: only the last " & to_string(driven_preamble_bits) & " of " &
+                      to_string(preamble_bits) & " bits before ST were driven '1', the others were only pulled up ('H').",
+                      proc_call, msg, scope)
       or config.undriven_severity = NO_ALERT;
   end function check_preamble_driven;
 
@@ -896,14 +908,8 @@ package body mdio_bfm_pkg is
     constant msg_id_panel : in t_msg_id_panel;
     constant config       : in t_mdio_bfm_config) return boolean is
   begin
-    return check_value(
-      value        => not is_x(value),
-      alert_level  => config.protocol_error_severity,
-      msg          => "Undefined bit(s) in " & field & ": " & to_string(value) & "." & add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call)
+    return mdio_check(not is_x(value), config.protocol_error_severity, "Undefined bit(s) in " & field & ": " & to_string(value) &
+                      ".", proc_call, msg, scope)
       or config.protocol_error_severity = NO_ALERT;
   end function check_defined;
 
@@ -922,15 +928,8 @@ package body mdio_bfm_pkg is
     if is_x(to_X01(raw)) then
       return true;
     end if;
-    return check_value(
-      value        => is_driven(raw),
-      alert_level  => config.undriven_severity,
-      msg          => "Bit(s) in " & field & " not driven, only pulled ('H' / 'L'): " & to_string(raw) & "." &
-                      add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call)
+    return mdio_check(is_driven(raw), config.undriven_severity, "Bit(s) in " & field & " not driven, only pulled ('H' / 'L'): " &
+                      to_string(raw) & ".", proc_call, msg, scope)
       or config.undriven_severity = NO_ALERT;
   end function check_driven;
 
@@ -946,15 +945,8 @@ package body mdio_bfm_pkg is
     constant msg_id_panel : in t_msg_id_panel;
     constant config       : in t_mdio_bfm_config) return boolean is
   begin
-    return check_value(
-      value        => to_X01(actual) = expected,
-      alert_level  => config.bus_contention_severity,
-      msg          => "Bus contention: " & what & " driven '" & to_string(expected) & "' by PHY, bus was '" &
-                      to_string(actual) & "'." & add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call)
+    return mdio_check(to_X01(actual) = expected, config.bus_contention_severity, "Bus contention: " & what & " driven '" &
+                      to_string(expected) & "' by PHY, bus was '" & to_string(actual) & "'.", proc_call, msg, scope)
       or config.bus_contention_severity = NO_ALERT;
   end function phy_check_bus_matches_driven;
 
@@ -975,10 +967,14 @@ package body mdio_bfm_pkg is
     else
       v_timeout := timeout;
     end if;
-    check_value(v_timeout >= 0 ns, TB_FAILURE, "Negative timeout " & to_string(v_timeout, ns) & " (not allowed)." & add_msg_delimiter(msg),
-      scope, ID_NEVER, msg_id_panel, proc_call);
-    check_value(config.phy.max_wait_mdc_change >= 0 ns, TB_FAILURE, "Negative phy.max_wait_mdc_change " &
-      to_string(config.phy.max_wait_mdc_change, ns) & " (not allowed)." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel, proc_call);
+    if v_timeout < 0 ns then
+      alert(TB_FAILURE, proc_call & "=> Failed. Negative timeout " & to_string(v_timeout, ns) & " (not allowed)." & add_msg_delimiter(msg),
+            scope);
+    end if;
+    if config.phy.max_wait_mdc_change < 0 ns then
+      alert(TB_FAILURE, proc_call & "=> Failed. Negative phy.max_wait_mdc_change " & to_string(config.phy.max_wait_mdc_change, ns) &
+            " (not allowed)." & add_msg_delimiter(msg), scope);
+    end if;
     return v_timeout;
   end function resolve_phy_timeout;
 
@@ -991,33 +987,20 @@ package body mdio_bfm_pkg is
     constant msg_id_panel : in t_msg_id_panel;
     constant config       : in t_mdio_bfm_config) is
   begin
-    check_value(
-      value        => config.output_delay >= 0 ns,
-      alert_level  => TB_FAILURE,
-      msg          => "Negative output_delay " & to_string(config.output_delay, ns) & " (not allowed)." & add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call);
-    check_value(
-      value        => config.output_delay < config.min_mdc_period,
-      alert_level  => TB_FAILURE,
-      msg          => "output_delay " & to_string(config.output_delay, ns) & " must be shorter than min_mdc_period " &
-                      to_string(config.min_mdc_period, ns) & ", the driven bit would not settle before the next edge." &
-                      add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call);
-    check_value(
-      value        => config.output_delay <= C_MDIO_MAX_OUTPUT_DELAY,
-      alert_level  => config.timing_violation_severity,
-      msg          => "output_delay " & to_string(config.output_delay, ns) & " exceeds the " &
-                      to_string(C_MDIO_MAX_OUTPUT_DELAY, ns) & " allowed by IEEE 802.3 22.3.4." & add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call);
+    if config.output_delay < 0 ns then
+      alert(TB_FAILURE, proc_call & "=> Failed. Negative output_delay " & to_string(config.output_delay, ns) & " (not allowed)." &
+            add_msg_delimiter(msg), scope);
+    end if;
+    if config.output_delay >= config.min_mdc_period then
+      alert(TB_FAILURE, proc_call & "=> Failed. output_delay " & to_string(config.output_delay, ns) &
+            " must be shorter than min_mdc_period " & to_string(config.min_mdc_period, ns) &
+            ", the driven bit would not settle before the next edge." & add_msg_delimiter(msg), scope);
+    end if;
+    if config.output_delay > C_MDIO_MAX_OUTPUT_DELAY then
+      alert(config.timing_violation_severity, proc_call & "=> Failed. output_delay " & to_string(config.output_delay, ns) &
+            " exceeds the " & to_string(C_MDIO_MAX_OUTPUT_DELAY, ns) & " allowed by IEEE 802.3 22.3.4." &
+            add_msg_delimiter(msg), scope);
+    end if;
   end procedure phy_check_output_delay_config;
 
   -- Log the start of an mdio_phy_* call (id_for_bfm_wait)
@@ -1033,11 +1016,11 @@ package body mdio_bfm_pkg is
     if timeout < 0 ns or config.phy.max_wait_mdc_change < 0 ns then
       null; -- the call does not wait, see WAIT_BAD_TIMEOUT
     elsif timeout = 0 ns then
-      log(config.id_for_bfm_wait, proc_call & "=> Waiting to be addressed as " & C_PHY & " (no timeout). " &
+      log(config.id_for_bfm_wait, proc_call & "=> waiting to be addressed as " & C_PHY & " (no timeout)." &
         add_msg_delimiter(msg), scope, msg_id_panel);
     else
-      log(config.id_for_bfm_wait, proc_call & "=> Waiting to be addressed as " & C_PHY & " within " &
-        to_string(timeout, ns) & ". " & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm_wait, proc_call & "=> waiting to be addressed as " & C_PHY & " within " &
+        to_string(timeout, ns) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure log_phy_access_start;
 
@@ -1053,17 +1036,15 @@ package body mdio_bfm_pkg is
     constant scope        : in string;
     constant msg_id_panel : in t_msg_id_panel;
     constant config       : in t_mdio_bfm_config;
-    constant result       : in string := "OK") is -- logged as the outcome, e.g. the data of a read
+    constant result       : in string := "completed") is -- logged as the outcome: completed, OK or with the data
   begin
     case status is
       when WAIT_OK =>
         if check_ok then
-          log(config.id_for_bfm, proc_call & "=> " & result & ". " & add_msg_delimiter(msg), scope, msg_id_panel);
-        else -- the mismatch was alerted with its alert level (none with NO_ALERT): the call never ends without a log
-          log(config.id_for_bfm, proc_call & "=> Failed. " & add_msg_delimiter(msg), scope, msg_id_panel);
+          log(config.id_for_bfm, proc_call & "=> " & result & "." & add_msg_delimiter(msg), scope, msg_id_panel);
         end if;
       when WAIT_TERMINATED =>
-        log(ID_TERMINATE_CMD, proc_call & "=> Terminated. " & add_msg_delimiter(msg), scope, msg_id_panel);
+        log(ID_TERMINATE_CMD, proc_call & "=> terminated." & add_msg_delimiter(msg), scope, msg_id_panel);
       when WAIT_BAD_TIMEOUT =>
         null; -- already reported by resolve_phy_timeout
       when WAIT_BAD_START =>
@@ -1149,16 +1130,8 @@ package body mdio_bfm_pkg is
     if v_status /= WAIT_OK then
       return;
     end if;
-    v_ta_ok := check_value(value        => to_X01(v_ta),
-                           exp          => C_TA_STA_DRIVEN,
-                           alert_level  => config.protocol_error_severity,
-                           msg          => "Turnaround driven by STA is not ""10""." & add_msg_delimiter(msg),
-                           scope        => scope,
-                           radix        => BIN,
-                           format       => KEEP_LEADING_0,
-                           msg_id       => ID_NEVER,
-                           msg_id_panel => msg_id_panel,
-                           caller_name  => proc_call)
+    v_ta_ok := mdio_check(to_X01(v_ta), C_TA_STA_DRIVEN, BIN, config.protocol_error_severity,
+                          "Turnaround driven by STA is not ""10"".", proc_call, msg, scope)
                or config.protocol_error_severity = NO_ALERT;
     -- only if no wrong value was reported above: one alert per turnaround. With protocol_error_severity NO_ALERT a
     -- wrong value is still checked for being driven (e.g. "H1").
@@ -1200,24 +1173,14 @@ package body mdio_bfm_pkg is
     end if;
     v_ta_lsb := mdio_if.mdio;
 
-    check_value(value        => is_undriven(v_ta_msb),
-                exp          => true,
-                alert_level  => config.bus_contention_severity,
-                msg          => "Bus contention: turnaround bit 1 of a read to another target is driven, the STA and the PHY must release the bus (expected 'H' or 'Z'), bus was '" &
-                                to_string(v_ta_msb) & "'." & add_msg_delimiter(msg),
-                scope        => scope,
-                msg_id       => ID_NEVER,
-                msg_id_panel => msg_id_panel,
-                caller_name  => proc_call);
-    check_value(value        => to_X01(v_ta_lsb) = '0' or is_undriven(v_ta_lsb),
-                exp          => true,
-                alert_level  => config.protocol_error_severity,
-                msg          => "Turnaround bit 0 of a read to another target is neither '0' nor undriven (no PHY), bus was '" &
-                                to_string(v_ta_lsb) & "'." & add_msg_delimiter(msg),
-                scope        => scope,
-                msg_id       => ID_NEVER,
-                msg_id_panel => msg_id_panel,
-                caller_name  => proc_call);
+    if not (is_undriven(v_ta_msb)) then
+      alert(config.bus_contention_severity, proc_call & "=> Failed. Bus contention: turnaround bit 1 of a read to another target is driven, the STA and the PHY must release the bus (expected 'H' or 'Z'), bus was '" &
+            to_string(v_ta_msb) & "'." & add_msg_delimiter(msg), scope);
+    end if;
+    if not (to_X01(v_ta_lsb) = '0' or is_undriven(v_ta_lsb)) then
+      alert(config.protocol_error_severity, proc_call & "=> Failed. Turnaround bit 0 of a read to another target is neither '0' nor undriven (no PHY), bus was '" &
+            to_string(v_ta_lsb) & "'." & add_msg_delimiter(msg), scope);
+    end if;
   end procedure check_other_target_read_turnaround;
 
   -- Drives the read turnaround: releases the bus for the first bit (the STA must do the same, checked),
@@ -1242,15 +1205,9 @@ package body mdio_bfm_pkg is
       return;
     end if;
     -- nobody drives the bus in TA bit 1: only the pull-up ('H') or nothing ('Z') is left
-    v_ta_bit1_ok := check_value(
-      value        => is_undriven(mdio_if.mdio),
-      alert_level  => config.bus_contention_severity,
-      msg          => "Bus contention: STA did not release the bus in turnaround bit 1 of a read, bus was '" &
-                      to_string(mdio_if.mdio) & "'." & add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call)
+    v_ta_bit1_ok := mdio_check(is_undriven(mdio_if.mdio), config.bus_contention_severity,
+                               "Bus contention: STA did not release the bus in turnaround bit 1 of a read, bus was '" &
+                               to_string(mdio_if.mdio) & "'.", proc_call, msg, scope)
       or config.bus_contention_severity = NO_ALERT;
     check_ok := v_ta_bit1_ok and check_ok;
 
@@ -1471,29 +1428,13 @@ package body mdio_bfm_pkg is
     end loop;
 
     if status = WAIT_OK then
-      v_clause_ok := check_value(value        => v_st,
-                                 exp          => st,
-                                 alert_level  => alert_level,
-                                 msg          => "Wrong ST (expected " & clause_name(st = C_MDIO_ST_CL45) & " frame)." & add_msg_delimiter(msg),
-                                 scope        => scope,
-                                 radix        => BIN,
-                                 format       => KEEP_LEADING_0,
-                                 msg_id       => ID_NEVER,
-                                 msg_id_panel => msg_id_panel,
-                                 caller_name  => proc_call);
+      v_clause_ok := mdio_check(v_st, st, BIN, alert_level, "Wrong ST (expected " & clause_name(st = C_MDIO_ST_CL45) &
+                                " frame).", proc_call, msg, scope);
       -- the REGAD / DEVAD field of a frame of the other clause means something else: only the ST is reported then.
       -- An undefined field was reported above (protocol_error_severity) instead of a (misleading) mismatch.
       if v_clause_ok and v_defined then
-        v_header_ok := check_value(value        => v_reg_or_dev_addr,
-                                   exp          => std_ulogic_vector(exp_addr),
-                                   alert_level  => alert_level,
-                                   msg          => "Wrong " & reg_or_dev_addr_long_name(st = C_MDIO_ST_CL45) & "." & add_msg_delimiter(msg),
-                                   scope        => scope,
-                                   radix        => HEX,
-                                   format       => KEEP_LEADING_0,
-                                   msg_id       => ID_NEVER,
-                                   msg_id_panel => msg_id_panel,
-                                   caller_name  => proc_call) and v_header_ok;
+        v_header_ok := mdio_check(v_reg_or_dev_addr, std_ulogic_vector(exp_addr), HEX, alert_level, "Wrong " &
+                                  reg_or_dev_addr_long_name(st = C_MDIO_ST_CL45) & ".", proc_call, msg, scope) and v_header_ok;
       end if;
     end if;
 
@@ -1512,16 +1453,7 @@ package body mdio_bfm_pkg is
     constant scope        : in string;
     constant msg_id_panel : in t_msg_id_panel) return boolean is
   begin
-    return check_value(value        => op,
-                       exp          => exp_op,
-                       alert_level  => alert_level,
-                       msg          => "Wrong OP code (expected " & op_name & ")." & add_msg_delimiter(msg),
-                       scope        => scope,
-                       radix        => BIN,
-                       format       => KEEP_LEADING_0,
-                       msg_id       => ID_NEVER,
-                       msg_id_panel => msg_id_panel,
-                       caller_name  => proc_call);
+    return mdio_check(op, exp_op, BIN, alert_level, "Wrong OP code (expected " & op_name & ").", proc_call, msg, scope);
   end function check_opcode;
 
   -- Rest of an addressed STA-driven frame (write / address-set): check the turnaround and receive the 16 bits
@@ -1602,16 +1534,7 @@ package body mdio_bfm_pkg is
       return;
     end if;
 
-    check_ok := check_value(value        => v_data,
-                            exp          => exp_payload,
-                            alert_level  => alert_level,
-                            msg          => data_error_msg & add_msg_delimiter(msg),
-                            scope        => scope,
-                            radix        => HEX,
-                            format       => KEEP_LEADING_0,
-                            msg_id       => ID_NEVER,
-                            msg_id_panel => msg_id_panel,
-                            caller_name  => proc_call) and check_ok;
+    check_ok := mdio_check(v_data, exp_payload, HEX, alert_level, data_error_msg, proc_call, msg, scope) and check_ok;
   end procedure expect_payload;
 
   -- Rest of an addressed PHY-driven frame (read / post-read-increment): drive turnaround and
@@ -1686,14 +1609,9 @@ package body mdio_bfm_pkg is
     constant scope        : in string;
     constant msg_id_panel : in t_msg_id_panel) is
   begin
-    check_value(
-      value        => condition,
-      alert_level  => alert_level,
-      msg          => text & add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call);
+    if not (condition) then
+      alert(alert_level, proc_call & "=> Failed. " & text & add_msg_delimiter(msg), scope);
+    end if;
   end procedure sta_check_condition;
 
   -- Config every mdio_sta_* call depends on. mdc_period / output_delay values that cannot work at all
@@ -1768,15 +1686,8 @@ package body mdio_bfm_pkg is
     constant msg_id_panel : in t_msg_id_panel;
     constant config       : in t_mdio_bfm_config) return boolean is
   begin
-    return check_value(
-      value        => actual = expected,
-      alert_level  => config.bus_contention_severity,
-      msg          => "Bus contention: " & what & " driven '" & to_string(expected) & "' by STA, bus was '" &
-                      to_string(actual) & "'." & add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call)
+    return mdio_check(actual = expected, config.bus_contention_severity, "Bus contention: " & what & " driven '" &
+                      to_string(expected) & "' by STA, bus was '" & to_string(actual) & "'.", proc_call, msg, scope)
       or config.bus_contention_severity = NO_ALERT;
   end function sta_check_bus_matches_driven;
 
@@ -1791,15 +1702,9 @@ package body mdio_bfm_pkg is
     constant msg_id_panel : in t_msg_id_panel;
     constant config       : in t_mdio_bfm_config) return boolean is
   begin
-    return check_value(
-      value        => is_undriven(actual),
-      alert_level  => config.bus_contention_severity,
-      msg          => "Bus contention: MDIO is still driven after the frame (IDLE must be high-impedance), bus was '" &
-                      to_string(actual) & "'. PHY not released after the last data bit?" & add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call)
+    return mdio_check(is_undriven(actual), config.bus_contention_severity,
+                      "Bus contention: MDIO is still driven after the frame (IDLE must be high-impedance), bus was '" &
+                      to_string(actual) & "'. PHY not released after the last data bit?", proc_call, msg, scope)
       or config.bus_contention_severity = NO_ALERT;
   end function sta_check_bus_idle;
 
@@ -2008,26 +1913,14 @@ package body mdio_bfm_pkg is
     -- sampled (raw bus values): ... TA(1) TA(0) DATA(15 downto 0)
     -- TA bit 1: the STA released the bus, so nobody may drive it: only the pull-up ('H') or nothing ('Z') is left.
     -- Anything else ('1', '0', 'X', ...) means the PHY (or someone else) drives it.
-    v_ta_bit1_ok := check_value(
-      value        => is_undriven(v_sampled(C_MDIO_DATA_WIDTH + 1)),
-      alert_level  => config.bus_contention_severity,
-      msg          => "Bus contention: turnaround bit 1 of a read is driven, the STA had released the bus (expected 'H' or 'Z'), " &
-                      "bus was '" & to_string(v_sampled(C_MDIO_DATA_WIDTH + 1)) & "'." & add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call)
+    v_ta_bit1_ok := mdio_check(is_undriven(v_sampled(C_MDIO_DATA_WIDTH + 1)), config.bus_contention_severity,
+                               "Bus contention: turnaround bit 1 of a read is driven, the STA had released the bus (expected 'H' or 'Z'), " &
+                               "bus was '" & to_string(v_sampled(C_MDIO_DATA_WIDTH + 1)) & "'.", proc_call, msg, scope)
       or config.bus_contention_severity = NO_ALERT;
     -- TA bit 0: the PHY drives '0' (strong), without a PHY the bus stays at the pull-up 'H'
-    v_ta_bit0_ok := check_value(
-      value        => v_sampled(C_MDIO_DATA_WIDTH) = '0',
-      alert_level  => config.sta.turnaround_not_driven_severity,
-      msg          => "PHY did not drive '0' in turnaround bit 0 of a read, bus was '" & to_string(v_sampled(C_MDIO_DATA_WIDTH)) &
-                      "'. No PHY at this address?" & add_msg_delimiter(msg),
-      scope        => scope,
-      msg_id       => ID_NEVER,
-      msg_id_panel => msg_id_panel,
-      caller_name  => proc_call)
+    v_ta_bit0_ok := mdio_check(v_sampled(C_MDIO_DATA_WIDTH) = '0', config.sta.turnaround_not_driven_severity,
+                               "PHY did not drive '0' in turnaround bit 0 of a read, bus was '" &
+                               to_string(v_sampled(C_MDIO_DATA_WIDTH)) & "'. No PHY at this address?", proc_call, msg, scope)
       or config.sta.turnaround_not_driven_severity = NO_ALERT;
 
     -- read data: weak values count as their strong counterpart ('H' = '1', as for data on the PHY side), anything
@@ -2057,16 +1950,7 @@ package body mdio_bfm_pkg is
     constant scope        : in string;
     constant msg_id_panel : in t_msg_id_panel) return boolean is
   begin
-    return check_value(value        => data,
-                       exp          => data_exp,
-                       alert_level  => alert_level,
-                       msg          => "Wrong data read." & add_msg_delimiter(msg),
-                       scope        => scope,
-                       radix        => HEX,
-                       format       => KEEP_LEADING_0,
-                       msg_id       => ID_NEVER,
-                       msg_id_panel => msg_id_panel,
-                       caller_name  => proc_call);
+    return mdio_check(data, data_exp, HEX, alert_level, "Wrong data read.", proc_call, msg, scope);
   end function sta_compare_read_data;
 
   -- Report the end of an mdio_sta_* call once: log OK (if all checks passed) / Failed / terminated
@@ -2078,19 +1962,17 @@ package body mdio_bfm_pkg is
     constant scope        : in string;
     constant msg_id_panel : in t_msg_id_panel;
     constant config       : in t_mdio_bfm_config;
-    constant result       : in string := "OK") is -- logged as the outcome, e.g. the data of a read
+    constant result       : in string := "completed") is -- logged as the outcome: completed, OK or with the data
   begin
     case status is
       when WAIT_OK =>
         if check_ok then
-          log(config.id_for_bfm, proc_call & "=> " & result & ". " & add_msg_delimiter(msg), scope, msg_id_panel);
-        else -- the mismatch was alerted with its alert level (none with NO_ALERT): the call never ends without a log
-          log(config.id_for_bfm, proc_call & "=> Failed. " & add_msg_delimiter(msg), scope, msg_id_panel);
+          log(config.id_for_bfm, proc_call & "=> " & result & "." & add_msg_delimiter(msg), scope, msg_id_panel);
         end if;
       when WAIT_TERMINATED =>
-        log(ID_TERMINATE_CMD, proc_call & "=> Terminated. " & add_msg_delimiter(msg), scope, msg_id_panel);
+        log(ID_TERMINATE_CMD, proc_call & "=> terminated." & add_msg_delimiter(msg), scope, msg_id_panel);
       when others => -- the STA generates MDC and never waits for the PHY: no timeout / stall / bad start possible
-        alert(TB_FAILURE, proc_call & "=> Unexpected status " & t_mdio_wait_status'image(status) & "." & add_msg_delimiter(msg), scope);
+        alert(TB_FAILURE, proc_call & "=> Failed. Unexpected status " & t_mdio_wait_status'image(status) & "." & add_msg_delimiter(msg), scope);
     end case;
   end procedure report_sta_access_end;
 
@@ -2130,7 +2012,7 @@ package body mdio_bfm_pkg is
 
     procedure timing_alert(constant text : in string) is
     begin
-      alert(alert_level, C_PROC_NAME & " => " & text, scope);
+      alert(alert_level, C_PROC_NAME & "=> Failed. " & text, scope);
     end procedure timing_alert;
 
     -- MDIO changed 'delay' after the rising MDC edge that started this bit time
@@ -2261,7 +2143,8 @@ package body mdio_bfm_pkg is
       expect_payload(v_op_ok, data, "Wrong data written.", alert_level, mdio_if, terminate_loop, C_PROC_CALL, msg, scope, msg_id_panel, config,
                       v_check_ok, v_status);
     end if;
-    report_phy_access_end(v_status, v_check_ok, C_TIMEOUT, "PHY", C_PROC_CALL, msg, scope, msg_id_panel, config);
+    report_phy_access_end(v_status, v_check_ok, C_TIMEOUT, "PHY", C_PROC_CALL, msg, scope, msg_id_panel, config,
+                          "OK, received data = " & to_string(data, HEX, SKIP_LEADING_0, INCL_RADIX));
   end procedure mdio_phy_c22_expect_write;
 
   -- PHY: receives a write to 'reg_addr' and returns the data in 'data' (IEEE 802.3 Clause 22)
@@ -2303,7 +2186,7 @@ package body mdio_bfm_pkg is
       end if;
     end if;
     report_phy_access_end(v_status, v_check_ok, C_TIMEOUT, "PHY", C_PROC_CALL, msg, scope, msg_id_panel, config,
-                          to_string(v_data, HEX, KEEP_LEADING_0, INCL_RADIX));
+                          "completed, received data = " & to_string(v_data, HEX, SKIP_LEADING_0, INCL_RADIX));
   end procedure mdio_phy_c22_receive_write;
 
   -- PHY: replies to a read of 'reg_addr' with 'data' (IEEE 802.3 Clause 22)
@@ -2380,7 +2263,8 @@ package body mdio_bfm_pkg is
       expect_payload(v_op_ok, std_ulogic_vector(reg_addr), "Wrong register address set.", alert_level, mdio_if, terminate_loop, C_PROC_CALL, msg, scope, msg_id_panel, config,
                       v_check_ok, v_status);
     end if;
-    report_phy_access_end(v_status, v_check_ok, C_TIMEOUT, "PHY", C_PROC_CALL, msg, scope, msg_id_panel, config);
+    report_phy_access_end(v_status, v_check_ok, C_TIMEOUT, "PHY", C_PROC_CALL, msg, scope, msg_id_panel, config,
+                          "OK, received data = " & to_string(reg_addr, HEX, SKIP_LEADING_0, INCL_RADIX));
     -- a complete address frame: the STA sends the access frame next, also after a wrong DEVAD / register address
     address_received := v_status = WAIT_OK and v_op_ok;
   end procedure mdio_phy_c45_expect_address;
@@ -2442,7 +2326,7 @@ package body mdio_bfm_pkg is
       end if;
     end if;
     report_phy_access_end(v_status, v_check_ok, C_TIMEOUT, "PHY", C_PROC_CALL, msg, scope, msg_id_panel, config,
-                          "A:" & to_string(v_reg_addr, HEX, KEEP_LEADING_0, INCL_RADIX));
+                          "completed, received data = " & to_string(v_reg_addr, HEX, SKIP_LEADING_0, INCL_RADIX));
   end procedure mdio_phy_c45_receive_address;
 
   -- PHY: expects a write to MMD 'dev_addr' and compares the data with 'data' (IEEE 802.3 Clause 45)
@@ -2478,7 +2362,8 @@ package body mdio_bfm_pkg is
       expect_payload(v_op_ok, data, "Wrong data written.", alert_level, mdio_if, terminate_loop, C_PROC_CALL, msg, scope, msg_id_panel, config,
                       v_check_ok, v_status);
     end if;
-    report_phy_access_end(v_status, v_check_ok, C_TIMEOUT, "PHY", C_PROC_CALL, msg, scope, msg_id_panel, config);
+    report_phy_access_end(v_status, v_check_ok, C_TIMEOUT, "PHY", C_PROC_CALL, msg, scope, msg_id_panel, config,
+                          "OK, received data = " & to_string(data, HEX, SKIP_LEADING_0, INCL_RADIX));
   end procedure mdio_phy_c45_expect_write;
 
   -- PHY: receives a write to MMD 'dev_addr' and returns the data in 'data' (IEEE 802.3 Clause 45)
@@ -2520,7 +2405,7 @@ package body mdio_bfm_pkg is
       end if;
     end if;
     report_phy_access_end(v_status, v_check_ok, C_TIMEOUT, "PHY", C_PROC_CALL, msg, scope, msg_id_panel, config,
-                          to_string(v_data, HEX, KEEP_LEADING_0, INCL_RADIX));
+                          "completed, received data = " & to_string(v_data, HEX, SKIP_LEADING_0, INCL_RADIX));
   end procedure mdio_phy_c45_receive_write;
 
   -- PHY: replies to a read of MMD 'dev_addr' with 'data' (IEEE 802.3 Clause 45)
@@ -2648,7 +2533,8 @@ package body mdio_bfm_pkg is
     sta_check_read_timing_config(C_PROC_CALL, msg, scope, msg_id_panel, config);
     sta_read_frame(C_MDIO_ST_CL22, C_MDIO_OP_CL22_READ, phy_addr, reg_addr, data, v_payload_ok, mdio_if, terminate_loop, C_PROC_CALL, msg, scope, msg_id_panel, config,
                    v_check_ok, v_status);
-    report_sta_access_end(v_status, v_check_ok, C_PROC_CALL, msg, scope, msg_id_panel, config, to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX));
+    report_sta_access_end(v_status, v_check_ok, C_PROC_CALL, msg, scope, msg_id_panel, config,
+                          "completed, received data = " & to_string(data, HEX, SKIP_LEADING_0, INCL_RADIX));
   end procedure mdio_sta_c22_read;
 
   procedure mdio_sta_c22_check(
@@ -2679,7 +2565,8 @@ package body mdio_bfm_pkg is
     if v_status = WAIT_OK and v_payload_ok then
       v_check_ok := sta_compare_read_data(v_data, data_exp, alert_level, C_PROC_CALL, msg, scope, msg_id_panel) and v_check_ok;
     end if;
-    report_sta_access_end(v_status, v_check_ok, C_PROC_CALL, msg, scope, msg_id_panel, config);
+    report_sta_access_end(v_status, v_check_ok, C_PROC_CALL, msg, scope, msg_id_panel, config,
+                          "OK, received data = " & to_string(v_data, HEX, SKIP_LEADING_0, INCL_RADIX));
   end procedure mdio_sta_c22_check;
 
   procedure mdio_sta_c45_address(
@@ -2768,7 +2655,8 @@ package body mdio_bfm_pkg is
     sta_check_read_timing_config(C_PROC_CALL, msg, scope, msg_id_panel, config);
     sta_read_frame(C_MDIO_ST_CL45, C_MDIO_OP_CL45_READ, phy_addr, dev_addr, data, v_payload_ok, mdio_if, terminate_loop, C_PROC_CALL, msg, scope, msg_id_panel, config,
                    v_check_ok, v_status);
-    report_sta_access_end(v_status, v_check_ok, C_PROC_CALL, msg, scope, msg_id_panel, config, to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX));
+    report_sta_access_end(v_status, v_check_ok, C_PROC_CALL, msg, scope, msg_id_panel, config,
+                          "completed, received data = " & to_string(data, HEX, SKIP_LEADING_0, INCL_RADIX));
   end procedure mdio_sta_c45_read;
 
   procedure mdio_sta_c45_post_read_increment(
@@ -2793,7 +2681,8 @@ package body mdio_bfm_pkg is
     sta_check_read_timing_config(C_PROC_CALL, msg, scope, msg_id_panel, config);
     sta_read_frame(C_MDIO_ST_CL45, C_MDIO_OP_CL45_READ_INC, phy_addr, dev_addr, data, v_payload_ok, mdio_if, terminate_loop, C_PROC_CALL, msg, scope, msg_id_panel, config,
                    v_check_ok, v_status);
-    report_sta_access_end(v_status, v_check_ok, C_PROC_CALL, msg, scope, msg_id_panel, config, to_string(data, HEX, KEEP_LEADING_0, INCL_RADIX));
+    report_sta_access_end(v_status, v_check_ok, C_PROC_CALL, msg, scope, msg_id_panel, config,
+                          "completed, received data = " & to_string(data, HEX, SKIP_LEADING_0, INCL_RADIX));
   end procedure mdio_sta_c45_post_read_increment;
 
   procedure mdio_sta_c45_check(
@@ -2824,7 +2713,8 @@ package body mdio_bfm_pkg is
     if v_status = WAIT_OK and v_payload_ok then
       v_check_ok := sta_compare_read_data(v_data, data_exp, alert_level, C_PROC_CALL, msg, scope, msg_id_panel) and v_check_ok;
     end if;
-    report_sta_access_end(v_status, v_check_ok, C_PROC_CALL, msg, scope, msg_id_panel, config);
+    report_sta_access_end(v_status, v_check_ok, C_PROC_CALL, msg, scope, msg_id_panel, config,
+                          "OK, received data = " & to_string(v_data, HEX, SKIP_LEADING_0, INCL_RADIX));
   end procedure mdio_sta_c45_check;
 
   procedure mdio_sta_c45_check_post_read_increment(
@@ -2855,7 +2745,8 @@ package body mdio_bfm_pkg is
     if v_status = WAIT_OK and v_payload_ok then
       v_check_ok := sta_compare_read_data(v_data, data_exp, alert_level, C_PROC_CALL, msg, scope, msg_id_panel) and v_check_ok;
     end if;
-    report_sta_access_end(v_status, v_check_ok, C_PROC_CALL, msg, scope, msg_id_panel, config);
+    report_sta_access_end(v_status, v_check_ok, C_PROC_CALL, msg, scope, msg_id_panel, config,
+                          "OK, received data = " & to_string(v_data, HEX, SKIP_LEADING_0, INCL_RADIX));
   end procedure mdio_sta_c45_check_post_read_increment;
 
 end package body mdio_bfm_pkg;

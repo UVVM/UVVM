@@ -243,7 +243,7 @@ package body uart_bfm_pkg is
       wait for config.bit_time;
     end if;
 
-    log(config.id_for_bfm, C_PROC_CALL & " completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_CALL & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure;
 
   ---------------------------------------------------------------------------------
@@ -308,11 +308,11 @@ package body uart_bfm_pkg is
       write(v_proc_call, C_LOCAL_PROC_CALL);
     else
       -- Called from another BFM procedure, log 'ext_proc_call while executing uart_receive...'
-      write(v_proc_call, ext_proc_call & " while executing " & C_LOCAL_PROC_NAME & ". ");
+      write(v_proc_call, ext_proc_call & " while executing " & C_LOCAL_PROC_NAME);
     end if;
 
     -- check if bus is in idle state
-    check_value(rx, config.idle_state, FAILURE, v_proc_call.all & "Bus was active when trying to receive data." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
+    check_value(rx, config.idle_state, FAILURE, v_proc_call.all & "=> Bus was active when trying to receive data." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
 
     -- wait until the start bit is sent on the bus, configured timeout occures or procedure get terminate signal
     if v_internal_timeout = 0 ns then
@@ -356,7 +356,7 @@ package body uart_bfm_pkg is
     if not v_terminated and not v_timeout then
       -- enter the middle of the bit period
       wait for config.bit_time / 2;
-      check_value(rx, not config.idle_state, FAILURE, v_proc_call.all & " Start bit was not stable during receiving." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
+      check_value(rx, not config.idle_state, FAILURE, v_proc_call.all & "=> Start bit was not stable during receiving." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
       -- wait for data bit
       wait for config.bit_time;
       -- sample the data bits
@@ -399,7 +399,7 @@ package body uart_bfm_pkg is
       -- return the received data
       data_value := v_data_value;
       if ext_proc_call = "" then
-        log(config.id_for_bfm, v_proc_call.all & "=> " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+        log(config.id_for_bfm, v_proc_call.all & "=> completed, received data = " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
       else
       -- Log will be handled by calling procedure (e.g. uart_expect)
       end if;
@@ -457,15 +457,15 @@ package body uart_bfm_pkg is
 
     -- Check for v_internal_timeout = 0 and max_receptions = 0. This combination can result in an infinite loop.
     if v_internal_timeout = 0 ns and max_receptions = 0 then
-      alert(ERROR, C_PROC_NAME & " called with timeout=0 and max_receptions = 0. This combination can result in an infinite loop." & add_msg_delimiter(msg), scope);
+      alert(ERROR, C_PROC_CALL & "=> Called with timeout=0 and max_receptions=0. This can result in an infinite loop." & add_msg_delimiter(msg), scope);
     end if;
 
     if v_internal_timeout = 0 ns then
-      log(v_config.id_for_bfm_wait, "Expecting data " & to_string(v_normalized_data, HEX, SKIP_LEADING_0, INCL_RADIX) & " within " & to_string(max_receptions) & " occurrences. " & msg, scope, msg_id_panel);
+      log(v_config.id_for_bfm_wait, C_PROC_CALL & "=> Expecting data " & to_string(v_normalized_data, HEX, SKIP_LEADING_0, INCL_RADIX) & " within " & to_string(max_receptions) & " occurrences." & add_msg_delimiter(msg), scope, msg_id_panel);
     elsif max_receptions = 0 then
-      log(v_config.id_for_bfm_wait, "Expecting data " & to_string(v_normalized_data, HEX, SKIP_LEADING_0, INCL_RADIX) & " within " & to_string(v_internal_timeout, ns) & ". " & msg, scope, msg_id_panel);
+      log(v_config.id_for_bfm_wait, C_PROC_CALL & "=> Expecting data " & to_string(v_normalized_data, HEX, SKIP_LEADING_0, INCL_RADIX) & " within " & to_string(v_internal_timeout, ns) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     else
-      log(v_config.id_for_bfm_wait, "Expecting data " & to_string(v_normalized_data, HEX, SKIP_LEADING_0, INCL_RADIX) & " within " & to_string(max_receptions) & " occurrences and " & to_string(v_internal_timeout, ns) & ". " & msg, scope, msg_id_panel);
+      log(v_config.id_for_bfm_wait, C_PROC_CALL & "=> Expecting data " & to_string(v_normalized_data, HEX, SKIP_LEADING_0, INCL_RADIX) & " within " & to_string(max_receptions) & " occurrences and " & to_string(v_internal_timeout, ns) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
 
     -- Initial status of check variables
@@ -532,18 +532,18 @@ package body uart_bfm_pkg is
 
     if max_receptions > 1 then
       -- Print the received string of bytes
-      log(v_config.id_for_bfm_poll_summary, "Last " & to_string(v_received_data_fifo_write_idx) & " received data bytes while waiting for expected data: " & v_received_output_line.all, scope, msg_id_panel);
+      log(v_config.id_for_bfm_poll_summary, C_PROC_CALL & "=> Last " & to_string(v_received_data_fifo_write_idx) & " received data bytes while waiting for expected data: " & v_received_output_line.all & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
 
     if v_check_ok then
       log(v_config.id_for_bfm, C_PROC_CALL & "=> OK, received data = " & to_string(v_data_value, HEX, SKIP_LEADING_0, INCL_RADIX) & " after " & to_string(v_num_of_occurrences) & " occurrences and " & to_string((now - C_START_TIME), ns) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     elsif not v_timeout_ok then
-      alert(config.timeout_severity, C_PROC_CALL & "=> Failed due to timeout. Did not get expected value " & to_string(v_normalized_data, HEX, KEEP_LEADING_0, INCL_RADIX) & " before time " & to_string(v_internal_timeout, ns) & "." & add_msg_delimiter(msg), scope);
+      alert(config.timeout_severity, C_PROC_CALL & "=> Failed. Expected value " & to_string(v_normalized_data, HEX, KEEP_LEADING_0, INCL_RADIX) & " did not appear within " & to_string(v_internal_timeout, ns) & "." & add_msg_delimiter(msg), scope);
     elsif not v_num_of_occurrences_ok then
       -- Use binary representation when mismatch is due to weak signals
       v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(v_data_value, v_normalized_data, MATCH_STD, NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
       if max_receptions = 1 then
-        alert(alert_level, C_PROC_CALL & "=> Failed. Expected value " & to_string(v_normalized_data, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & " did not appear within " & to_string(max_receptions) & " occurrences, received value " & to_string(v_data_value, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". " & add_msg_delimiter(msg), scope);
+        alert(alert_level, C_PROC_CALL & "=> Failed. Expected value " & to_string(v_normalized_data, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & " did not appear within " & to_string(max_receptions) & " occurrences, received value " & to_string(v_data_value, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
       else
         alert(alert_level, C_PROC_CALL & "=> Failed. Expected value " & to_string(v_normalized_data, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & " did not appear within " & to_string(max_receptions) & " occurrences." & add_msg_delimiter(msg), scope);
       end if;

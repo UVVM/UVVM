@@ -116,6 +116,10 @@ to handle just the AXI4-Lite interface with everything else being your proprieta
 +-------------------+---------------------------+----------------------------------------------------------+
 | I2C               | master and slave          | via VVC generic and separate procedures                  |
 +-------------------+---------------------------+----------------------------------------------------------+
+| MDIO              | STA and PHY               | via VVC generic and separate procedures                  |
++-------------------+---------------------------+----------------------------------------------------------+
+| PWM               | generator and observer    | via VVC generic                                          |
++-------------------+---------------------------+----------------------------------------------------------+
 | RGMII             | transmit and receive      | via separate interfaces                                  |
 +-------------------+---------------------------+----------------------------------------------------------+
 | SBI               | master                    | N/A                                                      |
@@ -147,6 +151,7 @@ The latest release of UVVM has been tested with the following simulators:
 * ModelSim/Questa
 * NVC
 * Riviera-PRO
+* Vivado Simulator (Xsim)
 
 UVVM will work with all VHDL-2008 compatible simulators.
 

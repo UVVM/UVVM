@@ -25,15 +25,30 @@ context uvvm_util.uvvm_util_context;
 entity axi_slave_model is
   generic(
     C_MEMORY_SIZE  : integer               := 4096; -- size in bytes
-    C_MEMORY_START : unsigned(31 downto 0) := x"00000000" -- address offset to start on
+    C_MEMORY_START : unsigned(31 downto 0) := x"00000000"; -- address offset to start on
+    GC_ADDR_WIDTH  : natural               := 32;
+    GC_DATA_WIDTH  : natural               := 32;
+    GC_ID_WIDTH    : natural               := 8;
+    GC_USER_WIDTH  : natural               := 8
   );
   port(
+    -- The record ports are constrained since GHDL (gcc and llvm) fails when they get a generic-dependent range from the signals
     aclk        : in  std_logic;
     aresetn     : in  std_logic;
-    wr_port_in  : in  t_axi_wr_slave_in_if;
-    wr_port_out : out t_axi_wr_slave_out_if;
-    rd_port_in  : in  t_axi_rd_slave_in_if;
-    rd_port_out : out t_axi_rd_slave_out_if
+    wr_port_in  : in  t_axi_wr_slave_in_if(awid(GC_ID_WIDTH - 1 downto 0),
+                                           awaddr(GC_ADDR_WIDTH - 1 downto 0),
+                                           awuser(GC_USER_WIDTH - 1 downto 0),
+                                           wdata(GC_DATA_WIDTH - 1 downto 0),
+                                           wstrb(GC_DATA_WIDTH / 8 - 1 downto 0),
+                                           wuser(GC_USER_WIDTH - 1 downto 0));
+    wr_port_out : out t_axi_wr_slave_out_if(bid(GC_ID_WIDTH - 1 downto 0),
+                                            buser(GC_USER_WIDTH - 1 downto 0));
+    rd_port_in  : in  t_axi_rd_slave_in_if(arid(GC_ID_WIDTH - 1 downto 0),
+                                           araddr(GC_ADDR_WIDTH - 1 downto 0),
+                                           aruser(GC_USER_WIDTH - 1 downto 0));
+    rd_port_out : out t_axi_rd_slave_out_if(rid(GC_ID_WIDTH - 1 downto 0),
+                                            rdata(GC_DATA_WIDTH - 1 downto 0),
+                                            ruser(GC_USER_WIDTH - 1 downto 0))
   );
 end entity axi_slave_model;
 

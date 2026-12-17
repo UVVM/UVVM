@@ -63,11 +63,17 @@ Default value for the record is C_I2C_BFM_CONFIG_DEFAULT.
 | enable_10_bits_addressing    | boolean                      | false           | True: 10-bits addressing enabled. False: 7-bits |
 |                              |                              |                 | addressing enabled.                             |
 +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-| master_sda_to_scl            | time                         | 20 ns           | Time from activation of SDA until activation of |
-|                              |                              |                 | SCL. Used for start condition.                  |
+| master_sda_to_scl            | time                         | 20 ns           | Start condition hold time (tHD;STA in the I2C   |
+|                              |                              |                 | specification): time from activation of SDA     |
+|                              |                              |                 | until activation of SCL. Master: the time used. |
+|                              |                              |                 | Slave: the minimum time accepted from the       |
+|                              |                              |                 | master, alert with max_wait_scl_change_severity.|
 +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-| master_scl_to_sda            | time                         | 20 ns           | Time from last SCL until SDA off. Used for stop |
-|                              |                              |                 | condition.                                      |
+| master_scl_to_sda            | time                         | 20 ns           | Stop condition setup time (tSU;STO in the I2C   |
+|                              |                              |                 | specification): time from last SCL until SDA    |
+|                              |                              |                 | off. Master: the time used. Slave: the minimum  |
+|                              |                              |                 | time accepted from the master, alert with       |
+|                              |                              |                 | max_wait_sda_change_severity.                   |
 +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 | master_stop_condition_hold_t\| time                         | 20 ns           | Ensures that the master holds the stop condition|
 | ime                          |                              |                 | for a certain amount of time before the next    |
@@ -639,7 +645,7 @@ Defining a local I2C BFM configuration:::
     constant C_I2C_CONFIG_LOCAL : t_i2c_bfm_config := (
       enable_10_bits_addressing       => false,
       master_sda_to_scl               => 400 ns,
-      master_scl_to_sda               => 505 ns,
+      master_scl_to_sda               => 500 ns,
       master_stop_condition_hold_time => 505 ns,
       max_wait_scl_change             => 10 ms,
       max_wait_scl_change_severity    => failure,
@@ -1250,8 +1256,8 @@ Transaction Info
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
 More information can be found in :ref:`Essential Mechanisms - Distribution of Transaction Info <vvc_framework_transaction_info>`.

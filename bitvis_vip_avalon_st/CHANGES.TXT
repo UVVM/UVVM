@@ -2,6 +2,20 @@ Bitvis VIP Avalon-ST (Avalon-Stream) - Overview on Versions and Changes
 ==============================================================
 
 
+v4.1.1
+----------
+Released: 2026-12-17
+- Fixed avalon_st_transmit() sampling ready after the rising edge, which lost a beat when ready was asserted right
+  after the edge and stalled the transfer when ready was deasserted right after the edge.
+- Fixed avalon_st_receive() counting the cycles with ready deasserted by ready_low_duration towards max_wait_cycles.
+- Fixed a TB_ERROR in the VVC when ready_latency is 0 and the clock stays high longer than C_UVVM_TIMEOUT.
+- Changed the BFM log and alert messages and the VVC command log messages to have a consistent format, the same as the
+  other BFMs.
+- Fixed the wrong number of symbols in the BFM log messages.
+- Changed the first mismatch index in the BFM expect alerts to count from 0, the same as the log messages.
+- Added workarounds for Vivado Simulator (Xsim) 2026.2 in avalon_st_receive() and avalon_st_expect(), which read wrong
+  values from the empty signal and from the received data. No functional change.
+
 v4.1.0
 ----------
 Released: 2026-10-27

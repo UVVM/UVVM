@@ -1,6 +1,12 @@
 Bitvis VIP Hierarchical-VVC to VVC Bridge - Overview on Versions and Changes
 ==============================================================
 
+v1.0.1
+----------
+Released: 2026-12-17
+- Fixed the GMII and SBI bridges logging the VVC interpreter's last 'Waiting for command' message depending on the order
+  the simulator runs the processes in (receive), or never (transmit). It is now always logged.
+
 v1.0.0
 ----------
 Released: 2025-09-17

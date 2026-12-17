@@ -122,6 +122,10 @@ begin
 
           v_action_when_transfer_is_done := RELEASE_LINE_AFTER_TRANSFER when v_dut_if_field_pos_is_last else HOLD_LINE_AFTER_TRANSFER;
 
+          -- Enable the interpreter waiting log before sending the last command
+          if v_disabled_msg_id_int_wait and v_dut_if_field_pos_is_last then
+            shared_gmii_vvc_config(TX, GC_INSTANCE_IDX).msg_id_panel(ID_CMD_INTERPRETER_WAIT) := ENABLED;
+          end if;
           gmii_write(GMII_VVCT, GC_INSTANCE_IDX, TX, v_data_bytes(0 to v_num_data_bytes - 1), "HVVC: Write data via GMII.", v_action_when_transfer_is_done, GC_SCOPE, hvvc_to_bridge.msg_id_panel);
           -- Enable the executor waiting log after receiving its last command
           if v_disabled_msg_id_exe_wait and v_dut_if_field_pos_is_last then
@@ -141,6 +145,10 @@ begin
           end if;
           v_cmd_idx := get_last_received_cmd_idx(GMII_VVCT, GC_INSTANCE_IDX, RX, GC_SCOPE);
           await_completion(GMII_VVCT, GC_INSTANCE_IDX, RX, v_cmd_idx, (GC_MAX_NUM_WORDS + v_num_transfers) * GC_PHY_MAX_ACCESS_TIME, "HVVC: Wait for read to finish.", GC_SCOPE, hvvc_to_bridge.msg_id_panel);
+          -- Enable the interpreter waiting log before sending the last command
+          if v_disabled_msg_id_int_wait and v_dut_if_field_pos_is_last then
+            shared_gmii_vvc_config(RX, GC_INSTANCE_IDX).msg_id_panel(ID_CMD_INTERPRETER_WAIT) := ENABLED;
+          end if;
           fetch_result(GMII_VVCT, GC_INSTANCE_IDX, RX, v_cmd_idx, v_gmii_received_data, "HVVC: Fetching received data.", TB_ERROR, GC_SCOPE, hvvc_to_bridge.msg_id_panel);
 
           -- Convert from t_byte_array back to t_slv_array
@@ -148,10 +156,6 @@ begin
 
       end case;
 
-      -- Enable the interpreter waiting log after receiving its last command
-      if v_disabled_msg_id_int_wait and v_dut_if_field_pos_is_last then
-        shared_gmii_vvc_config(v_channel, GC_INSTANCE_IDX).msg_id_panel(ID_CMD_INTERPRETER_WAIT) := ENABLED;
-      end if;
       --UVVM: temporary fix for HVVC, remove 4 lines below in v3.0
       if v_dut_if_field_pos_is_last then
         shared_gmii_vvc_config(v_channel, GC_INSTANCE_IDX).msg_id_panel(ID_CMD_INTERPRETER) := ENABLED when v_disabled_msg_id_int;

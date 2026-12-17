@@ -1,5 +1,9 @@
 UVVM: 
 UVVM: 
+UVVM: ID_LOG_HDR                         0.0 ns  TB seq.                        Hierarchical alerts test case: hierarchical_alerts_report
+UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+UVVM: 
+UVVM: 
 UVVM: ID_LOG_HDR                         0.0 ns  TB seq                         Verifying hierarchy linked list minor alerts report summary
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 UVVM: ID_POS_ACK                         0.0 ns  TB seq.                        check_value(bool, true) => OK. Value was true. 'Verifying parent scope!'
@@ -207,36 +211,34 @@ UVVM:      >> Simulation SUCCESS: No mismatch between counted and expected serio
 UVVM:      ====================================================================================================================================================================
 UVVM:      
 UVVM:      
+UVVM: ID_SEQUENCER                       0.0 ns  TB seq.                        Adding more levels to check the tree lines
 UVVM:      
 UVVM:      ====================================================================================================================================================================
-UVVM:      *** INTERMEDIATE SUMMARY OF ALL ALERTS ***
+UVVM:      *** FINAL SUMMARY OF ALL ALERTS  ***     Format: REGARDED/EXPECTED/IGNORED      
 UVVM:      ====================================================================================================================================================================
-UVVM:                                REGARDED   EXPECTED  IGNORED      Comment?
-UVVM:                NOTE         :      0         0         0         ok
-UVVM:                TB_NOTE      :      0         0         0         ok
-UVVM:                WARNING      :      0         0         0         ok
-UVVM:                TB_WARNING   :      0         0         0         ok
-UVVM:                MANUAL_CHECK :      0         0         0         ok
-UVVM:                ERROR        :      0         0         0         ok
-UVVM:                TB_ERROR     :      0         0         0         ok
-UVVM:                FAILURE      :      0         0         0         ok
-UVVM:                TB_FAILURE   :      0         0         0         ok
+UVVM:                                                        NOTE      TB_NOTE     WARNING   TB_WARNING  MANUAL_CHECK   ERROR     TB_ERROR     FAILURE   TB_FAILURE
+UVVM:      TB seq                                    :      1/1/0       1/1/0       1/1/0       1/1/0       1/1/0       0/0/0       0/0/0       0/0/0       0/0/0 
+UVVM:      |- first_node                             :      0/0/0       0/0/0       1/1/0       1/1/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0 
+UVVM:      |  |- second_node                         :      0/0/0       0/0/0       1/1/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0 
+UVVM:      |  |  |- fifth_node                       :      0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0 
+UVVM:      |  |  |  |- sixth_node                    :      0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0 
+UVVM:      |  |  |  `- seventh_node                  :      0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0 
+UVVM:      |  |  `- eighth_node                      :      0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0 
+UVVM:      |  `- ninth_node                          :      0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0 
+UVVM:      `- third_node                             :      1/1/0       1/1/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0 
+UVVM:         `- fourth_node                         :      1/1/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0 
+UVVM:            `- tenth_node                       :      0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0 
+UVVM:      ====================================================================================================================================================================
+UVVM:      >> Simulation SUCCESS: No mismatch between counted and expected serious alerts
 UVVM:      ====================================================================================================================================================================
 UVVM:      
 UVVM:      
+UVVM:      
 UVVM:      ====================================================================================================================================================================
-UVVM:      *** FINAL SUMMARY OF ALL ALERTS ***
+UVVM:      *** FINAL SUMMARY OF ALL ALERTS  ***     Format: REGARDED/EXPECTED/IGNORED      
 UVVM:      ====================================================================================================================================================================
-UVVM:                                REGARDED   EXPECTED  IGNORED      Comment?
-UVVM:                NOTE         :      0         0         0         ok
-UVVM:                TB_NOTE      :      0         0         0         ok
-UVVM:                WARNING      :      0         0         0         ok
-UVVM:                TB_WARNING   :      0         0         0         ok
-UVVM:                MANUAL_CHECK :      0         0         0         ok
-UVVM:                ERROR        :      0         0         0         ok
-UVVM:                TB_ERROR     :      0         0         0         ok
-UVVM:                FAILURE      :      0         0         0         ok
-UVVM:                TB_FAILURE   :      0         0         0         ok
+UVVM:                                            NOTE      TB_NOTE     WARNING   TB_WARNING  MANUAL_CHECK   ERROR     TB_ERROR     FAILURE   TB_FAILURE
+UVVM:      Total                         :      0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0       0/0/0 
 UVVM:      ====================================================================================================================================================================
 UVVM:      >> Simulation SUCCESS: No mismatch between counted and expected serious alerts
 UVVM:      ====================================================================================================================================================================
@@ -244,5 +246,5 @@ UVVM:
 UVVM:      
 UVVM: 
 UVVM: 
-UVVM: ID_LOG_HDR                      1000.0 ns  TB seq                         SIMULATION COMPLETED
+UVVM: ID_LOG_HDR                      1000.0 ns  TB seq.                        SIMULATION COMPLETED
 UVVM: -------------------------------------------------------------------------------------------------------------------------------------------------------------------------

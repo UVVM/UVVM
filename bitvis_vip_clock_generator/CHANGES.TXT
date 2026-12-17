@@ -1,6 +1,11 @@
 Bitvis VIP Clock Generator - Overview on Versions and Changes
 ==============================================================
 
+v1.7.1
+----------
+Released: 2026-12-17
+- Changed the VVC command and clock log messages to show the times with a unit.
+
 v1.7.0
 ----------
 Released: 2026-10-27

@@ -168,7 +168,7 @@ package body gpio_bfm_pkg is
     constant msg_id_panel : in t_msg_id_panel    := shared_msg_id_panel;
     constant config       : in t_gpio_bfm_config := C_GPIO_BFM_CONFIG_DEFAULT
   ) is
-    constant C_PROC_NAME  : string                            := "gpio_set(" & to_string(data_value) & ")";
+    constant C_PROC_NAME  : string                            := "gpio_set(" & to_string(data_value, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & ")";
     constant C_DATA_VALUE : std_logic_vector(data_port'range) := data_value;
   begin
 
@@ -177,7 +177,7 @@ package body gpio_bfm_pkg is
         data_port(i) <= C_DATA_VALUE(i);
       end if;
     end loop;
-    log(config.id_for_bfm, C_PROC_NAME & " completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_NAME & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure;
 
   ---------------------------------------------------------------------------------
@@ -194,7 +194,7 @@ package body gpio_bfm_pkg is
   ) is
     constant C_PROC_NAME : string := "gpio_get()";
   begin
-    log(config.id_for_bfm, C_PROC_NAME & " => Read gpio value: " & to_string(data_port, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_NAME & "=> completed, received data = " & to_string(data_port, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     data_value := data_port;
   end procedure;
 
@@ -231,7 +231,7 @@ package body gpio_bfm_pkg is
       v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(data_port, C_DATA_EXP, MATCH_STD, NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
       alert(alert_level, C_PROC_NAME & "=> Failed. Was " & to_string(data_port, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(C_DATA_EXP, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
     else
-      log(config.id_for_bfm, C_PROC_NAME & "=> OK, read data = " & to_string(data_port, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_NAME & "=> OK, received data = " & to_string(data_port, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure;
 
@@ -245,7 +245,7 @@ package body gpio_bfm_pkg is
     constant msg_id_panel : in t_msg_id_panel    := shared_msg_id_panel;
     constant config       : in t_gpio_bfm_config := C_GPIO_BFM_CONFIG_DEFAULT
   ) is
-    constant C_PROC_NAME   : string                            := "gpio_check_stable(" & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(stable_req) & ")";
+    constant C_PROC_NAME   : string                            := "gpio_check_stable(" & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(stable_req, ns) & ")";
     constant C_DATA_EXP    : std_logic_vector(data_port'range) := data_exp;
     variable v_data_ok     : boolean                           := true;
     variable v_stable_ok   : boolean                           := true;
@@ -268,7 +268,7 @@ package body gpio_bfm_pkg is
       v_alert_radix := BIN when config.match_strictness = MATCH_EXACT and check_value(data_port, C_DATA_EXP, MATCH_STD, NO_ALERT, msg, scope, HEX_BIN_IF_INVALID, KEEP_LEADING_0, ID_NEVER) else HEX;
       alert(alert_level, C_PROC_NAME & "=> Failed. Was " & to_string(data_port, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & ". Expected " & to_string(C_DATA_EXP, v_alert_radix, KEEP_LEADING_0, INCL_RADIX) & "." & add_msg_delimiter(msg), scope);
     elsif v_stable_ok then
-      log(config.id_for_bfm, C_PROC_NAME & "=> OK, read data = " & to_string(data_port, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & ", stable for " & to_string(stable_req) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_NAME & "=> OK, received data = " & to_string(data_port, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & ", stable for " & to_string(stable_req, ns) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure;
 
@@ -305,7 +305,7 @@ package body gpio_bfm_pkg is
     v_time_lapse := now - v_timestamp;
 
     if v_data_ok then
-      log(config.id_for_bfm, C_PROC_NAME & "=> OK, expected data = " & to_string(data_port, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & " after " & to_string(v_time_lapse) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_NAME & "=> OK, received data = " & to_string(data_port, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & " after " & to_string(v_time_lapse, ns) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure;
 
@@ -321,7 +321,7 @@ package body gpio_bfm_pkg is
     constant msg_id_panel    : in t_msg_id_panel    := shared_msg_id_panel;
     constant config          : in t_gpio_bfm_config := C_GPIO_BFM_CONFIG_DEFAULT
   ) is
-    constant C_PROC_NAME        : string                            := "gpio_expect_stable(" & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(stable_req) & ")";
+    constant C_PROC_NAME        : string                            := "gpio_expect_stable(" & to_string(data_exp, HEX, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(stable_req, ns) & ")";
     constant C_DATA_EXP         : std_logic_vector(data_port'range) := data_exp;
     variable v_internal_timeout : time;
     variable v_timestamp        : time                              := now;
@@ -349,7 +349,7 @@ package body gpio_bfm_pkg is
     end if;
 
     if v_data_ok and v_stable_ok then
-      log(config.id_for_bfm, C_PROC_NAME & "=> OK, expected data = " & to_string(data_port, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & " after " & to_string(v_time_lapse) & ", stable for " & to_string(stable_req) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
+      log(config.id_for_bfm, C_PROC_NAME & "=> OK, received data = " & to_string(data_port, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & " after " & to_string(v_time_lapse, ns) & ", stable for " & to_string(stable_req, ns) & "." & add_msg_delimiter(msg), scope, msg_id_panel);
     end if;
   end procedure;
 
@@ -365,12 +365,12 @@ package body gpio_bfm_pkg is
     constant msg_id_panel   : in t_msg_id_panel    := shared_msg_id_panel;
     constant config         : in t_gpio_bfm_config := C_GPIO_BFM_CONFIG_DEFAULT
   ) is
-    constant C_PROC_NAME      : string                            := "gpio_pulse(" & to_string(data_value, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(pulse_duration) & ")";
+    constant C_PROC_NAME      : string                            := "gpio_pulse(" & to_string(data_value, HEX_BIN_IF_INVALID, KEEP_LEADING_0, INCL_RADIX) & ", " & to_string(pulse_duration, ns) & ")";
     constant C_PULSE_VALUE    : std_logic_vector(data_port'range) := data_value;
   begin
     check_value(pulse_duration > 0 ns, TB_ERROR, C_PROC_NAME & " => pulse_duration must be positive." & add_msg_delimiter(msg), scope, ID_NEVER, msg_id_panel);
     gen_pulse(data_port, C_PULSE_VALUE, pulse_duration, msg, scope, config.id_for_bfm, msg_id_panel);
-    log(config.id_for_bfm, C_PROC_NAME & " completed." & add_msg_delimiter(msg), scope, msg_id_panel);
+    log(config.id_for_bfm, C_PROC_NAME & "=> completed." & add_msg_delimiter(msg), scope, msg_id_panel);
   end procedure;
 
 end package body gpio_bfm_pkg;

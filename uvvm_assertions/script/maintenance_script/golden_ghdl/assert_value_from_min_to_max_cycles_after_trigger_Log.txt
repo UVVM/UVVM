@@ -16,12 +16,12 @@ UVVM: ID_SEQUENCER                     140.0 ns  TB seq.                        
 UVVM: ID_SEQUENCER                     140.0 ns  TB seq.                        Setting min_cycles = 7, max_cycles = 10
 UVVM: ID_SEQUENCER                     190.0 ns  TB seq.                        Hold "1111" from 7-cycles to 10-cycles
 UVVM: ID_UVVM_ASSERTION                290.0 ns  TB seq.(uvvm)                  assert_value_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value was equal to
-UVVM:                                                                           expected value in entire window. OK after :0 ns.
+UVVM:                                                                           expected value in entire window. OK after 100 ns.
 UVVM: ID_SEQUENCER                     340.0 ns  TB seq.                        Testing tracked_value equal to exp_value = "0000" within the window
 UVVM: ID_SEQUENCER                     340.0 ns  TB seq.                        Setting exp_value = "0000"
 UVVM: ID_SEQUENCER                     390.0 ns  TB seq.                        Hold "0000" from 7-cycles to 10-cycles
 UVVM: ID_UVVM_ASSERTION                490.0 ns  TB seq.(uvvm)                  assert_value_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value was equal to
-UVVM:                                                                           expected value in entire window. OK after :0 ns.
+UVVM:                                                                           expected value in entire window. OK after 100 ns.
 UVVM: ID_SEQUENCER                     540.0 ns  TB seq.                        Testing tracked_value equal to exp_value = "1111" within the window /w min_cycles = 0
 UVVM: ID_SEQUENCER                     540.0 ns  TB seq.                        Setting exp_value = "1111"
 UVVM: ID_SEQUENCER                     590.0 ns  TB seq.                        Setting min_cycles = 0, max_cycles = 4
@@ -32,7 +32,7 @@ UVVM: ID_SEQUENCER                     740.0 ns  TB seq.                        
 UVVM: ID_SEQUENCER                     740.0 ns  TB seq.                        Setting min_cycles = 0, max_cycles = 0
 UVVM: ID_SEQUENCER                     790.0 ns  TB seq.                        Hold "1111" from 0-cycles to 0-cycles
 UVVM: ID_UVVM_ASSERTION                790.0 ns  TB seq.(uvvm)                  assert_value_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value was equal to
-UVVM:                                                                           expected value in entire window. OK after -0 ns.
+UVVM:                                                                           expected value in entire window. OK after 0 ns.
 UVVM: ID_SEQUENCER                     840.0 ns  TB seq.                        Testing multiple triggers within the window
 UVVM: ID_SEQUENCER                     840.0 ns  TB seq.                        Setting min_cycles = 1, max_cycles = 4
 UVVM: ID_UVVM_ASSERTION                930.0 ns  TB seq.(uvvm)                  assert_value_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value was equal to
@@ -71,12 +71,12 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #4  ***
 UVVM:          1600 ns   TB seq.(uvvm)
-UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (1110) was not equal to 1111 after :0 ns(10-cycles). pipe: (3).
+UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (1110) was not equal to 1111 after 100 ns(10-cycles). pipe: (3).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_UVVM_ASSERTION               1600.0 ns  TB seq.(uvvm)                  assert_value_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value was equal to
-UVVM:                                                                           expected value in entire window. OK after :0 ns.
+UVVM:                                                                           expected value in entire window. OK after 100 ns.
 UVVM: ID_SEQUENCER                    1650.0 ns  TB seq.                        Testing invalid values within the window
 UVVM: ID_SEQUENCER                    1650.0 ns  TB seq.                        Hold "HHHH" from 7-cycles to 10-cycles
 UVVM: 
@@ -148,7 +148,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #12  ***
 UVVM:          2910 ns   TB seq.(uvvm)
-UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0000) was not equal to 1111 after : ns(1-cycles).
+UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0000) was not equal to 1111 after 10 ns(1-cycles).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -156,7 +156,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #13  ***
 UVVM:          2930 ns   TB seq.(uvvm)
-UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0000) was not equal to 1111 after : ns(1-cycles). pipe: (1).
+UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0000) was not equal to 1111 after 10 ns(1-cycles). pipe: (1).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -189,12 +189,12 @@ UVVM: ID_SEQUENCER                    4850.0 ns  TB seq.                        
 UVVM: ID_SEQUENCER                    4850.0 ns  TB seq.                        Setting min_cycles = 7, max_cycles = 10
 UVVM: ID_SEQUENCER                    4900.0 ns  TB seq.                        Hold '1' from 7-cycles to 10-cycles
 UVVM: ID_UVVM_ASSERTION               5000.0 ns  TB seq.(uvvm)                  assert_value_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value was equal to
-UVVM:                                                                           expected value in entire window. OK after :0 ns.
+UVVM:                                                                           expected value in entire window. OK after 100 ns.
 UVVM: ID_SEQUENCER                    5050.0 ns  TB seq.                        Testing tracked_value equal to exp_value = '0' within the window
 UVVM: ID_SEQUENCER                    5050.0 ns  TB seq.                        Setting exp_value = '0'
 UVVM: ID_SEQUENCER                    5100.0 ns  TB seq.                        Hold '0' from 7-cycles to 10-cycles
 UVVM: ID_UVVM_ASSERTION               5200.0 ns  TB seq.(uvvm)                  assert_value_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value was equal to
-UVVM:                                                                           expected value in entire window. OK after :0 ns.
+UVVM:                                                                           expected value in entire window. OK after 100 ns.
 UVVM: ID_SEQUENCER                    5250.0 ns  TB seq.                        Testing tracked_value equal to exp_value = '1' within the window /w min_cycles = 0
 UVVM: ID_SEQUENCER                    5250.0 ns  TB seq.                        Setting exp_value = '1'
 UVVM: ID_SEQUENCER                    5300.0 ns  TB seq.                        Setting min_cycles = 0, max_cycles = 4
@@ -205,7 +205,7 @@ UVVM: ID_SEQUENCER                    5450.0 ns  TB seq.                        
 UVVM: ID_SEQUENCER                    5450.0 ns  TB seq.                        Setting min_cycles = 0, max_cycles = 0
 UVVM: ID_SEQUENCER                    5500.0 ns  TB seq.                        Hold '1' from 0-cycles to 0-cycles
 UVVM: ID_UVVM_ASSERTION               5500.0 ns  TB seq.(uvvm)                  assert_value_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value was equal to
-UVVM:                                                                           expected value in entire window. OK after -0 ns.
+UVVM:                                                                           expected value in entire window. OK after 0 ns.
 UVVM: ID_SEQUENCER                    5550.0 ns  TB seq.                        Testing multiple triggers within the window
 UVVM: ID_SEQUENCER                    5550.0 ns  TB seq.                        Setting min_cycles = 1, max_cycles = 4
 UVVM: ID_UVVM_ASSERTION               5640.0 ns  TB seq.(uvvm)                  assert_value_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value was equal to
@@ -348,12 +348,12 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #28  ***
 UVVM:          7960 ns   TB seq.(uvvm)
-UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0) was not equal to 1 after :0 ns(10-cycles). pipe: (3).
+UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0) was not equal to 1 after 100 ns(10-cycles). pipe: (3).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
 UVVM: ID_UVVM_ASSERTION               7960.0 ns  TB seq.(uvvm)                  assert_value_from_min_to_max_cycles_after_trigger() => OK (first). tracked_value was equal to
-UVVM:                                                                           expected value in entire window. OK after :0 ns.
+UVVM:                                                                           expected value in entire window. OK after 100 ns.
 UVVM: ID_SEQUENCER                    8010.0 ns  TB seq.                        Testing all invalid values within the window
 UVVM: ID_SEQUENCER                    8010.0 ns  TB seq.                        Hold 'U' from 7-cycles to 10-cycles
 UVVM: 
@@ -425,7 +425,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #36  ***
 UVVM:          9270 ns   TB seq.(uvvm)
-UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0) was not equal to 1 after : ns(1-cycles).
+UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0) was not equal to 1 after 10 ns(1-cycles).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -433,7 +433,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #37  ***
 UVVM:          9290 ns   TB seq.(uvvm)
-UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0) was not equal to 1 after : ns(1-cycles). pipe: (1).
+UVVM:                    assert_value_from_min_to_max_cycles_after_trigger() => Failed. tracked_value (0) was not equal to 1 after 10 ns(1-cycles). pipe: (1).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 

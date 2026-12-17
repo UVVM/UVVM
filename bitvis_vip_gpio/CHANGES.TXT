@@ -1,6 +1,11 @@
 Bitvis VIP GPIO - Overview on Versions and Changes
 ==============================================================
 
+v4.1.1
+----------
+Released: 2026-12-17
+- Changed the BFM log messages and the VVC command log messages to have a consistent format, the same as the other BFMs.
+
 v4.1.0
 ----------
 Released: 2026-10-27

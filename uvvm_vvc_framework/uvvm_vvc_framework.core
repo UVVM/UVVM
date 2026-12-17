@@ -1,5 +1,5 @@
 CAPI=2:
-name: uvvm:uvvm:uvvm_vvc_framework:2.12.16
+name: uvvm:uvvm:uvvm_vvc_framework:2.12.17
 filesets:
   rtl:
     files:
@@ -14,7 +14,7 @@ filesets:
     file_type: vhdlSource-2008
     logical_name: uvvm_vvc_framework
     depend:
-    - uvvm:uvvm:uvvm_util:2.22.0
+    - uvvm:uvvm:uvvm_util:2.22.1
 targets:
   default:
     filesets:

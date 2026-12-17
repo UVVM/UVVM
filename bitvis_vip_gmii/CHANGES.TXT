@@ -1,6 +1,13 @@
 Bitvis VIP GMII (Gigabit Media-Independent Interface) - Overview on Versions and Changes
 ==============================================================
 
+v3.1.5
+----------
+Released: 2026-12-17
+- Changed the BFM log and alert messages to have a consistent format, the same as the other BFMs.
+- Changed the first mismatch index in the BFM expect alerts to count from 0, the same as the log messages.
+- Added a log message with message ID ID_PACKET_DATA for each byte transmitted or received by the BFM.
+
 v3.1.4
 ----------
 Released: 2026-10-27

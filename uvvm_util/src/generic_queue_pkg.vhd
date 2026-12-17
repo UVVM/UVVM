@@ -756,6 +756,10 @@ package body generic_queue_pkg is
                                             next_element => v_element_ptr.next_element,
                                             element_data => element);
           v_element_ptr.next_element := v_new_element_ptr; -- Insert the new element into the linked list
+          -- If the element was inserted after the last entry, update priv_last_element
+          if v_new_element_ptr.next_element = null then
+            priv_last_element(instance) := v_new_element_ptr;
+          end if;
         end if;
         priv_num_elements_in_queue(instance) := priv_num_elements_in_queue(instance) + 1; -- Increment number of elements
 

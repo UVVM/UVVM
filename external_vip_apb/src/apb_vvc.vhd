@@ -55,6 +55,7 @@ entity apb_vvc is
   port (
     apb_vvc_master_if : inout t_apb_if := init_apb_if_signals(GC_ADDR_WIDTH, GC_DATA_WIDTH)
   );
+  constant C_INSTANCE_IDX_OK : boolean := check_vvc_instance_idx(GC_INSTANCE_IDX, C_VVC_MAX_INSTANCE_NUM, C_VVC_NAME);
 begin
   -- Check the interface widths to assure that the interface was correctly set up
   assert (apb_vvc_master_if.paddr'length = GC_ADDR_WIDTH) report "apb_vvc_master_if.addr'length =/ GC_ADDR_WIDTH" severity failure;
@@ -226,6 +227,8 @@ begin
   begin
     -- 0. Initialize the process prior to first command
     -------------------------------------------------------------------------
+    -- Xsim workaround: Xsim ignores the default value of the unconstrained record port, so drive it explicitly.
+    apb_vvc_master_if <= init_apb_if_signals(GC_ADDR_WIDTH, GC_DATA_WIDTH);
     work.td_vvc_entity_support_pkg.initialize_executor(terminate_current_cmd);
     -- Set initial value of v_msg_id_panel to msg_id_panel in config
     v_msg_id_panel := vvc_config.msg_id_panel;

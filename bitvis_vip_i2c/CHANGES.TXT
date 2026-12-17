@@ -1,6 +1,15 @@
 Bitvis VIP I2C - Overview on Versions and Changes
 ==============================================================
 
+v4.2.1
+----------
+Released: 2026-12-17
+- Fixed i2c_slave_receive() and i2c_slave_transmit() checking master_sda_to_scl (start hold time) and master_scl_to_sda
+  (stop setup time) as a maximum. They are now checked as the minimum time accepted from the master, as in the I2C
+  specification, also in i2c_slave_transmit().
+  Note: a slave config with master_sda_to_scl or master_scl_to_sda longer than the master's real timing now gives an alert.
+- Changed the BFM log and alert messages to have a consistent format, the same as the other BFMs.
+
 v4.2.0
 ----------
 Released: 2026-10-27

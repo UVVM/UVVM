@@ -450,7 +450,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #57  ***
 UVVM:          7120 ns   TB seq.(uvvm)
-UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1111) was not stable after : ns(1-cycles). pipe: (58).
+UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1111) was not stable after 10 ns(1-cycles). pipe: (58).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -458,7 +458,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #58  ***
 UVVM:          7140 ns   TB seq.(uvvm)
-UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1111) was not stable after : ns(1-cycles). pipe: (59).
+UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1111) was not stable after 10 ns(1-cycles). pipe: (59).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -914,7 +914,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #115  ***
 UVVM:         15030 ns   TB seq.(uvvm)
-UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1) was not stable after : ns(1-cycles). pipe: (58).
+UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1) was not stable after 10 ns(1-cycles). pipe: (58).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 
@@ -922,7 +922,7 @@ UVVM:
 UVVM: =========================================================================================================================================================================
 UVVM: ***  TB_ERROR #116  ***
 UVVM:         15050 ns   TB seq.(uvvm)
-UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1) was not stable after : ns(1-cycles). pipe: (59).
+UVVM:                    assert_stable_from_start_to_end_trigger() => Failed. tracked_value (1) was not stable after 10 ns(1-cycles). pipe: (59).
 UVVM: =========================================================================================================================================================================
 UVVM: 
 UVVM: 

@@ -942,8 +942,8 @@ Transaction Info
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
 .. table:: SBI transaction info record fields. Transaction type: t_compound_transaction (CT) - accessible via **shared_sbi_vvc_transaction_info.ct**
@@ -974,8 +974,8 @@ Transaction Info
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
 More information can be found in :ref:`Essential Mechanisms - Distribution of Transaction Info <vvc_framework_transaction_info>`.

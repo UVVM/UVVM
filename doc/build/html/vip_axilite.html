@@ -9,14 +9,14 @@
   <title>Bitvis VIP AXI4-Lite &mdash; UVVM  documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=8abdc7a9" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=b8f76e14" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="_static/documentation_options.js?v=5929fcd5"></script>
-      <script src="_static/doctools.js?v=9a2dae69"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -62,7 +62,10 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Bitvis VIP AXI4-Lite</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#bfm">BFM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#signal-record">Signal Record</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#configuration-record">Configuration Record</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configuration-record">Configuration Record</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bready-and-rready-delay">BREADY and RREADY delay</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#methods">Methods</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#axilite-write">axilite_write()</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#axilite-read">axilite_read()</a></li>
@@ -124,6 +127,7 @@
 <li class="toctree-l1"><a class="reference internal" href="vip_hvvc_to_vvc_bridge.html">Bitvis VIP HVVC-to-VVC Bridge</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_i2c.html">Bitvis VIP I2C</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_mdio.html">P2L2 VIP MDIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_pwm.html">P2L2 VIP PWM</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_rgmii.html">Bitvis VIP RGMII</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_sbi.html">Bitvis VIP SBI</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_scoreboard.html">Bitvis VIP Scoreboard</a></li>
@@ -348,14 +352,34 @@ data/instruction, privileged and secure access)</p></td>
 <td><p>Read Address Channel pipeline steps</p></td>
 </tr>
 <tr class="row-odd"><td><p>num_r_pipe_stages</p></td>
-<td><p>natural</p></td>
-<td><p>1</p></td>
-<td><p>Read Data Channel pipeline steps</p></td>
+<td><p>integer</p></td>
+<td><p>0</p></td>
+<td><p>Number of clock cycles RREADY is held low after
+RVALID goes high. Set to C_RANDOM to use a new
+random value in every access. See <a class="reference internal" href="#bready-and-rready-delay">BREADY and
+RREADY delay</a>.</p></td>
 </tr>
 <tr class="row-even"><td><p>num_b_pipe_stages</p></td>
+<td><p>integer</p></td>
+<td><p>0</p></td>
+<td><p>Number of clock cycles BREADY is held low after
+BVALID goes high. Set to C_RANDOM to use a new
+random value in every access. See <a class="reference internal" href="#bready-and-rready-delay">BREADY and
+RREADY delay</a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>num_r_max_random_pipe_stages</p></td>
 <td><p>natural</p></td>
-<td><p>1</p></td>
-<td><p>Response Channel pipeline steps</p></td>
+<td><p>5</p></td>
+<td><p>Maximum number of clock cycles when
+num_r_pipe_stages is C_RANDOM. Must be at least
+1.</p></td>
+</tr>
+<tr class="row-even"><td><p>num_b_max_random_pipe_stages</p></td>
+<td><p>natural</p></td>
+<td><p>5</p></td>
+<td><p>Maximum number of clock cycles when
+num_b_pipe_stages is C_RANDOM. Must be at least
+1.</p></td>
 </tr>
 <tr class="row-odd"><td><p>id_for_bfm</p></td>
 <td><p><a class="reference internal" href="utility_library.html#message-ids"><span class="std std-ref">t_msg_id</span></a></p></td>
@@ -375,6 +399,24 @@ the BFM</p></td>
 </tr>
 </tbody>
 </table>
+<section id="bready-and-rready-delay">
+<h4>BREADY and RREADY delay<a class="headerlink" href="#bready-and-rready-delay" title="Link to this heading"></a></h4>
+<p>The config fields num_b_pipe_stages and num_r_pipe_stages set the number of clock cycles that BREADY and RREADY are held low after
+BVALID and RVALID go high. They apply to both the BFM and the VVC.</p>
+<ul class="simple">
+<li><p><strong>0 (default)</strong>: The ready signal goes high before the valid signal, so the DUT is never stalled.</p></li>
+<li><p><strong>1 or higher</strong>: The DUT is stalled for exactly this number of clock cycles in every access.</p></li>
+<li><p><strong>C_RANDOM</strong>: The DUT is stalled for a random number of clock cycles, from 1 to num_b_max_random_pipe_stages or
+num_r_max_random_pipe_stages. A new value is used in every access.</p></li>
+</ul>
+<p>max_wait_cycles only limits the wait for BVALID and RVALID, and does not include the delay. A TB_ERROR is reported and no delay is
+used if the value is negative (and not C_RANDOM), or if it is C_RANDOM and the maximum is 0.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Example: Random BREADY delay of 1 to 10 clock cycles in the VVC</span>
+<span class="n">shared_axilite_vvc_config</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">bfm_config</span><span class="p">.</span><span class="n">num_b_pipe_stages</span><span class="w">            </span><span class="o">:=</span><span class="w"> </span><span class="n">C_RANDOM</span><span class="p">;</span>
+<span class="n">shared_axilite_vvc_config</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">bfm_config</span><span class="p">.</span><span class="n">num_b_max_random_pipe_stages</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</pre></div>
+</div>
+</section>
 </section>
 <section id="methods">
 <h3>Methods<a class="headerlink" href="#methods" title="Link to this heading"></a></h3>
@@ -1472,8 +1514,8 @@ POLL_UNTIL, READ, WRITE</p></td>
 <tr class="row-even"><td><p>transaction_status</p></td>
 <td><p><a class="reference internal" href="types_pkg.html#t-transaction-status"><span class="std std-ref">t_transaction_status</span></a></p></td>
 <td><p>INACTIVE</p></td>
-<td><p>Set to INACTIVE, IN_PROGRESS, FAILED or
-SUCCEEDED during a transaction</p></td>
+<td><p>Set to INACTIVE, IN_PROGRESS or COMPLETED
+during a transaction</p></td>
 </tr>
 </tbody>
 </table>
@@ -1517,8 +1559,8 @@ POLL_UNTIL, READ, WRITE</p></td>
 <tr class="row-odd"><td><p>transaction_status</p></td>
 <td><p><a class="reference internal" href="types_pkg.html#t-transaction-status"><span class="std std-ref">t_transaction_status</span></a></p></td>
 <td><p>INACTIVE</p></td>
-<td><p>Set to INACTIVE, IN_PROGRESS, FAILED or
-SUCCEEDED during a transaction</p></td>
+<td><p>Set to INACTIVE, IN_PROGRESS or COMPLETED
+during a transaction</p></td>
 </tr>
 </tbody>
 </table>
@@ -1567,8 +1609,8 @@ POLL_UNTIL, READ, WRITE</p></td>
 <tr class="row-even"><td><p>transaction_status</p></td>
 <td><p><a class="reference internal" href="types_pkg.html#t-transaction-status"><span class="std std-ref">t_transaction_status</span></a></p></td>
 <td><p>INACTIVE</p></td>
-<td><p>Set to INACTIVE, IN_PROGRESS, FAILED or
-SUCCEEDED during a transaction</p></td>
+<td><p>Set to INACTIVE, IN_PROGRESS or COMPLETED
+during a transaction</p></td>
 </tr>
 </tbody>
 </table>
@@ -1606,8 +1648,8 @@ POLL_UNTIL, READ, WRITE</p></td>
 <tr class="row-even"><td><p>transaction_status</p></td>
 <td><p><a class="reference internal" href="types_pkg.html#t-transaction-status"><span class="std std-ref">t_transaction_status</span></a></p></td>
 <td><p>INACTIVE</p></td>
-<td><p>Set to INACTIVE, IN_PROGRESS, FAILED or
-SUCCEEDED during a transaction</p></td>
+<td><p>Set to INACTIVE, IN_PROGRESS or COMPLETED
+during a transaction</p></td>
 </tr>
 </tbody>
 </table>
@@ -1651,8 +1693,8 @@ POLL_UNTIL, READ, WRITE</p></td>
 <tr class="row-odd"><td><p>transaction_status</p></td>
 <td><p><a class="reference internal" href="types_pkg.html#t-transaction-status"><span class="std std-ref">t_transaction_status</span></a></p></td>
 <td><p>INACTIVE</p></td>
-<td><p>Set to INACTIVE, IN_PROGRESS, FAILED or
-SUCCEEDED during a transaction</p></td>
+<td><p>Set to INACTIVE, IN_PROGRESS or COMPLETED
+during a transaction</p></td>
 </tr>
 </tbody>
 </table>

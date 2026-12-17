@@ -1,0 +1,2387 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P2L2 VIP PWM &mdash; UVVM  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=b8f76e14" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Bitvis VIP RGMII" href="vip_rgmii.html" />
+    <link rel="prev" title="P2L2 VIP MDIO" href="vip_mdio.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #F5F5F5" >
+
+          
+          
+          <a href="index.html">
+            
+              <img src="_static/uvvm.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="uvvm_intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="uvvm_getting_started.html">Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utility_library.html">Utility Library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data_structures.html">Data Structures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rand_pkg_overview.html">Enhanced Randomization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="func_cov_pkg_overview.html">Functional Coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optimized_rand.html">Optimized Randomization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="uvvm_assertions.html">UVVM Assertions (BETA)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vvc_framework.html">VVC Framework</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_apb.html">External VIP APB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_avalon_mm.html">Bitvis VIP Avalon-MM</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_avalon_st.html">Bitvis VIP Avalon-ST</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_axi.html">Bitvis VIP AXI4</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_axilite.html">Bitvis VIP AXI4-Lite</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_axistream.html">Bitvis VIP AXI4-Stream</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_clock_generator.html">Bitvis VIP Clock Generator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_error_injection.html">Bitvis VIP Error Injection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_ethernet.html">Bitvis VIP Ethernet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_gmii.html">Bitvis VIP GMII</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_gpio.html">Bitvis VIP GPIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_hvvc_to_vvc_bridge.html">Bitvis VIP HVVC-to-VVC Bridge</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_i2c.html">Bitvis VIP I2C</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_mdio.html">P2L2 VIP MDIO</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">P2L2 VIP PWM</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#bfm">BFM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#configuration-record">Configuration Record</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#methods">Methods</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-generate">pwm_generate()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-drive-period">pwm_drive_period()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-drive-idle">pwm_drive_idle()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-measure">pwm_measure()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-expect">pwm_expect()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-duty-to-active-time">pwm_duty_to_active_time()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-count-to-active-time">pwm_count_to_active_time()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-idle-value">pwm_idle_value()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-generation-is-valid">pwm_generation_is_valid()</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#local-types">Local types</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#t-pwm-role">t_pwm_role</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#t-pwm-polarity">t_pwm_polarity</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#t-pwm-alignment">t_pwm_alignment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#t-pwm-idle-level">t_pwm_idle_level</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#t-pwm-measurement">t_pwm_measurement</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#local-bfm-overloads">Local BFM overloads</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#compilation">Compilation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#simulator-compatibility-and-setup">Simulator compatibility and setup</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#additional-documentation">Additional Documentation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#waveform">Waveform</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#jitter">Jitter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#observation-rules-and-timeout">Observation rules and timeout</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#vvc">VVC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#entity">Entity</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#generics">Generics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#signals">Signals</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id6">Configuration Record</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#status-record">Status Record</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id7">Methods</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-generate-vvc">pwm_generate()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-start">pwm_start()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-update">pwm_update()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-stop">pwm_stop()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-abort">pwm_abort()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-drive-idle-vvc">pwm_drive_idle()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-measure-vvc">pwm_measure()</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pwm-expect-vvc">pwm_expect()</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#activity-watchdog">Activity Watchdog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#transaction-info">Transaction Info</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scoreboard">Scoreboard</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#unwanted-transaction-detection">Unwanted Transaction Detection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id12">Compilation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id13">Simulator compatibility and setup</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id14">Additional Documentation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#roles-and-generator-run-state">Roles and generator run state</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="vip_rgmii.html">Bitvis VIP RGMII</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_sbi.html">Bitvis VIP SBI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_scoreboard.html">Bitvis VIP Scoreboard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_spec_cov.html">Bitvis VIP Specification Coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_spi.html">Bitvis VIP SPI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_uart.html">Bitvis VIP UART</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_wishbone.html">Bitvis VIP Wishbone</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tool_compatibility.html">Tool Compatibility</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fusesoc.html">FuseSoC support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Frequently Asked Questions</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #F5F5F5" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">UVVM</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">P2L2 VIP PWM</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/vip_pwm.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="p2l2-vip-pwm">
+<h1>P2L2 VIP PWM<a class="headerlink" href="#p2l2-vip-pwm" title="Link to this heading"></a></h1>
+<p><strong>Quick Access</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#bfm">BFM</a></p>
+<ul>
+<li><p><a class="reference internal" href="#pwm-generate-bfm"><span class="std std-ref">pwm_generate()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-drive-period-bfm"><span class="std std-ref">pwm_drive_period()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-drive-idle-bfm"><span class="std std-ref">pwm_drive_idle()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-measure-bfm"><span class="std std-ref">pwm_measure()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-expect-bfm"><span class="std std-ref">pwm_expect()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-duty-to-active-time-bfm"><span class="std std-ref">pwm_duty_to_active_time()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-count-to-active-time-bfm"><span class="std std-ref">pwm_count_to_active_time()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-idle-value-bfm"><span class="std std-ref">pwm_idle_value()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-generation-is-valid-bfm"><span class="std std-ref">pwm_generation_is_valid()</span></a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#vvc">VVC</a></p>
+<ul>
+<li><p><a class="reference internal" href="#pwm-generate-vvc"><span class="std std-ref">pwm_generate()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-start-vvc"><span class="std std-ref">pwm_start()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-update-vvc"><span class="std std-ref">pwm_update()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-stop-vvc"><span class="std std-ref">pwm_stop()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-abort-vvc"><span class="std std-ref">pwm_abort()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-drive-idle-vvc"><span class="std std-ref">pwm_drive_idle()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-measure-vvc"><span class="std std-ref">pwm_measure()</span></a></p></li>
+<li><p><a class="reference internal" href="#pwm-expect-vvc"><span class="std std-ref">pwm_expect()</span></a></p></li>
+</ul>
+</li>
+</ul>
+<section id="bfm">
+<h2>BFM<a class="headerlink" href="#bfm" title="Link to this heading"></a></h2>
+<p>BFM functionality is implemented in pwm_bfm_pkg.vhd</p>
+<section id="configuration-record">
+<span id="t-pwm-bfm-config"></span><h3>Configuration Record<a class="headerlink" href="#configuration-record" title="Link to this heading"></a></h3>
+<p><strong>t_pwm_bfm_config</strong></p>
+<p>Default value for the record is C_PWM_BFM_CONFIG_DEFAULT.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Record element</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>polarity</p></td>
+<td><p><a class="reference internal" href="#t-pwm-polarity"><span class="std std-ref">t_pwm_polarity</span></a></p></td>
+<td><p>ACTIVE_HIGH</p></td>
+<td><p>Active level of the line. Generation and
+observation.</p></td>
+</tr>
+<tr class="row-odd"><td><p>alignment</p></td>
+<td><p><a class="reference internal" href="#t-pwm-alignment"><span class="std std-ref">t_pwm_alignment</span></a></p></td>
+<td><p>LEFT_ALIGNED</p></td>
+<td><p>Position of the pulse within the period.
+Generation only.</p></td>
+</tr>
+<tr class="row-even"><td><p>idle_level</p></td>
+<td><p><a class="reference internal" href="#t-pwm-idle-level"><span class="std std-ref">t_pwm_idle_level</span></a></p></td>
+<td><p>IDLE_INACTIVE</p></td>
+<td><p>Line level when no waveform is generated. With
+IDLE_HIGH_Z, an observer tolerates ‘Z’ before
+the first active-going edge.</p></td>
+</tr>
+<tr class="row-odd"><td><p>jitter</p></td>
+<td><p>time</p></td>
+<td><p>0 ns</p></td>
+<td><p>Maximum random delay of each generated edge,
+see <a class="reference internal" href="#pwm-jitter"><span class="std std-ref">Jitter</span></a>. 0 ns disables jitter, &lt;
+0 ns gives a TB_ERROR. Generation only.</p></td>
+</tr>
+<tr class="row-even"><td><p>jitter_seed1</p></td>
+<td><p>positive</p></td>
+<td><p>C_RAND_INIT_SEED_1</p></td>
+<td><p>Seed of the jitter randomization, 1 to
+2147483562 (range of ieee.math_real.uniform).
+Every pwm_generate() call and every VVC run
+starts from the seeds, so a run is
+reproducible. The VVC shifts it by
+GC_INSTANCE_IDX, see <a class="reference internal" href="#pwm-jitter"><span class="std std-ref">Jitter</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>jitter_seed2</p></td>
+<td><p>positive</p></td>
+<td><p>C_RAND_INIT_SEED_2</p></td>
+<td><p>Second seed of the jitter randomization, 1 to
+2147483398 (range of ieee.math_real.uniform).
+Out-of-range seeds are not checked by the BFM;
+uniform() then reports an assertion error and
+the jitter is no longer random.</p></td>
+</tr>
+<tr class="row-even"><td><p>period_tolerance</p></td>
+<td><p>time</p></td>
+<td><p>0 ns</p></td>
+<td><p>Absolute tolerance on the checked period
+(inclusive), &gt;= 0 ns, else a TB_ERROR.
+Observation.</p></td>
+</tr>
+<tr class="row-odd"><td><p>active_time_tolerance</p></td>
+<td><p>time</p></td>
+<td><p>0 ns</p></td>
+<td><p>Absolute tolerance on the checked active time
+(inclusive), &gt;= 0 ns, else a TB_ERROR.
+Observation.</p></td>
+</tr>
+<tr class="row-even"><td><p>duty_tolerance</p></td>
+<td><p>real</p></td>
+<td><p>0.0</p></td>
+<td><p>Absolute tolerance on the checked duty cycle
+(inclusive), 0.0 to 1.0. Observation.</p></td>
+</tr>
+<tr class="row-odd"><td><p>min_pulse_width</p></td>
+<td><p>time</p></td>
+<td><p>0 ns</p></td>
+<td><p>Pulses or gaps shorter than this raise an alert
+(glitch). 0 ns disables the check, &lt; 0 ns gives
+a TB_ERROR. Observation.</p></td>
+</tr>
+<tr class="row-even"><td><p>timeout</p></td>
+<td><p>time</p></td>
+<td><p>C_UNDEFINED_TIME</p></td>
+<td><p>Maximum time of an observation, see
+<a class="reference internal" href="#pwm-timeout"><span class="std std-ref">Observation rules and timeout</span></a>. C_UNDEFINED_TIME = not set,
+0 ns = no timeout. Must be set for
+pwm_measure() and pwm_expect() with duty
+(else a TB_ERROR). Observation.</p></td>
+</tr>
+<tr class="row-odd"><td><p>timeout_severity</p></td>
+<td><p><a class="reference internal" href="types_pkg.html#t-alert-level"><span class="std std-ref">t_alert_level</span></a></p></td>
+<td><p>ERROR</p></td>
+<td><p>Alert level of missing activity: periods not
+complete at the timeout. Observation.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant_level_severity</p></td>
+<td><p><a class="reference internal" href="types_pkg.html#t-alert-level"><span class="std std-ref">t_alert_level</span></a></p></td>
+<td><p>NO_ALERT</p></td>
+<td><p>Alert level when pwm_measure() reports a
+constant level. Observation.</p></td>
+</tr>
+<tr class="row-odd"><td><p>id_for_bfm</p></td>
+<td><p><a class="reference internal" href="utility_library.html#message-ids"><span class="std std-ref">t_msg_id</span></a></p></td>
+<td><p>ID_BFM</p></td>
+<td><p>Message ID used for logging general messages in
+the BFM</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="methods">
+<h3>Methods<a class="headerlink" href="#methods" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>All signals are active high unless config.polarity is ACTIVE_LOW.</p></li>
+<li><p>All parameters in brackets are optional.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul class="simple">
+<li><p>Invalid parameters raise a TB_ERROR alert. The procedure then returns without using time or changing the line.</p></li>
+<li><p>The signal parameters are of type std_ulogic. A std_logic signal can be passed as well, because std_logic is a
+subtype of std_ulogic. Use std_logic where the line has several drivers, e.g. a generator and an observer VVC.</p></li>
+</ul>
+</div>
+<section id="pwm-generate">
+<span id="pwm-generate-bfm"></span><h4>pwm_generate()<a class="headerlink" href="#pwm-generate" title="Link to this heading"></a></h4>
+<p>Generates num_periods complete periods on the line, then drives the idle level. The procedure returns at the end of the
+last period. The first period starts at the call. 0 ns and period as active time give a constant level without edges
+(0 % and 100 %). A duty cycle given as ratio or counter value is converted with <a class="reference internal" href="#pwm-duty-to-active-time-bfm"><span class="std std-ref">pwm_duty_to_active_time()</span></a> or
+<a class="reference internal" href="#pwm-count-to-active-time-bfm"><span class="std std-ref">pwm_count_to_active_time()</span></a>.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_generate</span><span class="p">(</span><span class="n">period</span><span class="p">,</span><span class="w"> </span><span class="n">active_time</span><span class="p">,</span><span class="w"> </span><span class="n">num_periods</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>period</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The PWM period T. Must be &gt; 0 ns.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>active_time</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The active time t_on. Must be within 0 ns to period.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>num_periods</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Number of complete periods to generate, &gt;= 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>pwm</p></td>
+<td><p>inout</p></td>
+<td><p>std_ulogic</p></td>
+<td><p>The PWM line driven by the BFM</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_BFM_SCOPE (“PWM BFM”).</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>msg_id_panel</p></td>
+<td><p>in</p></td>
+<td><p>t_msg_id_panel</p></td>
+<td><p>Controls verbosity within a specified scope. Default
+value is shared_msg_id_panel. For more information see
+<a class="reference internal" href="vvc_framework.html#vvc-framework-verbosity-ctrl"><span class="std std-ref">Scope of Verbosity Control</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>config</p></td>
+<td><p>in</p></td>
+<td><p><a class="reference internal" href="#t-pwm-bfm-config"><span class="std std-ref">t_pwm_bfm_config</span></a></p></td>
+<td><p>Configuration of BFM behavior and restrictions. Default
+value is C_PWM_BFM_CONFIG_DEFAULT.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_generate</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="mi">250</span><span class="w"> </span><span class="n">ns</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s">"10 periods with 25 % duty"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="n">C_PWM_BFM_CONFIG_DEFAULT</span><span class="p">);</span>
+<span class="n">pwm_generate</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">pwm_count_to_active_time</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">),</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s">"10 periods with 64/256 duty"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="n">C_PWM_BFM_CONFIG_DEFAULT</span><span class="p">);</span>
+
+<span class="c1">-- With the default values of the optional parameters:</span>
+<span class="n">pwm_generate</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">pwm_duty_to_active_time</span><span class="p">(</span><span class="mi">0</span><span class="p">.</span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">),</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s">"10 periods with 25 % duty"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-drive-period">
+<span id="pwm-drive-period-bfm"></span><h4>pwm_drive_period()<a class="headerlink" href="#pwm-drive-period" title="Link to this heading"></a></h4>
+<p>Drives one complete period according to config.polarity, config.alignment and config.jitter and returns at the end of
+the period. Unlike pwm_generate(), the line is not returned to the idle level, so consecutive calls give a continuous
+waveform, e.g. with parameters that change from period to period. The jitter seeds are passed as variables, so
+consecutive calls continue the random sequence. A log message is written with ID config.id_for_bfm after each period.</p>
+<p>The procedure returns at once with aborted = true when ‘abort’ has an event during the period. The line then keeps its
+level; the caller drives the idle level, e.g. with pwm_drive_idle(). The VVC uses this for pwm_abort(); without a VVC,
+pass a signal that is never toggled.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_drive_period</span><span class="p">(</span><span class="n">period</span><span class="p">,</span><span class="w"> </span><span class="n">active_time</span><span class="p">,</span><span class="w"> </span><span class="n">seed1</span><span class="p">,</span><span class="w"> </span><span class="n">seed2</span><span class="p">,</span><span class="w"> </span><span class="n">aborted</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">abort</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>period</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The PWM period T. Must be &gt; 0 ns.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>active_time</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The active time t_on. Must be within 0 ns to period.</p></td>
+</tr>
+<tr class="row-even"><td><p>variable</p></td>
+<td><p>seed1</p></td>
+<td><p>inout</p></td>
+<td><p>positive</p></td>
+<td><p>Jitter seed, updated by the call. 1 to 2147483562,
+see config.jitter_seed1</p></td>
+</tr>
+<tr class="row-odd"><td><p>variable</p></td>
+<td><p>seed2</p></td>
+<td><p>inout</p></td>
+<td><p>positive</p></td>
+<td><p>Jitter seed, updated by the call. 1 to 2147483398,
+see config.jitter_seed2</p></td>
+</tr>
+<tr class="row-even"><td><p>variable</p></td>
+<td><p>aborted</p></td>
+<td><p>out</p></td>
+<td><p>boolean</p></td>
+<td><p>True if the period was ended by ‘abort’</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>pwm</p></td>
+<td><p>inout</p></td>
+<td><p>std_ulogic</p></td>
+<td><p>The PWM line driven by the BFM</p></td>
+</tr>
+<tr class="row-odd"><td><p>signal</p></td>
+<td><p>abort</p></td>
+<td><p>in</p></td>
+<td><p>boolean</p></td>
+<td><p>An event ends the period at once</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_BFM_SCOPE (“PWM BFM”).</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>msg_id_panel</p></td>
+<td><p>in</p></td>
+<td><p>t_msg_id_panel</p></td>
+<td><p>Controls verbosity within a specified scope. Default
+value is shared_msg_id_panel. For more information see
+<a class="reference internal" href="vvc_framework.html#vvc-framework-verbosity-ctrl"><span class="std std-ref">Scope of Verbosity Control</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>config</p></td>
+<td><p>in</p></td>
+<td><p><a class="reference internal" href="#t-pwm-bfm-config"><span class="std std-ref">t_pwm_bfm_config</span></a></p></td>
+<td><p>Configuration of BFM behavior and restrictions. Default
+value is C_PWM_BFM_CONFIG_DEFAULT.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">v_seed1</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">v_config</span><span class="p">.</span><span class="n">jitter_seed1</span><span class="p">;</span>
+<span class="n">v_seed2</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">v_config</span><span class="p">.</span><span class="n">jitter_seed2</span><span class="p">;</span>
+<span class="n">pwm_drive_period</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="mi">250</span><span class="w"> </span><span class="n">ns</span><span class="p">,</span><span class="w"> </span><span class="n">v_seed1</span><span class="p">,</span><span class="w"> </span><span class="n">v_seed2</span><span class="p">,</span><span class="w"> </span><span class="n">v_aborted</span><span class="p">,</span><span class="w"> </span><span class="s">"25 % duty"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">abort</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="n">v_config</span><span class="p">);</span>
+<span class="n">pwm_drive_period</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="n">ns</span><span class="p">,</span><span class="w"> </span><span class="n">v_seed1</span><span class="p">,</span><span class="w"> </span><span class="n">v_seed2</span><span class="p">,</span><span class="w"> </span><span class="n">v_aborted</span><span class="p">,</span><span class="w"> </span><span class="s">"50 % duty"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">abort</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="n">v_config</span><span class="p">);</span>
+<span class="n">pwm_drive_idle</span><span class="p">(</span><span class="s">"End of the waveform"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="n">v_config</span><span class="p">);</span>
+
+<span class="c1">-- With the default values of the optional parameters:</span>
+<span class="n">pwm_drive_period</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="n">ns</span><span class="p">,</span><span class="w"> </span><span class="n">v_seed1</span><span class="p">,</span><span class="w"> </span><span class="n">v_seed2</span><span class="p">,</span><span class="w"> </span><span class="n">v_aborted</span><span class="p">,</span><span class="w"> </span><span class="s">"50 % duty"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">abort</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-drive-idle">
+<span id="pwm-drive-idle-bfm"></span><h4>pwm_drive_idle()<a class="headerlink" href="#pwm-drive-idle" title="Link to this heading"></a></h4>
+<p>Drives the idle level given by config.idle_level and config.polarity and writes a log message with ID config.id_for_bfm.
+Use it at time 0 in a BFM-only testbench, as pwm_generate() only drives the idle level after the last period, and after
+pwm_drive_period().</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_drive_idle</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-odd"><td><p>signal</p></td>
+<td><p>pwm</p></td>
+<td><p>inout</p></td>
+<td><p>std_ulogic</p></td>
+<td><p>The PWM line driven by the BFM</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_BFM_SCOPE (“PWM BFM”).</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>msg_id_panel</p></td>
+<td><p>in</p></td>
+<td><p>t_msg_id_panel</p></td>
+<td><p>Controls verbosity within a specified scope. Default
+value is shared_msg_id_panel. For more information see
+<a class="reference internal" href="vvc_framework.html#vvc-framework-verbosity-ctrl"><span class="std std-ref">Scope of Verbosity Control</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>config</p></td>
+<td><p>in</p></td>
+<td><p><a class="reference internal" href="#t-pwm-bfm-config"><span class="std std-ref">t_pwm_bfm_config</span></a></p></td>
+<td><p>Configuration of BFM behavior and restrictions. Default
+value is C_PWM_BFM_CONFIG_DEFAULT.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_drive_idle</span><span class="p">(</span><span class="s">"Idle at start"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="n">C_PWM_BFM_CONFIG_DEFAULT</span><span class="p">);</span>
+
+<span class="c1">-- With the default values of the optional parameters:</span>
+<span class="n">pwm_drive_idle</span><span class="p">(</span><span class="s">"Idle at start"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-measure">
+<span id="pwm-measure-bfm"></span><h4>pwm_measure()<a class="headerlink" href="#pwm-measure" title="Link to this heading"></a></h4>
+<p>Measures num_periods complete periods and returns their mean values in a <a class="reference internal" href="#t-pwm-measurement"><span class="std std-ref">t_pwm_measurement</span></a>
+record: the mean period and the mean active time, each rounded to the nearest simulator resolution unit (half a unit is
+rounded up), the duty cycle of the sums, and the exact minimum and maximum of the period, the active time and the duty
+cycle of the single periods. The measurement starts at the first active-going edge after the call; a period in progress
+is ignored.</p>
+<ul class="simple">
+<li><p>If the line has no edge before the timeout, i.e. it holds one level for the whole measurement, the result is the
+constant level (is_constant = true, duty_cycle 0.0 or 1.0), with an alert of severity config.constant_level_severity (default NO_ALERT, i.e. a result, not an
+alert). Check is_constant before using the values, or set config.constant_level_severity to ERROR if a constant line is
+a failure in the test.</p></li>
+<li><p>If the periods are not complete at the timeout, a missing-activity alert with severity config.timeout_severity is
+raised and C_PWM_MEASUREMENT_DEFAULT is returned. This includes a line that goes to the inactive level during the
+measurement and then stays there: it is not constant, but no period began.</p></li>
+<li><p>A timeout must be set, per call or in config.timeout; else a TB_ERROR is raised and C_PWM_MEASUREMENT_DEFAULT is
+returned. With 0 ns, pwm_measure() waits until the periods are complete, on a constant line for ever. See
+<a class="reference internal" href="#pwm-timeout"><span class="std std-ref">Observation rules and timeout</span></a>.</p></li>
+<li><p>Invalid levels and pulses or gaps shorter than config.min_pulse_width raise an ERROR alert.</p></li>
+</ul>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_measure</span><span class="p">(</span><span class="n">result</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_loop</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">num_periods</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">timeout</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]]]])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>variable</p></td>
+<td><p>result</p></td>
+<td><p>out</p></td>
+<td><p><a class="reference internal" href="#t-pwm-measurement"><span class="std std-ref">t_pwm_measurement</span></a></p></td>
+<td><p>The measured period, active time and duty cycle</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>pwm</p></td>
+<td><p>in</p></td>
+<td><p>std_ulogic</p></td>
+<td><p>The PWM line observed by the BFM</p></td>
+</tr>
+<tr class="row-odd"><td><p>signal</p></td>
+<td><p>terminate_loop</p></td>
+<td><p>in</p></td>
+<td><p>std_ulogic</p></td>
+<td><p>‘1’ ends the observation at once, without an alert
+(logged with ID_TERMINATE_CMD). Used by the VVC for
+terminate_current_command(); without a VVC, pass a
+signal that stays ‘0’.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>num_periods</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Number of periods to measure, &gt;= 1. Default value is 1.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>timeout</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>Maximum time of the observation, from the call. Default
+value is C_UNDEFINED_TIME, which leads to using
+config.timeout. 0 ns means no timeout. See
+<a class="reference internal" href="#pwm-timeout"><span class="std std-ref">Observation rules and timeout</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_BFM_SCOPE (“PWM BFM”).</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>msg_id_panel</p></td>
+<td><p>in</p></td>
+<td><p>t_msg_id_panel</p></td>
+<td><p>Controls verbosity within a specified scope. Default
+value is shared_msg_id_panel. For more information see
+<a class="reference internal" href="vvc_framework.html#vvc-framework-verbosity-ctrl"><span class="std std-ref">Scope of Verbosity Control</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>config</p></td>
+<td><p>in</p></td>
+<td><p><a class="reference internal" href="#t-pwm-bfm-config"><span class="std std-ref">t_pwm_bfm_config</span></a></p></td>
+<td><p>Configuration of BFM behavior and restrictions. Default
+value is C_PWM_BFM_CONFIG_DEFAULT.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_measure</span><span class="p">(</span><span class="n">v_result</span><span class="p">,</span><span class="w"> </span><span class="s">"Measure the PWM output"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_loop</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="n">C_PWM_BFM_CONFIG_DEFAULT</span><span class="p">);</span>
+<span class="n">pwm_measure</span><span class="p">(</span><span class="n">v_result</span><span class="p">,</span><span class="w"> </span><span class="s">"Mean of 8 periods"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_loop</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="n">C_PWM_BFM_CONFIG_DEFAULT</span><span class="p">);</span>
+
+<span class="c1">-- With the default values of the optional parameters (one period, the timeout from config.timeout, which must then be set):</span>
+<span class="n">pwm_measure</span><span class="p">(</span><span class="n">v_result</span><span class="p">,</span><span class="w"> </span><span class="s">"Measure the PWM output"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_loop</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-expect">
+<span id="pwm-expect-bfm"></span><h4>pwm_expect()<a class="headerlink" href="#pwm-expect" title="Link to this heading"></a></h4>
+<p>Checks num_periods consecutive periods. The expected waveform is given as period and active time, or as duty cycle:</p>
+<ul class="simple">
+<li><p>With period and active_time, each period is checked within config.period_tolerance and config.active_time_tolerance
+(inclusive). An active time given as counter value is converted with <a class="reference internal" href="#pwm-count-to-active-time-bfm"><span class="std std-ref">pwm_count_to_active_time()</span></a>.</p></li>
+<li><p>With duty, the duty cycle of each period is checked within config.duty_tolerance (inclusive; a margin of 1.0e-12 is
+added against real rounding), independent of the period.</p></li>
+</ul>
+<p>For all overloads:</p>
+<ul class="simple">
+<li><p>If all periods match, a log message is written with ID config.id_for_bfm.</p></li>
+<li><p>Each failing period raises one alert with severity ‘alert_level’, naming the period index and the measured and expected
+values with the tolerance.</p></li>
+<li><p>active_time = 0 ns or = period checks that the line holds the inactive or active level for num_periods * period; the
+timeout is not used. duty = 0.0 or 1.0 checks the same for the timeout, which must then be &gt; 0 ns (else a
+TB_ERROR). A wrong level or a change in the window raises one alert.</p></li>
+<li><p>With duty, a timeout must be set, per call or in config.timeout (else a TB_ERROR), see <a class="reference internal" href="#pwm-timeout"><span class="std std-ref">Observation rules and timeout</span></a>.</p></li>
+<li><p>If the periods are not complete at the timeout, a missing-activity alert with severity config.timeout_severity is
+raised and the check ends. With a period and no timeout set, the timeout is
+(num_periods + 2) * (period + config.period_tolerance), see <a class="reference internal" href="#pwm-timeout"><span class="std std-ref">Observation rules and timeout</span></a>.</p></li>
+</ul>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_expect</span><span class="p">(</span><span class="n">period</span><span class="p">,</span><span class="w"> </span><span class="n">active_time</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_loop</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">num_periods</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">timeout</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">alert_level</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]]]]])</span>
+<span class="n">pwm_expect</span><span class="p">(</span><span class="n">duty</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_loop</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">num_periods</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">timeout</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">alert_level</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]]]]])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>period</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The expected period. Must be &gt; 0 ns.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>active_time</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The expected active time, 0 ns to period</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>duty</p></td>
+<td><p>in</p></td>
+<td><p>real</p></td>
+<td><p>The expected duty cycle, 0.0 to 1.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>pwm</p></td>
+<td><p>in</p></td>
+<td><p>std_ulogic</p></td>
+<td><p>The PWM line observed by the BFM</p></td>
+</tr>
+<tr class="row-odd"><td><p>signal</p></td>
+<td><p>terminate_loop</p></td>
+<td><p>in</p></td>
+<td><p>std_ulogic</p></td>
+<td><p>‘1’ ends the observation at once, without an alert
+(logged with ID_TERMINATE_CMD). Used by the VVC for
+terminate_current_command(); without a VVC, pass a
+signal that stays ‘0’.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>num_periods</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Number of consecutive periods to check, &gt;= 1. Default
+value is 1.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>timeout</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>Maximum time of the observation, from the call. Default
+value is C_UNDEFINED_TIME, which leads to using
+config.timeout. 0 ns means no timeout. See
+<a class="reference internal" href="#pwm-timeout"><span class="std std-ref">Observation rules and timeout</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>alert_level</p></td>
+<td><p>in</p></td>
+<td><p><a class="reference internal" href="types_pkg.html#t-alert-level"><span class="std std-ref">t_alert_level</span></a></p></td>
+<td><p>Sets the severity for the alert. Default value is
+ERROR.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_BFM_SCOPE (“PWM BFM”).</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>msg_id_panel</p></td>
+<td><p>in</p></td>
+<td><p>t_msg_id_panel</p></td>
+<td><p>Controls verbosity within a specified scope. Default
+value is shared_msg_id_panel. For more information see
+<a class="reference internal" href="vvc_framework.html#vvc-framework-verbosity-ctrl"><span class="std std-ref">Scope of Verbosity Control</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>config</p></td>
+<td><p>in</p></td>
+<td><p><a class="reference internal" href="#t-pwm-bfm-config"><span class="std std-ref">t_pwm_bfm_config</span></a></p></td>
+<td><p>Configuration of BFM behavior and restrictions. Default
+value is C_PWM_BFM_CONFIG_DEFAULT.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_expect</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="mi">250</span><span class="w"> </span><span class="n">ns</span><span class="p">,</span><span class="w"> </span><span class="s">"Check 5 periods"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_loop</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="n">C_UNDEFINED_TIME</span><span class="p">,</span><span class="w"> </span><span class="n">ERROR</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="n">C_PWM_BFM_CONFIG_DEFAULT</span><span class="p">);</span>
+<span class="n">pwm_expect</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">pwm_count_to_active_time</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">),</span><span class="w"> </span><span class="s">"Check 5 periods with 64/256 duty"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_loop</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="n">C_UNDEFINED_TIME</span><span class="p">,</span><span class="w"> </span><span class="n">ERROR</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="n">v_config</span><span class="p">);</span>
+<span class="n">pwm_expect</span><span class="p">(</span><span class="mi">0</span><span class="p">.</span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="s">"Check 25 % duty"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_loop</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">ERROR</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="n">v_config</span><span class="p">);</span>
+
+<span class="c1">-- With the default values of the optional parameters:</span>
+<span class="n">pwm_expect</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="mi">250</span><span class="w"> </span><span class="n">ns</span><span class="p">,</span><span class="w"> </span><span class="s">"Check 5 periods"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_loop</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-duty-to-active-time">
+<span id="pwm-duty-to-active-time-bfm"></span><h4>pwm_duty_to_active_time()<a class="headerlink" href="#pwm-duty-to-active-time" title="Link to this heading"></a></h4>
+<p>Returns duty * period as active time, rounded to the nearest simulator resolution unit (half a unit is rounded up). A duty
+outside 0.0 to 1.0 gives an active time that the generation and check procedures reject with a TB_ERROR.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="kt">time</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">pwm_duty_to_active_time</span><span class="p">(</span><span class="n">duty</span><span class="p">,</span><span class="w"> </span><span class="n">period</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>duty</p></td>
+<td><p>in</p></td>
+<td><p>real</p></td>
+<td><p>Duty cycle, 0.0 to 1.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>period</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The PWM period T. Must be &gt; 0 ns.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_generate</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">pwm_duty_to_active_time</span><span class="p">(</span><span class="mi">0</span><span class="p">.</span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">),</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s">"10 periods with 25 % duty"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-count-to-active-time">
+<span id="pwm-count-to-active-time-bfm"></span><h4>pwm_count_to_active_time()<a class="headerlink" href="#pwm-count-to-active-time" title="Link to this heading"></a></h4>
+<p>Returns (count / resolution) * period as active time, rounded as <a class="reference internal" href="#pwm-duty-to-active-time-bfm"><span class="std std-ref">pwm_duty_to_active_time()</span></a>, e.g. for the compare
+value of a PWM counter. A count above resolution gives an active time that the generation and check procedures reject
+with a TB_ERROR.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="kt">time</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">pwm_count_to_active_time</span><span class="p">(</span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="n">resolution</span><span class="p">,</span><span class="w"> </span><span class="n">period</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>count</p></td>
+<td><p>in</p></td>
+<td><p>natural</p></td>
+<td><p>Counter value of the active time, 0 to resolution</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>resolution</p></td>
+<td><p>in</p></td>
+<td><p>positive</p></td>
+<td><p>Counter value of the period</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>period</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The PWM period T. Must be &gt; 0 ns.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_generate</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">pwm_count_to_active_time</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">),</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s">"10 periods with 64/256 duty"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-idle-value">
+<span id="pwm-idle-value-bfm"></span><h4>pwm_idle_value()<a class="headerlink" href="#pwm-idle-value" title="Link to this heading"></a></h4>
+<p>Returns the value driven on the line when idle, given by config.idle_level and config.polarity (‘Z’ for IDLE_HIGH_Z).</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="kt">std_ulogic</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">pwm_idle_value</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>config</p></td>
+<td><p>in</p></td>
+<td><p><a class="reference internal" href="#t-pwm-bfm-config"><span class="std std-ref">t_pwm_bfm_config</span></a></p></td>
+<td><p>Configuration of BFM behavior and restrictions</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">check_value</span><span class="p">(</span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">pwm_idle_value</span><span class="p">(</span><span class="n">C_PWM_BFM_CONFIG_DEFAULT</span><span class="p">),</span><span class="w"> </span><span class="n">ERROR</span><span class="p">,</span><span class="w"> </span><span class="s">"Line is idle"</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-generation-is-valid">
+<span id="pwm-generation-is-valid-bfm"></span><h4>pwm_generation_is_valid()<a class="headerlink" href="#pwm-generation-is-valid" title="Link to this heading"></a></h4>
+<p>Returns true if period &gt; 0 ns, 0 ns &lt;= active_time &lt;= period, num_periods &gt;= 1 and jitter &gt;= 0 ns. Otherwise it raises
+one TB_ERROR naming proc_call and returns false. This is the parameter check of the BFM procedures and the VVC.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="kt">boolean</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">pwm_generation_is_valid</span><span class="p">(</span><span class="n">period</span><span class="p">,</span><span class="w"> </span><span class="n">active_time</span><span class="p">,</span><span class="w"> </span><span class="n">proc_call</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">num_periods</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">jitter</span><span class="p">]]])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>period</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The PWM period T</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>active_time</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The active time t_on</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>proc_call</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Name of the calling procedure, used in the alert</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_BFM_SCOPE (“PWM BFM”).</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>num_periods</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Number of periods. Default value is 1.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>jitter</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>Maximum jitter. Default value is 0 ns.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="c1">-- In a procedure that drives its own PWM waveform:</span>
+<span class="k">if</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="n">pwm_generation_is_valid</span><span class="p">(</span><span class="n">period</span><span class="p">,</span><span class="w"> </span><span class="n">active_time</span><span class="p">,</span><span class="w"> </span><span class="s">"my_pwm_procedure()"</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">num_periods</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="w">  </span><span class="k">return</span><span class="p">;</span>
+<span class="k">end</span><span class="w"> </span><span class="k">if</span><span class="p">;</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="local-types">
+<h3>Local types<a class="headerlink" href="#local-types" title="Link to this heading"></a></h3>
+<section id="t-pwm-role">
+<span id="id1"></span><h4>t_pwm_role<a class="headerlink" href="#t-pwm-role" title="Link to this heading"></a></h4>
+<p>Role of a VVC instance, see <a class="reference internal" href="#pwm-roles"><span class="std std-ref">Roles and generator run state</span></a>.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">GENERATOR</span><span class="p">,</span><span class="w"> </span><span class="n">OBSERVER</span>
+</pre></div>
+</div>
+</section>
+<section id="t-pwm-polarity">
+<span id="id2"></span><h4>t_pwm_polarity<a class="headerlink" href="#t-pwm-polarity" title="Link to this heading"></a></h4>
+<p>Level of the active part of the period.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">ACTIVE_HIGH</span><span class="p">,</span><span class="w"> </span><span class="n">ACTIVE_LOW</span>
+</pre></div>
+</div>
+</section>
+<section id="t-pwm-alignment">
+<span id="id3"></span><h4>t_pwm_alignment<a class="headerlink" href="#t-pwm-alignment" title="Link to this heading"></a></h4>
+<p>Position of the pulse within the period, see <a class="reference internal" href="#pwm-waveform"><span class="std std-ref">Waveform</span></a>.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">LEFT_ALIGNED</span><span class="p">,</span><span class="w"> </span><span class="n">RIGHT_ALIGNED</span><span class="p">,</span><span class="w"> </span><span class="n">CENTER_ALIGNED</span>
+</pre></div>
+</div>
+</section>
+<section id="t-pwm-idle-level">
+<span id="id4"></span><h4>t_pwm_idle_level<a class="headerlink" href="#t-pwm-idle-level" title="Link to this heading"></a></h4>
+<p>Line level when no waveform is generated.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">IDLE_INACTIVE</span><span class="p">,</span><span class="w"> </span><span class="n">IDLE_ACTIVE</span><span class="p">,</span><span class="w"> </span><span class="n">IDLE_HIGH_Z</span>
+</pre></div>
+</div>
+</section>
+<section id="t-pwm-measurement">
+<span id="id5"></span><h4>t_pwm_measurement<a class="headerlink" href="#t-pwm-measurement" title="Link to this heading"></a></h4>
+<p>Result of <a class="reference internal" href="#pwm-measure-bfm"><span class="std std-ref">pwm_measure()</span></a>. Default value (also the result after a missing-activity alert or a terminate) is
+C_PWM_MEASUREMENT_DEFAULT.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Record element</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>period</p></td>
+<td><p>time</p></td>
+<td><p>0 ns</p></td>
+<td><p>Active-going edge to active-going edge, mean
+over the measured periods. 0 ns when
+is_constant.</p></td>
+</tr>
+<tr class="row-odd"><td><p>active_time</p></td>
+<td><p>time</p></td>
+<td><p>0 ns</p></td>
+<td><p>Active-going edge to inactive-going edge, mean
+over the measured periods. 0 ns when
+is_constant.</p></td>
+</tr>
+<tr class="row-even"><td><p>duty_cycle</p></td>
+<td><p>real</p></td>
+<td><p>0.0</p></td>
+<td><p>Sum of the active times / sum of the periods.
+When is_constant: 1.0 for the active level,
+else 0.0 (inactive level or ‘Z’).</p></td>
+</tr>
+<tr class="row-odd"><td><p>min_period</p></td>
+<td><p>time</p></td>
+<td><p>0 ns</p></td>
+<td><p>Shortest measured period. 0 ns when
+is_constant.</p></td>
+</tr>
+<tr class="row-even"><td><p>max_period</p></td>
+<td><p>time</p></td>
+<td><p>0 ns</p></td>
+<td><p>Longest measured period. 0 ns when is_constant.</p></td>
+</tr>
+<tr class="row-odd"><td><p>min_active_time</p></td>
+<td><p>time</p></td>
+<td><p>0 ns</p></td>
+<td><p>Shortest measured active time. 0 ns when
+is_constant.</p></td>
+</tr>
+<tr class="row-even"><td><p>max_active_time</p></td>
+<td><p>time</p></td>
+<td><p>0 ns</p></td>
+<td><p>Longest measured active time. 0 ns when
+is_constant.</p></td>
+</tr>
+<tr class="row-odd"><td><p>min_duty_cycle</p></td>
+<td><p>real</p></td>
+<td><p>0.0</p></td>
+<td><p>Smallest duty cycle of a single period. As
+duty_cycle when is_constant. A period of 0 ns
+(zero-width glitch) counts as 0.0.</p></td>
+</tr>
+<tr class="row-even"><td><p>max_duty_cycle</p></td>
+<td><p>real</p></td>
+<td><p>0.0</p></td>
+<td><p>Largest duty cycle of a single period. As
+duty_cycle when is_constant.</p></td>
+</tr>
+<tr class="row-odd"><td><p>is_constant</p></td>
+<td><p>boolean</p></td>
+<td><p>false</p></td>
+<td><p>No edge within the timeout: the line held
+constant_level for the whole measurement (0 %
+or 100 %).</p></td>
+</tr>
+<tr class="row-even"><td><p>constant_level</p></td>
+<td><p>std_ulogic</p></td>
+<td><p>‘U’</p></td>
+<td><p>Line level when is_constant (‘0’, ‘1’, or ‘Z’
+with IDLE_HIGH_Z; ‘L’/’H’ as ‘0’/’1’), else ‘U’.
+Any other value is reported as it is, after an
+ERROR alert for the invalid level.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="local-bfm-overloads">
+<h3>Local BFM overloads<a class="headerlink" href="#local-bfm-overloads" title="Link to this heading"></a></h3>
+<p>All optional parameters of the PWM BFM procedures have default values, so a call with the key parameters only uses
+C_BFM_SCOPE, shared_msg_id_panel and C_PWM_BFM_CONFIG_DEFAULT, e.g.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_expect</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="mi">250</span><span class="w"> </span><span class="n">ns</span><span class="p">,</span><span class="w"> </span><span class="s">"Check 5 periods"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_loop</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>A good approach for better readability and maintainability, when the testbench uses its own configuration or scope, is to
+make simple, local overloads for the BFM procedures in the TB process. A local overload with the same parameters as the
+call above would be ambiguous, because the BFM procedure matches the call through its default values. Leave out the
+signals instead, which the local procedure can read directly, e.g.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_expect</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="mi">250</span><span class="w"> </span><span class="n">ns</span><span class="p">,</span><span class="w"> </span><span class="s">"Check 5 periods"</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>rather than</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_expect</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="mi">250</span><span class="w"> </span><span class="n">ns</span><span class="p">,</span><span class="w"> </span><span class="s">"Check 5 periods"</span><span class="p">,</span><span class="w"> </span><span class="n">pwm</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_loop</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="n">C_UNDEFINED_TIME</span><span class="p">,</span><span class="w"> </span><span class="n">ERROR</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w"> </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="n">C_PWM_CONFIG_LOCAL</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>By defining the local overload as e.g.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="k">procedure</span><span class="w"> </span><span class="n">pwm_expect</span><span class="p">(</span>
+<span class="w">  </span><span class="k">constant</span><span class="w"> </span><span class="n">period</span><span class="w">      </span><span class="o">:</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="kt">time</span><span class="p">;</span>
+<span class="w">  </span><span class="k">constant</span><span class="w"> </span><span class="n">active_time</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="kt">time</span><span class="p">;</span>
+<span class="w">  </span><span class="k">constant</span><span class="w"> </span><span class="n">msg</span><span class="w">         </span><span class="o">:</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="k">constant</span><span class="w"> </span><span class="n">num_periods</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="kt">integer</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">is</span>
+<span class="k">begin</span>
+<span class="w">  </span><span class="n">pwm_expect</span><span class="p">(</span><span class="n">period</span><span class="p">,</span><span class="w">               </span><span class="c1">-- Keep as is</span>
+<span class="w">            </span><span class="n">active_time</span><span class="p">,</span><span class="w">          </span><span class="c1">-- Keep as is</span>
+<span class="w">            </span><span class="n">msg</span><span class="p">,</span><span class="w">                  </span><span class="c1">-- Keep as is</span>
+<span class="w">            </span><span class="n">pwm</span><span class="p">,</span><span class="w">                  </span><span class="c1">-- The TB signal</span>
+<span class="w">            </span><span class="n">terminate_loop</span><span class="p">,</span><span class="w">       </span><span class="c1">-- A TB signal that stays '0'</span>
+<span class="w">            </span><span class="n">num_periods</span><span class="p">,</span><span class="w">          </span><span class="c1">-- Keep as is</span>
+<span class="w">            </span><span class="n">C_UNDEFINED_TIME</span><span class="p">,</span><span class="w">     </span><span class="c1">-- Use the timeout from the config</span>
+<span class="w">            </span><span class="n">ERROR</span><span class="p">,</span><span class="w">                </span><span class="c1">-- Use the default</span>
+<span class="w">            </span><span class="n">C_SCOPE</span><span class="p">,</span><span class="w">              </span><span class="c1">-- Use the TB scope</span>
+<span class="w">            </span><span class="n">shared_msg_id_panel</span><span class="p">,</span><span class="w">  </span><span class="c1">-- Use global, shared msg_id_panel</span>
+<span class="w">            </span><span class="n">C_PWM_CONFIG_LOCAL</span><span class="p">);</span><span class="w">  </span><span class="c1">-- Use locally defined configuration</span>
+<span class="k">end</span><span class="w"> </span><span class="k">procedure</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>Using a local overload like this also allows the following – if wanted:</p>
+<ul class="simple">
+<li><p>Set up defaults for constants. May be different for two overloads of the same BFM</p></li>
+<li><p>Apply dedicated message ID panel to allow dedicated verbosity control</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The generation procedures drive the signal, so a local overload of pwm_generate() without the signal parameter must be
+declared in the process that drives the signal.</p>
+</div>
+</section>
+<section id="compilation">
+<h3>Compilation<a class="headerlink" href="#compilation" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>This BFM package may only be compiled with VHDL-2008 or newer. It is dependent on the <a class="reference internal" href="utility_library.html#utility-library"><span class="std std-ref">Utility Library</span></a>, which is only
+compatible with VHDL-2008 or newer.</p></li>
+<li><p>After UVVM-Util has been compiled, the BFM package can be compiled into any desired library.</p></li>
+<li><p>See <a class="reference internal" href="vvc_framework.html#vvc-framework-compile-scripts"><span class="std std-ref">Essential Mechanisms - Compile Scripts</span></a> for information about compile scripts.</p></li>
+</ul>
+<section id="simulator-compatibility-and-setup">
+<h4>Simulator compatibility and setup<a class="headerlink" href="#simulator-compatibility-and-setup" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>See <a class="reference internal" href="uvvm_intro.html#uvvm-prerequisites"><span class="std std-ref">Prerequisites</span></a> for a list of supported simulators.</p></li>
+<li><p>For required simulator setup see <a class="reference internal" href="utility_library.html#util-simulator-compatibility"><span class="std std-ref">UVVM-Util Simulator compatibility and setup</span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="additional-documentation">
+<span id="pwm-additional-doc"></span><h3>Additional Documentation<a class="headerlink" href="#additional-documentation" title="Link to this heading"></a></h3>
+<p>PWM has no formal protocol specification. The waveform, the jitter and the observation rules this BFM follows are
+described below.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<ul class="simple">
+<li><p>This BFM generates, measures and checks a single PWM line as described below.</p></li>
+<li><p>The BFM is not a complete PWM protocol checker, only the listed checks are made.</p></li>
+<li><p>Out of scope: complementary outputs and dead time, multi-phase PWM, mid-period updates, phase-correct counter modes,
+randomised PWM as a protocol mode (only the bounded jitter), analogue effects and PDM.</p></li>
+</ul>
+</div>
+<section id="waveform">
+<span id="pwm-waveform"></span><h4>Waveform<a class="headerlink" href="#waveform" title="Link to this heading"></a></h4>
+<p>A pulse-width modulated (PWM) line is a periodic signal with period T and active time t_on (duty cycle D = t_on/T). A
+period of length T contains one active pulse of length t_on and one inactive interval t_off = T - t_on. The alignment
+sets where the pulse sits within the period:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Alignment</p></th>
+<th class="head"><p>Waveform within one period [0, T)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>LEFT_ALIGNED (default)</p></td>
+<td><p>Active during [0, t_on), inactive during [t_on, T)</p></td>
+</tr>
+<tr class="row-odd"><td><p>RIGHT_ALIGNED</p></td>
+<td><p>Inactive during [0, t_off), active during [t_off, T)</p></td>
+</tr>
+<tr class="row-even"><td><p>CENTER_ALIGNED</p></td>
+<td><p>Inactive during [0, t_off/2), active for t_on, then inactive for the rest. If t_off is odd in
+resolution units, the extra unit goes to the second inactive interval.</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>t_on = 0 ns (0 %) and t_on = T (100 %) give a constant inactive or active level without edges. Switching between these
+and other duty cycles gives no glitches.</p></li>
+<li><p>Active times converted from a duty or count/resolution are rounded to the nearest simulator resolution unit, half a
+unit up.</p></li>
+<li><p>Edge times are computed in simulator resolution units (std.env.resolution_limit). Waveforms with sub-ns times need a
+finer resolution than the Questa default of 1 ns, e.g. <code class="docutils literal notranslate"><span class="pre">vsim</span> <span class="pre">-t</span> <span class="pre">ps</span></code>.</p></li>
+<li><p>An observer measures T from active-going edge to active-going edge and t_on from the active-going to the inactive-going
+edge. It cannot tell alignments apart from a constant waveform.</p></li>
+<li><p>An observer sees one complete period fewer than a pwm_generate() of num_periods produces: a period ends with the next
+active-going edge, and after the last period the line stays at the idle level, so the last period has no closing edge.
+With IDLE_ACTIVE and left alignment, the first period has no active-going edge instead, because the line is already
+at the active level, and the return to the idle level closes the last period. To check every generated period, check
+num_periods - 1 periods, or generate one period more than checked.</p></li>
+<li><p>An observer that starts in the same time step as the generator can miss the first active-going edge, because the
+edge may come a few delta cycles before the observer waits for it. Start the observer earlier, e.g. before the
+generator in the sequencer with some time in between, or check one period fewer.</p></li>
+<li><p>An observer reads the weak levels ‘L’ and ‘H’ as ‘0’ and ‘1’, e.g. on a line with a pull resistor. A change between a
+strong and a weak value of the same level (e.g. ‘1’ to ‘H’) is no edge. Any other value than ‘0’, ‘1’, ‘L’ and ‘H’
+raises an alert, except ‘Z’ before the first active-going edge with IDLE_HIGH_Z.</p></li>
+<li><p>An observer cannot detect a wrong polarity either: with the opposite config.polarity, it measures the same T, but
+T - t_on as active time and 1 - d as duty cycle, so a 50 % signal passes every check. Set config.polarity of the
+observer to the polarity of the signal.</p></li>
+</ul>
+</section>
+<section id="jitter">
+<span id="pwm-jitter"></span><h4>Jitter<a class="headerlink" href="#jitter" title="Link to this heading"></a></h4>
+<p>With config.jitter = j &gt; 0 ns, every generated edge is delayed by a random offset in [0, j] (uniform distribution) from
+its ideal time. Edges are only delayed, never moved earlier. A period and an active time each lie between two edges,
+so they vary by up to +/- j. The offsets do not accumulate and every edge gets the same distribution,
+so the mean period stays T and the mean active time stays t_on. On average, the waveform is j/2 later than without
+jitter, including the first edge after a start.</p>
+<p>Edges are never reordered, every pulse and gap stays at least one resolution unit long, and every edge stays within its
+period; offsets that would break this are clamped, but an edge always stays within [0, j] of its ideal time. Clamping
+only happens with a pulse or gap not longer than j, and only then can the mean active time differ from t_on. A period
+start without an edge, e.g. center-aligned when the line is already inactive, is not moved and does not delay the
+following edge. The randomization starts from config.jitter_seed1/2 in every pwm_generate() call and every VVC run, so
+a run with the same seeds is reproducible. 0 % and 100 % are not affected.</p>
+<p>In the VVC, seed 1 is shifted by the instance index (GC_INSTANCE_IDX, wrapped within the seed range of
+ieee.math_real.uniform), so VVC instances with the same configuration jitter independently. Instance 0 uses the
+configured seeds unchanged and generates the same waveform as the BFM. For identical jitter on two instances, lower
+config.jitter_seed1 of the instance with the higher index by the index difference.</p>
+</section>
+<section id="observation-rules-and-timeout">
+<span id="pwm-timeout"></span><h4>Observation rules and timeout<a class="headerlink" href="#observation-rules-and-timeout" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>The timeout is the maximum time of the whole observation, counted from the call (from the start of the command in the
+VVC).</p></li>
+<li><p>A per-call timeout overrides config.timeout. If neither is set, pwm_expect() with a period uses
+(num_periods + 2) * (period + config.period_tolerance): one period to reach the first active-going edge, the periods
+themselves and one period of margin. pwm_measure() and pwm_expect() with duty have no period to derive a timeout
+from, so they raise a TB_ERROR and return at once (as gpio_expect()): set config.timeout once, e.g. in
+GC_PWM_BFM_CONFIG, or give a timeout per call.</p></li>
+<li><p>0 ns means no timeout, i.e. waiting without limit; a negative timeout gives a TB_ERROR.</p></li>
+<li><p>With timeout 0 ns, an observation on a constant line never ends. In the VVC, the command then blocks all later
+commands of that VVC instance: the timeout of await_completion() raises an alert in the sequencer but does not end the
+command. terminate_current_command() ends it at once, without an alert.</p></li>
+<li><p>An edge exactly at the end of the timeout is counted only if it happens in the first delta cycle of that time, e.g.
+when driven earlier with ‘after’; an edge in a later delta cycle is not. Leave some margin, e.g. (num_periods + 2)
+periods.</p></li>
+<li><p>An edge is a change between ‘0’ and ‘1’. Any other value raises an alert each time the line changes to it; an invalid
+value that returns to the same level is no edge. Before the first active-going edge, ‘Z’ is tolerated with
+IDLE_HIGH_Z.</p></li>
+<li><p>Alert levels: invalid levels and pulses or gaps shorter than config.min_pulse_width raise ERROR in pwm_measure() and
+‘alert_level’ in the checks; missing activity at the timeout uses config.timeout_severity; a constant level reported
+by pwm_measure() uses config.constant_level_severity.</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="vvc">
+<h2>VVC<a class="headerlink" href="#vvc" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>VVC functionality is implemented in pwm_vvc.vhd</p></li>
+<li><p>For general information see <a class="reference internal" href="vvc_framework.html#vvc-framework-vvc-mechanisms-and-features"><span class="std std-ref">VVC Mechanisms and Features</span></a>.</p></li>
+</ul>
+<section id="entity">
+<h3>Entity<a class="headerlink" href="#entity" title="Link to this heading"></a></h3>
+<section id="generics">
+<h4>Generics<a class="headerlink" href="#generics" title="Link to this heading"></a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GC_INSTANCE_IDX</p></td>
+<td><p>natural</p></td>
+<td><p>1</p></td>
+<td><p>Instance number to assign the VVC. Maximum
+value is defined by C_PWM_VVC_MAX_INSTANCE_NUM
+in adaptations_pkg.</p></td>
+</tr>
+<tr class="row-odd"><td><p>GC_ROLE</p></td>
+<td><p><a class="reference internal" href="#t-pwm-role"><span class="std std-ref">t_pwm_role</span></a></p></td>
+<td><p>GENERATOR</p></td>
+<td><p>Role of the VVC instance, fixed at elaboration.
+See <a class="reference internal" href="#pwm-roles"><span class="std std-ref">Roles and generator run state</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p>GC_PWM_BFM_CONFIG</p></td>
+<td><p><a class="reference internal" href="#t-pwm-bfm-config"><span class="std std-ref">t_pwm_bfm_config</span></a></p></td>
+<td><p>C_PWM_BFM_CONFIG_DEFAULT</p></td>
+<td><p>Configuration for the PWM BFM. A generator
+drives the idle level given by this
+configuration from time 0.</p></td>
+</tr>
+<tr class="row-odd"><td><p>GC_CMD_QUEUE_COUNT_MAX</p></td>
+<td><p>natural</p></td>
+<td><p>C_CMD_QUEUE_COUNT_MAX</p></td>
+<td><p>Absolute maximum number of commands in the VVC
+command queue</p></td>
+</tr>
+<tr class="row-even"><td><p>GC_CMD_QUEUE_COUNT_THRESHOLD</p></td>
+<td><p>natural</p></td>
+<td><p>C_CMD_QUEUE_COUNT_THRESHOLD</p></td>
+<td><p>An alert will be generated when reaching this
+threshold to indicate that the command queue is
+almost full. The queue will still accept new
+commands until it reaches
+GC_CMD_QUEUE_COUNT_MAX.</p></td>
+</tr>
+<tr class="row-odd"><td><p>GC_CMD_QUEUE_COUNT_THRESHOLD_SEVERITY</p></td>
+<td><p><a class="reference internal" href="types_pkg.html#t-alert-level"><span class="std std-ref">t_alert_level</span></a></p></td>
+<td><p>C_CMD_QUEUE_COUNT_THRESHOLD_SEVERITY</p></td>
+<td><p>Alert severity which will be used when command
+queue reaches GC_CMD_QUEUE_COUNT_THRESHOLD</p></td>
+</tr>
+<tr class="row-even"><td><p>GC_RESULT_QUEUE_COUNT_MAX</p></td>
+<td><p>natural</p></td>
+<td><p>C_RESULT_QUEUE_COUNT_MAX</p></td>
+<td><p>Maximum number of unfetched results before
+result_queue is full</p></td>
+</tr>
+<tr class="row-odd"><td><p>GC_RESULT_QUEUE_COUNT_THRESHOLD</p></td>
+<td><p>natural</p></td>
+<td><p>C_RESULT_QUEUE_COUNT_THRESHOLD</p></td>
+<td><p>An alert will be issued if result queue exceeds
+this count. Used for early warning if result
+queue is almost full. Will be ignored if set to
+0.</p></td>
+</tr>
+<tr class="row-even"><td><p>GC_RESULT_QUEUE_COUNT_THRESHOLD_SEVERITY</p></td>
+<td><p><a class="reference internal" href="types_pkg.html#t-alert-level"><span class="std std-ref">t_alert_level</span></a></p></td>
+<td><p>C_RESULT_QUEUE_COUNT_THRESHOLD_SEVERITY</p></td>
+<td><p>Severity of alert to be initiated if exceeding
+GC_RESULT_QUEUE_COUNT_THRESHOLD</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Default values for the cmd/result queue generics are defined in adaptations_pkg.</p>
+</div>
+</section>
+<section id="signals">
+<h4>Signals<a class="headerlink" href="#signals" title="Link to this heading"></a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>pwm_vvc_if</p></td>
+<td><p>inout</p></td>
+<td><p>std_logic</p></td>
+<td><p>The PWM line. Default value ‘Z’.</p>
+<p>GENERATOR: driven with the idle level from time 0 and
+with the waveform.</p>
+<p>OBSERVER: always driven ‘Z’ and only read, so a
+generator and observers can share one line.</p>
+<p>The connected TB signal must be of the resolved type
+std_logic, also for an OBSERVER on a DUT output: the
+inout port is a source of the signal, so an unresolved
+std_ulogic signal gives an elaboration error (multiple
+sources).</p>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id6">
+<h3>Configuration Record<a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
+<p><strong>vvc_config</strong> accessible via <strong>shared_pwm_vvc_config</strong></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Record element</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>inter_bfm_delay</p></td>
+<td><p><a class="reference internal" href="types_pkg.html#t-inter-bfm-delay"><span class="std std-ref">t_inter_bfm_delay</span></a></p></td>
+<td><p>C_PWM_INTER_BFM_DELAY_DEFAULT</p></td>
+<td><p>Delay between any requested BFM accesses
+towards the DUT. Applies to pwm_generate(),
+pwm_start() and the observer commands.</p>
+<p>TIME_START2START: Time from a BFM start to the
+next BFM start (a TB_WARNING will be issued if
+access takes longer than TIME_START2START).</p>
+<p>TIME_FINISH2START: Time from a BFM end to the
+next BFM start.</p>
+<p>Any insert_delay() command will add to the
+above minimum delays, giving for instance the
+ability to skew the BFM starting time.</p>
+</td>
+</tr>
+<tr class="row-odd"><td><p>cmd_queue_count_max</p></td>
+<td><p>natural</p></td>
+<td><p>C_CMD_QUEUE_COUNT_MAX</p></td>
+<td><p>Maximum pending number in command queue before
+queue is full. Adding additional commands will
+result in an ERROR.</p></td>
+</tr>
+<tr class="row-even"><td><p>cmd_queue_count_threshold</p></td>
+<td><p>natural</p></td>
+<td><p>C_CMD_QUEUE_COUNT_THRESHOLD</p></td>
+<td><p>An alert will be issued if command queue
+exceeds this count. Used for early warning if
+command queue is almost full. Will be ignored
+if set to 0.</p></td>
+</tr>
+<tr class="row-odd"><td><p>cmd_queue_count_threshold_severity</p></td>
+<td><p><a class="reference internal" href="types_pkg.html#t-alert-level"><span class="std std-ref">t_alert_level</span></a></p></td>
+<td><p>C_CMD_QUEUE_COUNT_THRESHOLD_SEVERITY</p></td>
+<td><p>Severity of alert to be initiated if exceeding
+cmd_queue_count_threshold</p></td>
+</tr>
+<tr class="row-even"><td><p>result_queue_count_max</p></td>
+<td><p>natural</p></td>
+<td><p>C_RESULT_QUEUE_COUNT_MAX</p></td>
+<td><p>Maximum number of unfetched results before
+result_queue is full</p></td>
+</tr>
+<tr class="row-odd"><td><p>result_queue_count_threshold</p></td>
+<td><p>natural</p></td>
+<td><p>C_RESULT_QUEUE_COUNT_THRESHOLD</p></td>
+<td><p>An alert will be issued if result queue exceeds
+this count. Used for early warning if result
+queue is almost full. Will be ignored if set to
+0.</p></td>
+</tr>
+<tr class="row-even"><td><p>result_queue_count_threshold_severity</p></td>
+<td><p><a class="reference internal" href="types_pkg.html#t-alert-level"><span class="std std-ref">t_alert_level</span></a></p></td>
+<td><p>C_RESULT_QUEUE_COUNT_THRESHOLD_SEVERITY</p></td>
+<td><p>Severity of alert to be initiated if exceeding
+result_queue_count_threshold</p></td>
+</tr>
+<tr class="row-odd"><td><p>bfm_config</p></td>
+<td><p><a class="reference internal" href="#t-pwm-bfm-config"><span class="std std-ref">t_pwm_bfm_config</span></a></p></td>
+<td><p>C_PWM_BFM_CONFIG_DEFAULT</p></td>
+<td><p>Configuration for the PWM BFM. A generator
+takes changes at the next period boundary, an
+observer at the next command.</p></td>
+</tr>
+<tr class="row-even"><td><p>msg_id_panel</p></td>
+<td><p>t_msg_id_panel</p></td>
+<td><p>C_VVC_MSG_ID_PANEL_DEFAULT</p></td>
+<td><p>VVC dedicated message ID panel. See
+<a class="reference internal" href="vvc_framework.html#vvc-framework-verbosity-ctrl"><span class="std std-ref">Scope of Verbosity Control</span></a> for how to
+use verbosity control.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>cmd/result queue parameters in the configuration record are unused and will be removed in v3.0, use instead the entity generic constants.</p>
+</div>
+<p>The configuration record can be accessed from the Central Testbench Sequencer through the shared variable array, e.g.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">shared_pwm_vvc_config</span><span class="p">(</span><span class="n">C_VVC_IDX</span><span class="p">).</span><span class="n">bfm_config</span><span class="p">.</span><span class="n">alignment</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">CENTER_ALIGNED</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>Set a polarity and idle level that stay fixed for the whole test in the generic GC_PWM_BFM_CONFIG: the generator then
+drives the right idle level from time 0. When config.polarity or config.idle_level is changed in shared_pwm_vvc_config,
+call pwm_drive_idle() before the next run (see <a class="reference internal" href="#pwm-drive-idle-vvc"><span class="std std-ref">pwm_drive_idle()</span></a>).</p>
+</section>
+<section id="status-record">
+<h3>Status Record<a class="headerlink" href="#status-record" title="Link to this heading"></a></h3>
+<p><strong>vvc_status</strong> accessible via <strong>shared_pwm_vvc_status</strong></p>
+<p>The current status of the VVC can be retrieved during simulation. This is achieved by reading from the shared variable from the
+test sequencer. The record contents can be seen below:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Record element</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>current_cmd_idx</p></td>
+<td><p>natural</p></td>
+<td><p>Command index currently running</p></td>
+</tr>
+<tr class="row-odd"><td><p>previous_cmd_idx</p></td>
+<td><p>natural</p></td>
+<td><p>Previous command index to run</p></td>
+</tr>
+<tr class="row-even"><td><p>pending_cmd_cnt</p></td>
+<td><p>natural</p></td>
+<td><p>Pending number of commands in the command queue</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id7">
+<h3>Methods<a class="headerlink" href="#id7" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>All VVC procedures are defined in vvc_methods_pkg.vhd (dedicated to this VVC).</p></li>
+<li><p>See <a class="reference internal" href="vvc_framework.html#vvc-framework-methods"><span class="std std-ref">Common VVC Methods</span></a> for procedures which are common to all VVCs.</p></li>
+<li><p>It is also possible to send a multicast to all instances of a VVC with ALL_INSTANCES as parameter for vvc_instance_idx.</p></li>
+<li><p>All parameters in brackets are optional.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Generator methods are only accepted by a GENERATOR instance, observer methods only by an OBSERVER instance, see
+<a class="reference internal" href="#pwm-roles"><span class="std std-ref">Roles and generator run state</span></a>. A multicast with ALL_INSTANCES reaches every instance, whatever its role. If the testbench has both
+GENERATOR and OBSERVER instances, each instance of the other role raises an ERROR and skips the command. Use
+ALL_INSTANCES only for methods that all instances accept, e.g. the common VVC methods, or when all instances have the
+same role.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Some parameters in the VVC procedures are unconstrained for flexibility. However, the maximum sizes of such parameters need to
+be defined for the VVC framework. For this VVC, the following maximum values can be configured from adaptations_pkg:</p>
+<blockquote>
+<div><table class="docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p>C_PWM_VVC_CMD_STRING_MAX_LENGTH</p></td>
+<td><p>Maximum <strong>msg</strong> length</p></td>
+</tr>
+</tbody>
+</table>
+</div></blockquote>
+</div>
+<section id="pwm-generate-vvc">
+<span id="id8"></span><h4>pwm_generate()<a class="headerlink" href="#pwm-generate-vvc" title="Link to this heading"></a></h4>
+<p>Adds a generate command to the PWM VVC executor queue, which will run as soon as all preceding commands have completed.
+The VVC generates num_periods complete periods, as the BFM <a class="reference internal" href="#pwm-generate-bfm"><span class="std std-ref">pwm_generate()</span></a>, then drives the idle level. The
+command completes at the end of the last period. GENERATOR role only. A TB_ERROR is raised if a continuous run is active.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_generate</span><span class="p">(</span><span class="n">VVCT</span><span class="p">,</span><span class="w"> </span><span class="n">vvc_instance_idx</span><span class="p">,</span><span class="w"> </span><span class="n">period</span><span class="p">,</span><span class="w"> </span><span class="n">active_time</span><span class="p">,</span><span class="w"> </span><span class="n">num_periods</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>VVCT</p></td>
+<td><p>inout</p></td>
+<td><p>t_vvc_target_record</p></td>
+<td><p>VVC target type compiled into each VVC in order to
+differentiate between VVCs</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>vvc_instance_idx</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Instance number of the VVC</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>period</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The PWM period T. Must be &gt; 0 ns.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>active_time</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The active time t_on. Must be within 0 ns to period.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>num_periods</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Number of complete periods to generate, &gt;= 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_VVC_CMD_SCOPE_DEFAULT
+defined in adaptations_pkg.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_generate</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="mi">250</span><span class="w"> </span><span class="n">ns</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s">"10 periods with 25 % duty"</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+<span class="n">pwm_generate</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">pwm_duty_to_active_time</span><span class="p">(</span><span class="mi">0</span><span class="p">.</span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">),</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s">"10 periods with 25 % duty"</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+<span class="n">pwm_generate</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">pwm_count_to_active_time</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">),</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s">"10 periods with 64/256 duty"</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-start">
+<span id="pwm-start-vvc"></span><h4>pwm_start()<a class="headerlink" href="#pwm-start" title="Link to this heading"></a></h4>
+<p>Adds a start command to the PWM VVC executor queue. The VVC starts continuous generation, which runs until
+<a class="reference internal" href="#pwm-stop-vvc"><span class="std std-ref">pwm_stop()</span></a> or <a class="reference internal" href="#pwm-abort-vvc"><span class="std std-ref">pwm_abort()</span></a>. The command completes when the first period begins, so the executor is free
+for further commands while the waveform runs. GENERATOR role only. A TB_ERROR is raised if a run is already active.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_start</span><span class="p">(</span><span class="n">VVCT</span><span class="p">,</span><span class="w"> </span><span class="n">vvc_instance_idx</span><span class="p">,</span><span class="w"> </span><span class="n">period</span><span class="p">,</span><span class="w"> </span><span class="n">active_time</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>VVCT</p></td>
+<td><p>inout</p></td>
+<td><p>t_vvc_target_record</p></td>
+<td><p>VVC target type compiled into each VVC in order to
+differentiate between VVCs</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>vvc_instance_idx</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Instance number of the VVC</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>period</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The PWM period T. Must be &gt; 0 ns.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>active_time</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The active time t_on. Must be within 0 ns to period.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_VVC_CMD_SCOPE_DEFAULT
+defined in adaptations_pkg.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_start</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">pwm_duty_to_active_time</span><span class="p">(</span><span class="mi">0</span><span class="p">.</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">),</span><span class="w"> </span><span class="s">"Start 1 MHz, 50 %"</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-update">
+<span id="pwm-update-vvc"></span><h4>pwm_update()<a class="headerlink" href="#pwm-update" title="Link to this heading"></a></h4>
+<p>Adds an update command to the PWM VVC executor queue. The new period and duty cycle of the continuous generation
+take effect at the next period boundary; the current period is completed with the old values. The command completes when
+the new values took effect. GENERATOR role only. A TB_ERROR is raised if no continuous run is active.
+terminate_current_command() withdraws an update that has not taken effect yet.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_update</span><span class="p">(</span><span class="n">VVCT</span><span class="p">,</span><span class="w"> </span><span class="n">vvc_instance_idx</span><span class="p">,</span><span class="w"> </span><span class="n">period</span><span class="p">,</span><span class="w"> </span><span class="n">active_time</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>VVCT</p></td>
+<td><p>inout</p></td>
+<td><p>t_vvc_target_record</p></td>
+<td><p>VVC target type compiled into each VVC in order to
+differentiate between VVCs</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>vvc_instance_idx</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Instance number of the VVC</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>period</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The PWM period T. Must be &gt; 0 ns.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>active_time</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The active time t_on. Must be within 0 ns to period.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_VVC_CMD_SCOPE_DEFAULT
+defined in adaptations_pkg.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_update</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">pwm_duty_to_active_time</span><span class="p">(</span><span class="mi">0</span><span class="p">.</span><span class="mi">75</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">),</span><span class="w"> </span><span class="s">"Change to 75 %"</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-stop">
+<span id="pwm-stop-vvc"></span><h4>pwm_stop()<a class="headerlink" href="#pwm-stop" title="Link to this heading"></a></h4>
+<p>Adds a stop command to the PWM VVC executor queue. The continuous generation ends at the next period boundary
+(the current period is completed), then the VVC drives the idle level. The command completes when the line is idle.
+GENERATOR role only. A TB_ERROR is raised if no continuous run is active. terminate_current_command() withdraws a stop that
+has not taken effect yet; the continuous generation then continues.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_stop</span><span class="p">(</span><span class="n">VVCT</span><span class="p">,</span><span class="w"> </span><span class="n">vvc_instance_idx</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>VVCT</p></td>
+<td><p>inout</p></td>
+<td><p>t_vvc_target_record</p></td>
+<td><p>VVC target type compiled into each VVC in order to
+differentiate between VVCs</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>vvc_instance_idx</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Instance number of the VVC</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_VVC_CMD_SCOPE_DEFAULT
+defined in adaptations_pkg.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_stop</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Stop at the next period boundary"</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-abort">
+<span id="pwm-abort-vvc"></span><h4>pwm_abort()<a class="headerlink" href="#pwm-abort" title="Link to this heading"></a></h4>
+<p>Adds an abort command to the PWM VVC executor queue, which will run as soon as all preceding commands have completed. It
+ends a continuous run (<a class="reference internal" href="#pwm-start-vvc"><span class="std std-ref">pwm_start()</span></a>) at once, possibly cutting the current period short, and the VVC drives the
+idle level. GENERATOR role only. A TB_ERROR is raised if no continuous run is active.</p>
+<p>The abort cuts the waveform at once only if no command is queued before it: behind a pwm_update() it waits for the next
+period boundary, behind a pwm_stop() the run has already ended. To end a pwm_generate() burst early, use
+terminate_current_command().</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_abort</span><span class="p">(</span><span class="n">VVCT</span><span class="p">,</span><span class="w"> </span><span class="n">vvc_instance_idx</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>VVCT</p></td>
+<td><p>inout</p></td>
+<td><p>t_vvc_target_record</p></td>
+<td><p>VVC target type compiled into each VVC in order to
+differentiate between VVCs</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>vvc_instance_idx</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Instance number of the VVC</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_VVC_CMD_SCOPE_DEFAULT
+defined in adaptations_pkg.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_abort</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Abort now"</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-drive-idle-vvc">
+<span id="id9"></span><h4>pwm_drive_idle()<a class="headerlink" href="#pwm-drive-idle-vvc" title="Link to this heading"></a></h4>
+<p>Adds a drive-idle command to the PWM VVC executor queue. The VVC drives the idle level of the current configuration
+(config.idle_level and config.polarity) at once. GENERATOR role only. A TB_ERROR is raised if a continuous run is active.</p>
+<p>The VVC drives the idle level by itself only at time 0 (from GC_PWM_BFM_CONFIG) and at the end of each run. Call
+pwm_drive_idle() after changing config.polarity or config.idle_level in shared_pwm_vvc_config, before the next run.
+Otherwise the line stays at the old idle level, which can be the new active level, so the first edge of the next run may
+be missing. pwm_generate() and pwm_start() raise a WARNING in this case.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_drive_idle</span><span class="p">(</span><span class="n">VVCT</span><span class="p">,</span><span class="w"> </span><span class="n">vvc_instance_idx</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>VVCT</p></td>
+<td><p>inout</p></td>
+<td><p>t_vvc_target_record</p></td>
+<td><p>VVC target type compiled into each VVC in order to
+differentiate between VVCs</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>vvc_instance_idx</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Instance number of the VVC</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_VVC_CMD_SCOPE_DEFAULT
+defined in adaptations_pkg.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">shared_pwm_vvc_config</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="n">bfm_config</span><span class="p">.</span><span class="n">polarity</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">ACTIVE_LOW</span><span class="p">;</span>
+<span class="n">pwm_drive_idle</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Idle level of the active-low config"</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-measure-vvc">
+<span id="id10"></span><h4>pwm_measure()<a class="headerlink" href="#pwm-measure-vvc" title="Link to this heading"></a></h4>
+<p>Adds a measure command to the PWM VVC executor queue, which will run as soon as all preceding commands have completed. When
+the command is scheduled to run, the executor calls the BFM <a class="reference internal" href="#pwm-measure-bfm"><span class="std std-ref">pwm_measure()</span></a> procedure with the VVC configuration:
+it measures num_periods periods and returns their mean values. OBSERVER role only.</p>
+<p>The measurement will not be returned in this procedure call since it is non-blocking for the sequencer/caller, but it will
+be stored in the VVC for a potential future fetch (see example with fetch_result below).</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_measure</span><span class="p">(</span><span class="n">VVCT</span><span class="p">,</span><span class="w"> </span><span class="n">vvc_instance_idx</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">num_periods</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">timeout</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">]]])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>VVCT</p></td>
+<td><p>inout</p></td>
+<td><p>t_vvc_target_record</p></td>
+<td><p>VVC target type compiled into each VVC in order to
+differentiate between VVCs</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>vvc_instance_idx</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Instance number of the VVC</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>num_periods</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Number of periods to measure, &gt;= 1. Default value is 1.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>timeout</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>Maximum time of the observation, from the call. Default
+value is C_UNDEFINED_TIME, which leads to using
+config.timeout. 0 ns means no timeout. See
+<a class="reference internal" href="#pwm-timeout"><span class="std std-ref">Observation rules and timeout</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_VVC_CMD_SCOPE_DEFAULT
+defined in adaptations_pkg.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_measure</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"Measure the PWM output"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+<span class="n">pwm_measure</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"Mean of 8 periods"</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+
+<span class="c1">-- Example with fetch_result() call: Result is placed in v_result</span>
+<span class="k">variable</span><span class="w"> </span><span class="n">v_cmd_idx</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">natural</span><span class="p">;</span><span class="w">           </span><span class="c1">-- Command index for the last measurement</span>
+<span class="k">variable</span><span class="w"> </span><span class="n">v_result</span><span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">t_pwm_measurement</span><span class="p">;</span><span class="w"> </span><span class="c1">-- Result of the measurement (t_vvc_result is a subtype of it)</span>
+<span class="p">...</span>
+<span class="n">pwm_measure</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"Measure the PWM output"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="n">us</span><span class="p">);</span>
+<span class="n">v_cmd_idx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">get_last_received_cmd_idx</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="n">await_completion</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">v_cmd_idx</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="s">"Wait for the measurement to finish"</span><span class="p">);</span>
+<span class="n">fetch_result</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">v_cmd_idx</span><span class="p">,</span><span class="w"> </span><span class="n">v_result</span><span class="p">,</span><span class="w"> </span><span class="s">"Fetching the measurement"</span><span class="p">);</span>
+</pre></div>
+</div>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p><a class="reference internal" href="vvc_framework.html#t-vvc-result"><span class="std std-ref">t_vvc_result</span></a> is defined in the corresponding vvc_cmd_pkg.vhd for the VIP, as a subtype of
+<a class="reference internal" href="#t-pwm-measurement"><span class="std std-ref">t_pwm_measurement</span></a>. vvc_context does not include vvc_cmd_pkg, so use t_pwm_measurement in the
+testbench.</p>
+</div>
+</section>
+<section id="pwm-expect-vvc">
+<span id="id11"></span><h4>pwm_expect()<a class="headerlink" href="#pwm-expect-vvc" title="Link to this heading"></a></h4>
+<p>Adds a check command to the PWM VVC executor queue, which will run as soon as all preceding commands have completed.
+When the command is scheduled to run, the executor calls the BFM <a class="reference internal" href="#pwm-expect-bfm"><span class="std std-ref">pwm_expect()</span></a> procedure with the VVC
+configuration. The expected waveform is given as period and active time, or as duty cycle (the transaction info
+operation is then EXPECT_DUTY). OBSERVER role only.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">pwm_expect</span><span class="p">(</span><span class="n">VVCT</span><span class="p">,</span><span class="w"> </span><span class="n">vvc_instance_idx</span><span class="p">,</span><span class="w"> </span><span class="n">period</span><span class="p">,</span><span class="w"> </span><span class="n">active_time</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">num_periods</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">timeout</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">alert_level</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">]]]])</span>
+<span class="n">pwm_expect</span><span class="p">(</span><span class="n">VVCT</span><span class="p">,</span><span class="w"> </span><span class="n">vvc_instance_idx</span><span class="p">,</span><span class="w"> </span><span class="n">duty</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">num_periods</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">timeout</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">alert_level</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">]]]])</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Dir.</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>signal</p></td>
+<td><p>VVCT</p></td>
+<td><p>inout</p></td>
+<td><p>t_vvc_target_record</p></td>
+<td><p>VVC target type compiled into each VVC in order to
+differentiate between VVCs</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>vvc_instance_idx</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Instance number of the VVC</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>period</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The expected period. Must be &gt; 0 ns.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>active_time</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>The expected active time, 0 ns to period</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>duty</p></td>
+<td><p>in</p></td>
+<td><p>real</p></td>
+<td><p>The expected duty cycle, 0.0 to 1.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>msg</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>A custom message to be appended in the log/alert</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>num_periods</p></td>
+<td><p>in</p></td>
+<td><p>integer</p></td>
+<td><p>Number of consecutive periods to check, &gt;= 1. Default
+value is 1.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>timeout</p></td>
+<td><p>in</p></td>
+<td><p>time</p></td>
+<td><p>Maximum time of the observation, from the call. Default
+value is C_UNDEFINED_TIME, which leads to using
+config.timeout. 0 ns means no timeout. See
+<a class="reference internal" href="#pwm-timeout"><span class="std std-ref">Observation rules and timeout</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p>constant</p></td>
+<td><p>alert_level</p></td>
+<td><p>in</p></td>
+<td><p><a class="reference internal" href="types_pkg.html#t-alert-level"><span class="std std-ref">t_alert_level</span></a></p></td>
+<td><p>Sets the severity for the alert. Default value is
+ERROR.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constant</p></td>
+<td><p>scope</p></td>
+<td><p>in</p></td>
+<td><p>string</p></td>
+<td><p>Describes the scope from which the log/alert
+originates. Default value is C_VVC_CMD_SCOPE_DEFAULT
+defined in adaptations_pkg.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
+<span class="n">pwm_expect</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="mi">250</span><span class="w"> </span><span class="n">ns</span><span class="p">,</span><span class="w"> </span><span class="s">"Check one period"</span><span class="p">);</span>
+<span class="n">pwm_expect</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="mi">250</span><span class="w"> </span><span class="n">ns</span><span class="p">,</span><span class="w"> </span><span class="s">"Check 5 periods"</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">ERROR</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+<span class="n">pwm_expect</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">pwm_count_to_active_time</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">us</span><span class="p">),</span><span class="w"> </span><span class="s">"Check 64/256 duty"</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">ERROR</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+<span class="n">pwm_expect</span><span class="p">(</span><span class="n">PWM_VVCT</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="s">"Check 25 % duty over 10 periods"</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="w"> </span><span class="n">us</span><span class="p">,</span><span class="w"> </span><span class="n">ERROR</span><span class="p">,</span><span class="w"> </span><span class="n">C_SCOPE</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="activity-watchdog">
+<h3>Activity Watchdog<a class="headerlink" href="#activity-watchdog" title="Link to this heading"></a></h3>
+<p>The VVCs support a centralized VVC activity register which the activity watchdog uses to monitor the VVC activities. The VVCs will
+register their presence to the VVC activity register at start-up, and report when ACTIVE and INACTIVE, using dedicated VVC
+activity register methods, and trigger the global_trigger_vvc_activity_register signal during simulations. The activity watchdog
+is continuously monitoring the VVC activity register for VVC inactivity and raises an alert if no VVC activity is registered
+within the specified timeout period.</p>
+<p>Include <code class="docutils literal notranslate"><span class="pre">activity_watchdog(num_exp_vvc,</span> <span class="pre">timeout,</span> <span class="pre">[alert_level,</span> <span class="pre">[msg]])</span></code> in the testbench to start using the activity watchdog.
+Note that setting the exact number of expected VVCs in the VVC activity register can be omitted by setting num_exp_vvc = 0.</p>
+<p>More information can be found in <a class="reference internal" href="vvc_framework.html#vvc-framework-activity-watchdog"><span class="std std-ref">Essential Mechanisms - Activity Watchdog</span></a>.</p>
+</section>
+<section id="transaction-info">
+<h3>Transaction Info<a class="headerlink" href="#transaction-info" title="Link to this heading"></a></h3>
+<p>This VVC supports transaction info, a UVVM concept for distributing transaction information in a controlled manner within the
+complete testbench environment. The transaction info may be used in many different ways, but the main purpose is to share
+information directly from the VVC to a DUT model.</p>
+<table class="docutils align-default" id="id15">
+<caption><span class="caption-text">PWM transaction info record fields. Transaction Type: t_base_transaction (BT) - accessible via <strong>shared_pwm_vvc_transaction_info.bt</strong></span><a class="headerlink" href="#id15" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Info field</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>operation</p></td>
+<td><p>t_operation</p></td>
+<td><p>NO_OPERATION</p></td>
+<td><p>Current VVC operation, e.g. GENERATE_PERIODS,
+START, UPDATE, STOP, ABORT, DRIVE_IDLE,
+MEASURE, EXPECT, EXPECT_DUTY</p></td>
+</tr>
+<tr class="row-odd"><td><p>period</p></td>
+<td><p>time</p></td>
+<td><p>0 ns</p></td>
+<td><p>GENERATE_PERIODS, START, UPDATE: the generated
+period. EXPECT: the expected period. 0 ns
+otherwise.</p></td>
+</tr>
+<tr class="row-even"><td><p>active_time</p></td>
+<td><p>time</p></td>
+<td><p>0 ns</p></td>
+<td><p>GENERATE_PERIODS, START, UPDATE: the generated
+active time. EXPECT: the expected active time.
+0 ns otherwise.</p></td>
+</tr>
+<tr class="row-odd"><td><p>duty</p></td>
+<td><p>real</p></td>
+<td><p>0.0</p></td>
+<td><p>EXPECT_DUTY: the expected duty cycle</p></td>
+</tr>
+<tr class="row-even"><td><p>num_periods</p></td>
+<td><p>integer</p></td>
+<td><p>0</p></td>
+<td><p>GENERATE_PERIODS, MEASURE, EXPECT, EXPECT_DUTY:
+number of periods. 0 otherwise.</p></td>
+</tr>
+<tr class="row-odd"><td><p>vvc_meta</p></td>
+<td><p>t_vvc_meta</p></td>
+<td><p>C_VVC_META_DEFAULT</p></td>
+<td><p>VVC meta data of the executing VVC command</p></td>
+</tr>
+<tr class="row-even"><td><p>-&gt; msg</p></td>
+<td><p>string</p></td>
+<td><p>“”</p></td>
+<td><p>Message of executing VVC command</p></td>
+</tr>
+<tr class="row-odd"><td><p>-&gt; cmd_idx</p></td>
+<td><p>integer</p></td>
+<td><p>-1</p></td>
+<td><p>Command index of executing VVC command</p></td>
+</tr>
+<tr class="row-even"><td><p>transaction_status</p></td>
+<td><p><a class="reference internal" href="types_pkg.html#t-transaction-status"><span class="std std-ref">t_transaction_status</span></a></p></td>
+<td><p>INACTIVE</p></td>
+<td><p>Set to INACTIVE, IN_PROGRESS or COMPLETED
+during a transaction</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul class="simple">
+<li><p>The operation GENERATE_PERIODS is used for pwm_generate(), because ‘generate’ is a VHDL reserved word.</p></li>
+<li><p>The transaction info of MEASURE carries no result; the measurement is fetched with fetch_result().</p></li>
+<li><p>Commands rejected for the wrong role, the run state or invalid parameters leave the transaction info unchanged.</p></li>
+</ul>
+</div>
+<p>More information can be found in <a class="reference internal" href="vvc_framework.html#vvc-framework-transaction-info"><span class="std std-ref">Essential Mechanisms - Distribution of Transaction Info</span></a>.</p>
+</section>
+<section id="scoreboard">
+<h3>Scoreboard<a class="headerlink" href="#scoreboard" title="Link to this heading"></a></h3>
+<p>This VVC has no Scoreboard functionality. Measurements are fetched with fetch_result(), see <a class="reference internal" href="#pwm-measure-vvc"><span class="std std-ref">pwm_measure()</span></a>.</p>
+</section>
+<section id="unwanted-transaction-detection">
+<h3>Unwanted Transaction Detection<a class="headerlink" href="#unwanted-transaction-detection" title="Link to this heading"></a></h3>
+<p>This VVC has no unwanted transaction detection.</p>
+</section>
+<section id="id12">
+<h3>Compilation<a class="headerlink" href="#id12" title="Link to this heading"></a></h3>
+<p>The PWM VVC must be compiled with VHDL-2008 or newer. It is dependent on the following libraries:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>UVVM Utility Library (UVVM-Util)</p></li>
+<li><p>UVVM VVC Framework</p></li>
+<li><p>PWM BFM</p></li>
+</ul>
+</div></blockquote>
+<p>Before compiling the PWM VVC, assure that uvvm_util and uvvm_vvc_framework have been compiled.</p>
+<p>See <a class="reference internal" href="vvc_framework.html#vvc-framework-compile-scripts"><span class="std std-ref">Essential Mechanisms - Compile Scripts</span></a> for information about compile scripts.</p>
+<table class="docutils align-default" id="id16">
+<caption><span class="caption-text">Compile order for the PWM VVC</span><a class="headerlink" href="#id16" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Compile to library</p></th>
+<th class="head"><p>File</p></th>
+<th class="head"><p>Comment</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>p2l2_vip_pwm</p></td>
+<td><p>pwm_bfm_pkg.vhd</p></td>
+<td><p>PWM BFM</p></td>
+</tr>
+<tr class="row-odd"><td><p>p2l2_vip_pwm</p></td>
+<td><p>transaction_pkg.vhd</p></td>
+<td><p>PWM transaction package with DTT types,
+constants, etc.</p></td>
+</tr>
+<tr class="row-even"><td><p>p2l2_vip_pwm</p></td>
+<td><p>vvc_cmd_pkg.vhd</p></td>
+<td><p>PWM VVC command types and operations</p></td>
+</tr>
+<tr class="row-odd"><td><p>p2l2_vip_pwm</p></td>
+<td><p>../uvvm_vvc_framework/src_target_dependent/td_target_support_pkg.vhd</p></td>
+<td><p>UVVM VVC target support package, compiled into
+this VVC library</p></td>
+</tr>
+<tr class="row-even"><td><p>p2l2_vip_pwm</p></td>
+<td><p>../uvvm_vvc_framework/src_target_dependent/td_vvc_framework_common_methods_pkg.vhd</p></td>
+<td><p>Common UVVM framework methods compiled into the
+this VVC library</p></td>
+</tr>
+<tr class="row-odd"><td><p>p2l2_vip_pwm</p></td>
+<td><p>vvc_methods_pkg.vhd</p></td>
+<td><p>PWM VVC methods</p></td>
+</tr>
+<tr class="row-even"><td><p>p2l2_vip_pwm</p></td>
+<td><p>../uvvm_vvc_framework/src_target_dependent/td_queue_pkg.vhd</p></td>
+<td><p>UVVM queue package for this VVC</p></td>
+</tr>
+<tr class="row-odd"><td><p>p2l2_vip_pwm</p></td>
+<td><p>../uvvm_vvc_framework/src_target_dependent/td_vvc_entity_support_pkg.vhd</p></td>
+<td><p>UVVM VVC entity support compiled into this VVC
+library</p></td>
+</tr>
+<tr class="row-even"><td><p>p2l2_vip_pwm</p></td>
+<td><p>pwm_vvc.vhd</p></td>
+<td><p>PWM VVC</p></td>
+</tr>
+<tr class="row-odd"><td><p>p2l2_vip_pwm</p></td>
+<td><p>vvc_context.vhd</p></td>
+<td><p>PWM VVC context file</p></td>
+</tr>
+</tbody>
+</table>
+<section id="id13">
+<h4>Simulator compatibility and setup<a class="headerlink" href="#id13" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>See <a class="reference internal" href="uvvm_intro.html#uvvm-prerequisites"><span class="std std-ref">Prerequisites</span></a> for a list of supported simulators.</p></li>
+<li><p>For required simulator setup see <a class="reference internal" href="utility_library.html#util-simulator-compatibility"><span class="std std-ref">UVVM-Util Simulator compatibility and setup</span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="id14">
+<h3>Additional Documentation<a class="headerlink" href="#id14" title="Link to this heading"></a></h3>
+<p>For additional documentation on PWM, please see <a class="reference internal" href="#pwm-additional-doc"><span class="std std-ref">Additional Documentation</span></a>.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<ul class="simple">
+<li><p>This VIP generates, measures and checks a single PWM line as described in <a class="reference internal" href="#pwm-additional-doc"><span class="std std-ref">Additional Documentation</span></a>.</p></li>
+<li><p>This VIP is not a complete PWM protocol checker, only the listed checks are made.</p></li>
+</ul>
+</div>
+<section id="roles-and-generator-run-state">
+<span id="pwm-roles"></span><h4>Roles and generator run state<a class="headerlink" href="#roles-and-generator-run-state" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>A VVC instance is either a GENERATOR or an OBSERVER (generic GC_ROLE). To drive and measure the same line, use two
+instances on one signal: the observer always drives ‘Z’.</p></li>
+<li><p>A command for the other role raises an ERROR alert and is skipped.</p></li>
+<li><p>The generator waveform runs in its own process, so pwm_update(), pwm_stop() and pwm_abort() are accepted while a
+continuous run started by pwm_start() is active. After pwm_start() has completed, the VVC executor is inactive although
+the waveform keeps running (this matters for <a class="reference internal" href="vvc_framework.html#vvc-framework-activity-watchdog"><span class="std std-ref">Activity Watchdog</span></a> and await_uvvm_completion()).</p></li>
+<li><p>Run-state errors raise a TB_ERROR and leave the line unchanged: pwm_start() while a run is active, pwm_update(),
+pwm_stop() or pwm_abort() without a run, pwm_generate() or pwm_drive_idle() during a continuous run.</p></li>
+<li><p>Invalid period, active_time, num_periods and config.jitter values raise a TB_ERROR in the executor and the command is
+skipped. A duty or counter value outside its range arrives as an invalid active_time.</p></li>
+<li><p>Changes of shared_pwm_vvc_config(idx).bfm_config take effect at the next period boundary. A negative config.jitter set
+during a run raises one TB_ERROR, and the run keeps the previous configuration.</p></li>
+<li><p>“Next period boundary” means the next boundary after the request reaches the VVC. A pwm_update(), pwm_stop() or
+configuration change issued at the same simulation time as a period boundary may take effect only at the following
+boundary, e.g. pwm_stop() issued exactly N periods after pwm_start() can give N+1 periods. Issue such requests before the
+boundary time.</p></li>
+<li><p>The idle level is driven from GC_PWM_BFM_CONFIG at time 0, from the current configuration at the end of each run and
+by pwm_drive_idle(). See <a class="reference internal" href="#pwm-drive-idle-vvc"><span class="std std-ref">pwm_drive_idle()</span></a>.</p></li>
+<li><p>terminate_current_command() during pwm_generate() aborts the generation. During pwm_update() or pwm_stop() it
+withdraws the request, unless the period boundary has taken it in the same delta cycle (then the command completed).
+During an observer command it ends the observation at once, without an alert. A terminated command is logged with
+ID_TERMINATE_CMD.</p></li>
+<li><p>insert_delay() with a number of clock cycles raises a TB_ERROR, as the VVC has no clock. Use a time.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Disclaimer: This IP and any part thereof are provided “as is”, without warranty of any kind, express or implied, including but
+not limited to the warranties of merchantability, fitness for a particular purpose and non-infringement. In no event shall the
+authors or copyright holders be liable for any claim, damages or other liability, whether in an action of contract, tort or
+otherwise, arising from, out of or in connection with this IP.</p>
+</div>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="vip_mdio.html" class="btn btn-neutral float-left" title="P2L2 VIP MDIO" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="vip_rgmii.html" class="btn btn-neutral float-right" title="Bitvis VIP RGMII" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025 by UVVM steering group. All rights reserved.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>  
+
+  <style>
+         .wy-nav-content { max-width: none; }
+  </style>
+
+
+
+</body>
+</html>

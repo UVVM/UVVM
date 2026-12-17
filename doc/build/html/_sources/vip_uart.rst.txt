@@ -574,6 +574,12 @@ Default value for the record is C_BIT_RATE_CHECKER_DEFAULT.
 | alert_level                  | :ref:`t_alert_level`         | ERROR           | Alert generated if min_period is violated       |
 +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
+.. note::
+
+    Set min_period from the DUT clock period, e.g. 16 * C_CLK_PERIOD, not from the baud rate. min_period and the clock
+    period are each rounded to the simulator time resolution, so if they are calculated separately the bit periods can
+    end up slightly shorter than min_period. The checker only allows 1 ps of difference (1 ns at ns resolution).
+
 For more information on property checking, please see :ref:`vvc_framework_property_checkers`.
 
 Status Record
@@ -787,8 +793,8 @@ Transaction Info
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     | error_info                   | t_error_info                 | C_ERROR_INFO_DE\| Error injection status                          |
     |                              |                              | FAULT           |                                                 |
@@ -808,7 +814,17 @@ i.e. uart_receive(). Note that the data is only stored in the scoreboard and not
 TO_SB parameter is applied. The UART scoreboard is accessible from the testbench as a shared variable ``uart_vvc_sb``, located in 
 the vvc_methods_pkg.vhd, e.g. ::
 
-    uart_vvc_sb.add_expected(C_UART_VVC_IDX, v_expected, "Adding expected");
+    uart_vvc_sb.add_expected(C_UART_VVC_IDX, pad_uart_sb(v_expected), "Adding expected");
+
+The UART scoreboard is per default a 9 bits wide standard logic vector. When sending expected data to the scoreboard, where the
+data width is smaller than the default scoreboard width, we recommend zero-padding the data with the pad_uart_sb() function, e.g. ::
+
+    uart_vvc_sb.add_expected(<UART VVC instance number>, pad_uart_sb(<exp data>));
+
+pad_uart_sb() is located in vvc_sb_support_pkg, which is not part of the UART vvc_context. It must be made visible in the
+testbench with ::
+
+    use bitvis_vip_uart.vvc_sb_support_pkg.all;
 
 See the :ref:`vip_scoreboard` for a complete list of available commands and additional information. All of the listed Generic
 Scoreboard commands are available for the UART VVC scoreboard using the ``uart_vvc_sb``.

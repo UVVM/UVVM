@@ -9,14 +9,14 @@
   <title>Bitvis VIP SPI &mdash; UVVM  documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=8abdc7a9" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=b8f76e14" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="_static/documentation_options.js?v=5929fcd5"></script>
-      <script src="_static/doctools.js?v=9a2dae69"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -69,6 +69,7 @@
 <li class="toctree-l1"><a class="reference internal" href="vip_hvvc_to_vvc_bridge.html">Bitvis VIP HVVC-to-VVC Bridge</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_i2c.html">Bitvis VIP I2C</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_mdio.html">P2L2 VIP MDIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_pwm.html">P2L2 VIP PWM</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_rgmii.html">Bitvis VIP RGMII</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_sbi.html">Bitvis VIP SBI</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_scoreboard.html">Bitvis VIP Scoreboard</a></li>
@@ -849,6 +850,7 @@ see the SPI specification.</p>
 when_to_start_transfer and if ss_n is already set. If terminate_access is ‘1’ when this happens, the transfer and receive will be
 terminated instead.</p>
 <ul class="simple">
+<li><p>Note that for t_slv_array multi-word transfers, when_to_start_transfer only applies to the first word. The remaining words are part of the same transfer and start immediately.</p></li>
 <li><p>An error is reported if ss_n is not kept low during the entire transmission.</p></li>
 </ul>
 <div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">spi_slave_transmit_and_receive</span><span class="p">(</span><span class="n">tx_data</span><span class="p">,</span><span class="w"> </span><span class="n">rx_data</span><span class="p">,</span><span class="w"> </span><span class="n">aborted</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">spi_if</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_access</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">aborted_alert_level</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">when_to_start_transfer</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]]]])</span>
@@ -967,6 +969,7 @@ value is C_SPI_BFM_CONFIG_DEFAULT.</p></td>
 <li><p>If the received data did not match the expected data, an alert with severity ‘alert_level’ will be reported.</p></li>
 <li><p>The procedure will report alerts for the same conditions and use similar default values as the
 <a class="reference internal" href="#spi-slave-transmit-and-receive-bfm"><span class="std std-ref">spi_slave_transmit_and_receive()</span></a> procedure.</p></li>
+<li><p>Note that for t_slv_array multi-word transfers, when_to_start_transfer only applies to the first word. The remaining words are part of the same transfer and start immediately.</p></li>
 </ul>
 <div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">spi_slave_transmit_and_check</span><span class="p">(</span><span class="n">tx_data</span><span class="p">,</span><span class="w"> </span><span class="n">data_exp</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">spi_if</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">terminate_access</span><span class="p">,]</span><span class="w"> </span><span class="p">[</span><span class="n">alert_level</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">when_to_start_transfer</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]]]])</span>
 </pre></div>
@@ -1075,6 +1078,7 @@ value is C_SPI_BFM_CONFIG_DEFAULT.</p></td>
 <li><p>The received data from the DUT is ignored.</p></li>
 <li><p>The procedure will report alerts for the same conditions and use similar default values as the
 <a class="reference internal" href="#spi-slave-transmit-and-receive-bfm"><span class="std std-ref">spi_slave_transmit_and_receive()</span></a> procedure.</p></li>
+<li><p>Note that for t_slv_array multi-word transfers, when_to_start_transfer only applies to the first word. The remaining words are part of the same transfer and start immediately.</p></li>
 </ul>
 <div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">spi_slave_transmit</span><span class="p">(</span><span class="n">tx_data</span><span class="p">(</span><span class="n">slv</span><span class="p">),</span><span class="w"> </span><span class="n">aborted</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">spi_if</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_access</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">when_to_start_transfer</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]]])</span>
 <span class="n">spi_slave_transmit</span><span class="p">(</span><span class="n">tx_data</span><span class="p">(</span><span class="n">slv</span><span class="p">),</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">spi_if</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">terminate_access</span><span class="p">,]</span><span class="w"> </span><span class="p">[</span><span class="n">when_to_start_transfer</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]]])</span>
@@ -1175,6 +1179,7 @@ value is C_SPI_BFM_CONFIG_DEFAULT.</p></td>
 <li><p>The procedure will transmit dummy data (0x0) to the DUT.</p></li>
 <li><p>The procedure will report alerts for the same conditions and use similar default values as the
 <a class="reference internal" href="#spi-slave-transmit-and-receive-bfm"><span class="std std-ref">spi_slave_transmit_and_receive()</span></a> procedure.</p></li>
+<li><p>Note that for t_slv_array multi-word transfers, when_to_start_transfer only applies to the first word. The remaining words are part of the same transfer and start immediately.</p></li>
 </ul>
 <div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">spi_slave_receive</span><span class="p">(</span><span class="n">rx_data</span><span class="p">(</span><span class="n">slv</span><span class="p">),</span><span class="w"> </span><span class="n">aborted</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">spi_if</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_access</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">when_to_start_transfer</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]]])</span>
 <span class="n">spi_slave_receive</span><span class="p">(</span><span class="n">rx_data</span><span class="p">(</span><span class="n">slv</span><span class="p">),</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">spi_if</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">terminate_access</span><span class="p">,]</span><span class="w"> </span><span class="p">[</span><span class="n">when_to_start_transfer</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]]])</span>
@@ -1278,6 +1283,7 @@ After receiving data, the data is compared with the expected data.</p>
 <li><p>The procedure will transmit dummy data (0x0) to the DUT.</p></li>
 <li><p>The procedure will report alerts for the same conditions and use similar default values as the
 <a class="reference internal" href="#spi-slave-transmit-and-receive-bfm"><span class="std std-ref">spi_slave_transmit_and_receive()</span></a> procedure.</p></li>
+<li><p>Note that for t_slv_array multi-word transfers, when_to_start_transfer only applies to the first word. The remaining words are part of the same transfer and start immediately.</p></li>
 </ul>
 <div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">spi_slave_check</span><span class="p">(</span><span class="n">data_exp</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">spi_if</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">terminate_access</span><span class="p">,]</span><span class="w"> </span><span class="p">[</span><span class="n">alert_level</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">when_to_start_transfer</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">msg_id_panel</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">config</span><span class="p">]]]]])</span>
 </pre></div>
@@ -2791,8 +2797,8 @@ array</p></td>
 <tr class="row-odd"><td><p>transaction_status</p></td>
 <td><p><a class="reference internal" href="types_pkg.html#t-transaction-status"><span class="std std-ref">t_transaction_status</span></a></p></td>
 <td><p>INACTIVE</p></td>
-<td><p>Set to INACTIVE, IN_PROGRESS, FAILED or
-SUCCEEDED during a transaction</p></td>
+<td><p>Set to INACTIVE, IN_PROGRESS or COMPLETED
+during a transaction</p></td>
 </tr>
 </tbody>
 </table>

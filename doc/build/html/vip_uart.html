@@ -9,14 +9,14 @@
   <title>Bitvis VIP UART &mdash; UVVM  documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=8abdc7a9" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=b8f76e14" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="_static/documentation_options.js?v=5929fcd5"></script>
-      <script src="_static/doctools.js?v=9a2dae69"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -69,6 +69,7 @@
 <li class="toctree-l1"><a class="reference internal" href="vip_hvvc_to_vvc_bridge.html">Bitvis VIP HVVC-to-VVC Bridge</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_i2c.html">Bitvis VIP I2C</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_mdio.html">P2L2 VIP MDIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_pwm.html">P2L2 VIP PWM</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_rgmii.html">Bitvis VIP RGMII</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_sbi.html">Bitvis VIP SBI</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_scoreboard.html">Bitvis VIP Scoreboard</a></li>
@@ -1015,6 +1016,12 @@ bit level change to the next)</p></td>
 </tr>
 </tbody>
 </table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Set min_period from the DUT clock period, e.g. 16 * C_CLK_PERIOD, not from the baud rate. min_period and the clock
+period are each rounded to the simulator time resolution, so if they are calculated separately the bit periods can
+end up slightly shorter than min_period. The checker only allows 1 ps of difference (1 ns at ns resolution).</p>
+</div>
 <p>For more information on property checking, please see <a class="reference internal" href="vvc_framework.html#vvc-framework-property-checkers"><span class="std std-ref">Controlling Property Checkers</span></a>.</p>
 </section>
 <section id="status-record">
@@ -1390,8 +1397,8 @@ POLL_UNTIL, READ, WRITE</p></td>
 <tr class="row-odd"><td><p>transaction_status</p></td>
 <td><p><a class="reference internal" href="types_pkg.html#t-transaction-status"><span class="std std-ref">t_transaction_status</span></a></p></td>
 <td><p>INACTIVE</p></td>
-<td><p>Set to INACTIVE, IN_PROGRESS, FAILED or
-SUCCEEDED during a transaction</p></td>
+<td><p>Set to INACTIVE, IN_PROGRESS or COMPLETED
+during a transaction</p></td>
 </tr>
 <tr class="row-even"><td><p>error_info</p></td>
 <td><p>t_error_info</p></td>
@@ -1418,7 +1425,17 @@ SUCCEEDED during a transaction</p></td>
 i.e. uart_receive(). Note that the data is only stored in the scoreboard and not accessible with the fetch_result() method when the
 TO_SB parameter is applied. The UART scoreboard is accessible from the testbench as a shared variable <code class="docutils literal notranslate"><span class="pre">uart_vvc_sb</span></code>, located in
 the vvc_methods_pkg.vhd, e.g.</p>
-<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">uart_vvc_sb</span><span class="p">.</span><span class="n">add_expected</span><span class="p">(</span><span class="n">C_UART_VVC_IDX</span><span class="p">,</span><span class="w"> </span><span class="n">v_expected</span><span class="p">,</span><span class="w"> </span><span class="s">"Adding expected"</span><span class="p">);</span>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">uart_vvc_sb</span><span class="p">.</span><span class="n">add_expected</span><span class="p">(</span><span class="n">C_UART_VVC_IDX</span><span class="p">,</span><span class="w"> </span><span class="n">pad_uart_sb</span><span class="p">(</span><span class="n">v_expected</span><span class="p">),</span><span class="w"> </span><span class="s">"Adding expected"</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>The UART scoreboard is per default a 9 bits wide standard logic vector. When sending expected data to the scoreboard, where the
+data width is smaller than the default scoreboard width, we recommend zero-padding the data with the pad_uart_sb() function, e.g.</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">uart_vvc_sb</span><span class="p">.</span><span class="n">add_expected</span><span class="p">(</span><span class="o">&lt;</span><span class="n">UART</span><span class="w"> </span><span class="n">VVC</span><span class="w"> </span><span class="n">instance</span><span class="w"> </span><span class="n">number</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">pad_uart_sb</span><span class="p">(</span><span class="o">&lt;</span><span class="n">exp</span><span class="w"> </span><span class="n">data</span><span class="o">&gt;</span><span class="p">));</span>
+</pre></div>
+</div>
+<p>pad_uart_sb() is located in vvc_sb_support_pkg, which is not part of the UART vvc_context. It must be made visible in the
+testbench with</p>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="nn">bitvis_vip_uart.vvc_sb_support_pkg.</span><span class="k">all</span><span class="p">;</span>
 </pre></div>
 </div>
 <p>See the <a class="reference internal" href="vip_scoreboard.html#vip-scoreboard"><span class="std std-ref">Bitvis VIP Scoreboard</span></a> for a complete list of available commands and additional information. All of the listed Generic

@@ -19,3 +19,9 @@ h2::after {
   background-color: #ccc;   /* color of the line */
   margin: 0.5em 0 1em 0;    /* spacing above and below */
 }
+
+/* Wrap the text in the cells of tables with the class wrap-table (the theme disables wrapping) */
+.wy-table-responsive table.wrap-table th,
+.wy-table-responsive table.wrap-table td {
+  white-space: normal;
+}

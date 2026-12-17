@@ -893,8 +893,6 @@ Methods
       +--------------------------------------------+--------------------------------------+
       | C_AVALON_MM_VVC_CMD_ADDR_MAX_LENGTH        | Maximum **addr** length              |
       +--------------------------------------------+--------------------------------------+
-      | C_AVALON_MM_VVC_CMD_BYTE_ENABLE_MAX_LENGTH | Maximum **byte_enable** length       |
-      +--------------------------------------------+--------------------------------------+
       | C_AVALON_MM_VVC_CMD_STRING_MAX_LENGTH      | Maximum **msg** length               |
       +--------------------------------------------+--------------------------------------+
 
@@ -1184,8 +1182,8 @@ Transaction Info
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
 The previous sub-transaction field ``st`` has been split into ``st_request`` and ``st_response``.
@@ -1220,8 +1218,8 @@ READ_RESPONSE/CHECK_RESPONSE phase.
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
 For CHECK, the ``data`` field contains the expected data. For a non-pipelined READ completion,
@@ -1254,8 +1252,8 @@ READ_RESPONSE and CHECK_RESPONSE operations respectively.
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
     |  -> cmd_idx                  | integer                      | -1              | Command index of executing VVC command          |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
-    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS, FAILED or         |
-    |                              |                              |                 | SUCCEEDED during a transaction                  |
+    | transaction_status           | :ref:`t_transaction_status`  | INACTIVE        | Set to INACTIVE, IN_PROGRESS or COMPLETED       |
+    |                              |                              |                 | during a transaction                            |
     +------------------------------+------------------------------+-----------------+-------------------------------------------------+
 
 More information can be found in :ref:`Essential Mechanisms - Distribution of Transaction Info <vvc_framework_transaction_info>`.

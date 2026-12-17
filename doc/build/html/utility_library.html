@@ -9,14 +9,14 @@
   <title>Utility Library &mdash; UVVM  documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=8abdc7a9" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=b8f76e14" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="_static/documentation_options.js?v=5929fcd5"></script>
-      <script src="_static/doctools.js?v=9a2dae69"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -204,6 +204,7 @@
 <li class="toctree-l1"><a class="reference internal" href="vip_hvvc_to_vvc_bridge.html">Bitvis VIP HVVC-to-VVC Bridge</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_i2c.html">Bitvis VIP I2C</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_mdio.html">P2L2 VIP MDIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_pwm.html">P2L2 VIP PWM</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_rgmii.html">Bitvis VIP RGMII</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_sbi.html">Bitvis VIP SBI</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_scoreboard.html">Bitvis VIP Scoreboard</a></li>
@@ -1760,7 +1761,7 @@ adaptations_pkg.</p></td>
 </tbody>
 </table>
 <div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Examples:</span>
-<span class="n">increment_expected_alerts_and_stop_limit</span><span class="p">(</span><span class="n">WARNING</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"Expecting two more warnings"</span><span class="p">);</span>
+<span class="n">increment_expected_alerts</span><span class="p">(</span><span class="n">WARNING</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"Expecting two more warnings"</span><span class="p">);</span>
 </pre></div>
 </div>
 </section>
@@ -1956,16 +1957,27 @@ Default value is “”.</p></td>
 <li><p>Methods are defined in alert_hierarchy_pkg.vhd</p></li>
 <li><p>Enable hierarchical alerts via the constant C_ENABLE_HIERARCHICAL_ALERTS in adaptations_pkg.</p></li>
 <li><p>By default, there is only one level in the hierarchy tree, and one scope with name given by C_BASE_HIERARCHY_LEVEL in
-adaptations_pkg. This scope has a stop limit of 0 by default.</p></li>
+adaptations_pkg. This scope has the stop limits given by C_DEFAULT_STOP_LIMIT in adaptations_pkg by default, as when
+hierarchical alerts are disabled. The stop limit of every other scope is 0 (never stop) by default.</p></li>
 <li><p>To add a scope to the hierarchy, call <code class="docutils literal notranslate"><span class="pre">add_to_alert_hierarchy()</span></code>. The maximum length of the scope is determined by
-C_HIERARCHY_NODE_NAME_LENGTH in adaptations_pkg.</p></li>
+C_HIERARCHY_NODE_NAME_LENGTH in adaptations_pkg. A longer scope is truncated, so scopes with the same first
+C_HIERARCHY_NODE_NAME_LENGTH characters are the same scope in the hierarchy. If the parent scope is not in the hierarchy,
+a new scope is added with C_BASE_HIERARCHY_LEVEL as parent.</p></li>
 <li><p>Any scope that is not registered in the hierarchy will be automatically registered if an alert is triggered in that scope.
 The parent scope will then be C_BASE_HIERARCHY_LEVEL. Changing the parent is possible by calling <code class="docutils literal notranslate"><span class="pre">add_to_alert_hierarchy()</span></code>
-with another scope as parent. This is only allowed if the parent is C_BASE_HIERARCHY_LEVEL and may cause an odd-looking
-summary (total summary will be correct).</p></li>
+with another scope as parent. The parent can’t be changed back to C_BASE_HIERARCHY_LEVEL: a call with
+C_BASE_HIERARCHY_LEVEL as parent keeps the parent of a scope that is already in the hierarchy. This prevents a child that
+registers itself with the default parent from undoing the registration made by its parent. The alerts already counted and
+expected in the scope are moved with it.</p></li>
 <li><p>To generate an alert use the <a class="reference internal" href="#alert"><span class="std std-ref">alert()</span></a> procedure with the corresponding scope. Note that the default scope in the <code class="docutils literal notranslate"><span class="pre">alert()</span></code>
 procedure is not the same as C_BASE_HIERARCHY_LEVEL.</p></li>
 <li><p>To print the report use the <a class="reference internal" href="#report-alert-counters"><span class="std std-ref">report_alert_counters()</span></a> procedure.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_alert_counter()</span></code> returns the alert counters of the top-level scope. <code class="docutils literal notranslate"><span class="pre">increment_alert_counter()</span></code> increments the
+alert counters of the top-level scope.</p></li>
+<li><p>A stop limit set for a scope applies to the alerts counted in that scope, including the alerts of its descendants. It
+doesn’t change the stop limits of the parent scopes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">increment_expected_alerts_and_stop_limit()</span></code> adds the expected alerts to the scope given by its <code class="docutils literal notranslate"><span class="pre">scope</span></code> parameter, but
+increments the stop limit of the top-level scope only.</p></li>
 </ul>
 <div class="line-block">
 <div class="line"><strong>Intended use</strong>:</div>
@@ -2005,6 +2017,9 @@ correct parent.</p></li>
 <li><p>And so on.</p></li>
 </ul>
 </div></blockquote>
+<p>The expected alerts are added up in the same way. <code class="docutils literal notranslate"><span class="pre">increment_expected_alerts()</span></code> and <code class="docutils literal notranslate"><span class="pre">set_expected_alerts()</span></code> set the
+alerts expected in the given scope only, and each scope in the report shows these plus the expected alerts of all its
+descendants.</p>
 <section id="add-to-alert-hierarchy">
 <h4>add_to_alert_hierarchy()<a class="headerlink" href="#add-to-alert-hierarchy" title="Link to this heading"></a></h4>
 <p>Adds a scope in the alert hierarchy tree.</p>
@@ -2039,7 +2054,9 @@ C_BASE_HIERARCHY_LEVEL defined in adaptations_pkg.</p></td>
 <td><p>in</p></td>
 <td><p><a class="reference internal" href="types_pkg.html#t-alert-counters"><span class="std std-ref">t_alert_counters</span></a></p></td>
 <td><p>Stop limit for the alert counters of the scope. Default
-value is (others =&gt; ‘0’).</p></td>
+value is (others =&gt; 0). For a scope that is already in
+the hierarchy, a stop_limit other than (others =&gt; 0)
+replaces its stop limits.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2054,7 +2071,8 @@ value is (others =&gt; ‘0’).</p></td>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>When using the procedure <a class="reference internal" href="#increment-expected-alerts"><span class="std std-ref">increment_expected_alerts()</span></a> which doesn’t contain the scope hierarchy parameter, the
-C_BASE_HIERARCHY_LEVEL scope defined in adaptations_pkg will be used.</p>
+expected alerts are added to the scope given by its <code class="docutils literal notranslate"><span class="pre">scope</span></code> parameter (default C_TB_SCOPE_DEFAULT). A scope that
+isn’t in the hierarchy yet is added with C_BASE_HIERARCHY_LEVEL as parent, as when an alert is given in that scope.</p>
 </div>
 <div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">increment_expected_alerts</span><span class="p">(</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="n">alert_level</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">amount</span><span class="p">])</span>
 </pre></div>
@@ -2140,7 +2158,8 @@ updated</p></td>
 </section>
 <section id="increment-stop-limit">
 <h4>increment_stop_limit()<a class="headerlink" href="#increment-stop-limit" title="Link to this heading"></a></h4>
-<p>Increments the stop limit for a scope.</p>
+<p>Increments the stop limit for a scope. A scope that isn’t in the hierarchy yet is added with C_BASE_HIERARCHY_LEVEL as parent,
+as when an alert is given in that scope.</p>
 <div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">increment_stop_limit</span><span class="p">(</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="n">alert_level</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">amount</span><span class="p">])</span>
 </pre></div>
 </div>
@@ -2182,7 +2201,8 @@ Default value is 1.</p></td>
 </section>
 <section id="set-stop-limit">
 <h4>set_stop_limit()<a class="headerlink" href="#set-stop-limit" title="Link to this heading"></a></h4>
-<p>Sets the stop limit for a scope.</p>
+<p>Sets the stop limit for a scope. A scope that isn’t in the hierarchy yet is added with C_BASE_HIERARCHY_LEVEL as parent, as
+when an alert is given in that scope.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <ul class="simple">
@@ -2192,7 +2212,7 @@ will be used.</p></li>
 will be used.</p></li>
 </ul>
 </div>
-<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">increment_stop_limit</span><span class="p">(</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="n">alert_level</span><span class="p">,</span><span class="w"> </span><span class="n">stop_limit</span><span class="p">)</span>
+<div class="highlight-VHDL notranslate"><div class="highlight"><pre><span></span><span class="n">set_stop_limit</span><span class="p">(</span><span class="n">scope</span><span class="p">,</span><span class="w"> </span><span class="n">alert_level</span><span class="p">,</span><span class="w"> </span><span class="n">stop_limit</span><span class="p">)</span>
 </pre></div>
 </div>
 <table class="docutils align-default">

@@ -9,14 +9,14 @@
   <title>Introduction &mdash; UVVM  documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=8abdc7a9" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=b8f76e14" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="_static/documentation_options.js?v=5929fcd5"></script>
-      <script src="_static/doctools.js?v=9a2dae69"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -80,6 +80,7 @@
 <li class="toctree-l1"><a class="reference internal" href="vip_hvvc_to_vvc_bridge.html">Bitvis VIP HVVC-to-VVC Bridge</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_i2c.html">Bitvis VIP I2C</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_mdio.html">P2L2 VIP MDIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_pwm.html">P2L2 VIP PWM</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_rgmii.html">Bitvis VIP RGMII</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_sbi.html">Bitvis VIP SBI</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_scoreboard.html">Bitvis VIP Scoreboard</a></li>
@@ -244,6 +245,14 @@ to handle just the AXI4-Lite interface with everything else being your proprieta
 <td><p>master and slave</p></td>
 <td><p>via VVC generic and separate procedures</p></td>
 </tr>
+<tr class="row-even"><td><p>MDIO</p></td>
+<td><p>STA and PHY</p></td>
+<td><p>via VVC generic and separate procedures</p></td>
+</tr>
+<tr class="row-odd"><td><p>PWM</p></td>
+<td><p>generator and observer</p></td>
+<td><p>via VVC generic</p></td>
+</tr>
 <tr class="row-even"><td><p>RGMII</p></td>
 <td><p>transmit and receive</p></td>
 <td><p>via separate interfaces</p></td>
@@ -285,6 +294,7 @@ The latest release of UVVM has been tested with the following simulators:</p>
 <li><p>ModelSim/Questa</p></li>
 <li><p>NVC</p></li>
 <li><p>Riviera-PRO</p></li>
+<li><p>Vivado Simulator (Xsim)</p></li>
 </ul>
 <p>UVVM will work with all VHDL-2008 compatible simulators.</p>
 <p>See <a class="reference internal" href="tool_compatibility.html#tool-compatibility"><span class="std std-ref">Tool Compatibility</span></a> for known issues.</p>

@@ -9,19 +9,19 @@
   <title>Bitvis VIP RGMII &mdash; UVVM  documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=8abdc7a9" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=b8f76e14" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="_static/documentation_options.js?v=5929fcd5"></script>
-      <script src="_static/doctools.js?v=9a2dae69"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Bitvis VIP SBI" href="vip_sbi.html" />
-    <link rel="prev" title="P2L2 VIP MDIO" href="vip_mdio.html" /> 
+    <link rel="prev" title="P2L2 VIP PWM" href="vip_pwm.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -69,6 +69,7 @@
 <li class="toctree-l1"><a class="reference internal" href="vip_hvvc_to_vvc_bridge.html">Bitvis VIP HVVC-to-VVC Bridge</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_i2c.html">Bitvis VIP I2C</a></li>
 <li class="toctree-l1"><a class="reference internal" href="vip_mdio.html">P2L2 VIP MDIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vip_pwm.html">P2L2 VIP PWM</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Bitvis VIP RGMII</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#bfm">BFM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#signal-record">Signal Record</a></li>
@@ -1191,8 +1192,8 @@ POLL_UNTIL, READ, WRITE</p></td>
 <tr class="row-odd"><td><p>transaction_status</p></td>
 <td><p><a class="reference internal" href="types_pkg.html#t-transaction-status"><span class="std std-ref">t_transaction_status</span></a></p></td>
 <td><p>INACTIVE</p></td>
-<td><p>Set to INACTIVE, IN_PROGRESS, FAILED or
-SUCCEEDED during a transaction</p></td>
+<td><p>Set to INACTIVE, IN_PROGRESS or COMPLETED
+during a transaction</p></td>
 </tr>
 </tbody>
 </table>
@@ -1372,7 +1373,7 @@ otherwise, arising from, out of or in connection with this IP.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="vip_mdio.html" class="btn btn-neutral float-left" title="P2L2 VIP MDIO" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="vip_pwm.html" class="btn btn-neutral float-left" title="P2L2 VIP PWM" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="vip_sbi.html" class="btn btn-neutral float-right" title="Bitvis VIP SBI" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
